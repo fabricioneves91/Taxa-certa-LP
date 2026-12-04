@@ -796,14 +796,14 @@ function paintRates(){
 let cdiDirty=false,ipcaDirty=false;
 $('#cdi').addEventListener('input',()=>cdiDirty=true);$('#ipca').addEventListener('input',()=>ipcaDirty=true);
 async function liveRates(){
- try{
-  const get=async s=>{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s}/dados/ultimos/1?formato=json`);if(!r.ok)throw new Error(s);const j=await r.json();if(!j[0])throw new Error(s);return j[0]};
-  const [s,c,i]=await Promise.all([get(432),get(4389),get(13522)]);
-  const v=x=>{const n=parseFloat(x.valor);if(!isFinite(n))throw new Error('valor');return n};
-  RATE.selic=v(s);RATE.cdi=v(c);RATE.ipca=v(i);RATE.when=c.data;const [,mm,yy]=i.data.split('/');RATE.ipcaRef=`${MES[+mm-1]}/${yy}`;RATE.live=true;
-  if(!cdiDirty)$('#cdi').value=RATE.cdi;if(!ipcaDirty)$('#ipca').value=RATE.ipca;
-  paintRates();chips();drawRF();bestTable();
- }catch(e){/* sem acesso à API: ficam os valores de referência */}
+ /* a API do BC às vezes responde 304 vazio: tenta janelas diferentes e usa o registro mais recente */
+ const key=d=>d.split('/').reverse().join('');
+ const get=async s=>{for(const n of [3,5,8]){try{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s}/dados/ultimos/${n}?formato=json`,{cache:'no-store'});if(r.status!==200)continue;const j=await r.json();const ok=j.filter(x=>isFinite(parseFloat(x.valor))).sort((a,b)=>key(a.data)<key(b.data)?-1:1);if(ok.length)return ok[ok.length-1]}catch(e){}}return null};
+ const [s,c,i]=await Promise.all([get(432),get(4389),get(13522)]);
+ if(s)RATE.selic=parseFloat(s.valor);
+ if(c){RATE.cdi=parseFloat(c.valor);RATE.when=c.data;RATE.live=true;if(!cdiDirty)$('#cdi').value=RATE.cdi}
+ if(i){RATE.ipca=parseFloat(i.valor);const [,mm,yy]=i.data.split('/');RATE.ipcaRef=`${MES[+mm-1]}/${yy}`;if(!ipcaDirty)$('#ipca').value=RATE.ipca}
+ if(s||c||i){paintRates();chips();drawRF();bestTable()}
 }
 $('#selic').addEventListener('click',e=>{if(e.target.closest('a[href="#entenda"]'))$('#selic').open=false});
 document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic').open=false});
