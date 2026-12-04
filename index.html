@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxa Certa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, private-bank calm: a money tool that feels like walking into a marble banking hall, exact and unhurried
+   IDEA the private bank: a deep malachite marble wall carries each chapter's title and key figures, the working desk below is white paper with fine rules
+   PICTURE per tab, the live comparison (rates, costs, saldo, projection) drawn large on the desk under the wall
+   COLOUR white paper, near-black ink, malachite green #0f3b2f leads (walls, winners, buttons), brass #9a7440 only in hairlines and seals
+   TYPE Source Serif 4 600 for titles and big figures + Inter for text and tables
+   LAYOUT utility strip, nav, marble wall band (title left, three figures right), desk: chart 2/3 + controls 1/3; phone: title, figures, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1110);--ink:light-dark(#15191a,#ebe8e1);--mute:light-dark(#596260,#a2aaa6);--line:light-dark(#e3e1db,#25302d);--soft:light-dark(#f6f4ef,#111a18);--wall:#0f3b2f;--wall2:#0a2b22;--act:light-dark(#0f3b2f,#3f9d7a);--act-ink:light-dark(#fff,#04110c);--pos:light-dark(#0f5a43,#6cc6a0);--bar:light-dark(#d5d8d3,#2c3a36);--lite:light-dark(#dbe9e2,#1d3a31);--brass:light-dark(#9a7440,#c9a46a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;font-feature-settings:"cv11","ss01"}
+h1,h2,h3,.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:10px}
+h3{font-size:22px;margin:36px 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;margin-top:14px}
+.note{font-size:13px;color:var(--mute)}
+.util{background:var(--wall2);color:#cfd9d4;font-size:13px}
+.util .wrap{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;padding:7px max(5vw,16px)}
+.util b{color:#fff;font-weight:500}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{font:600 24px "Source Serif 4",Georgia,serif;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo svg{width:38px;height:38px;flex:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;text-decoration:none;padding:10px 12px;white-space:nowrap;font-size:15px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--brass)}
+@media(max-width:1180px){.tabs{order:3;width:100%;margin-bottom:-12px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border:1px solid var(--act);border-radius:6px;background:var(--act);color:var(--act-ink);font:600 15px Inter,sans-serif;letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:background .2s,transform .15s}
+.btn:hover{background:color-mix(in srgb,var(--act) 86%,#000)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.view[hidden]{display:none}
+.view{animation:in .4s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.wall{position:relative;overflow:hidden;background:linear-gradient(160deg,#134a3b,var(--wall) 45%,var(--wall2));color:#f4f1ea}
+.wall>svg.vein{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wall .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.wall .lede{color:#cfdcd6;margin-bottom:0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #c9a46a88}
+.figs div{padding:14px 12px 0 0}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 "Source Serif 4",Georgia,serif;color:#fff;white-space:nowrap}
+.figs span{font-size:13px;color:#bfd0c9;display:block;margin-top:4px}
+.desk{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--act);color:var(--act-ink);border-color:var(--act)}
+.chip[aria-pressed=true] .note{color:inherit;opacity:.75}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 6.8em;gap:12px;align-items:center;font-size:15px}
+.row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .trk{height:30px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%}
+.row .fill{height:100%;border-radius:2px;background:var(--bar);transition:width .5s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:var(--ink);font-weight:500;font-size:14px;white-space:nowrap}
+.row.best .fill{background:var(--act);color:var(--act-ink)}
+.row .fill.lite{background:var(--lite)}
+.row.best{font-weight:600}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.best .val{color:var(--pos)}
+.row.na .trk{background:none;border-bottom:1px dashed var(--line);height:2px}
+.row.na{color:var(--mute)}
+.box{background:var(--soft);border:1px solid var(--line);padding:24px;border-radius:8px;display:grid;gap:16px;align-content:start}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,select,textarea{font:16px Inter,sans-serif;min-height:46px;padding:0 14px;border-radius:6px;border:1px solid color-mix(in srgb,var(--ink) 22%,var(--bg));background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--act);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--act) 18%,transparent)}
+textarea{padding:12px 14px;min-height:150px;resize:vertical;line-height:1.5}
+.big{font-size:clamp(40px,5vw,58px);font-variant-numeric:lining-nums tabular-nums}
+.res .big{color:var(--pos)}
+.res{border-left:2px solid var(--brass);padding-left:16px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.kv b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:500;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.top{color:var(--pos);font-weight:700}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.g2s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.warn{border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:6px;padding:14px 18px;background:var(--soft);font-size:14px;margin:18px 0 0}
+.tag{display:inline-block;padding:2px 10px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--soft);border:1px solid var(--line)}
+.tag.y{background:var(--act);color:var(--act-ink);border-color:var(--act)}
+.tag.m{background:color-mix(in srgb,var(--brass) 14%,var(--bg));color:var(--ink);border-color:color-mix(in srgb,var(--brass) 40%,var(--bg))}
+.stackbar{display:flex;height:48px;border-radius:4px;overflow:hidden;gap:2px}
+.stackbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.legend{display:grid;gap:8px;margin-top:14px}
+.legend a{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:start;text-decoration:none;padding:12px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.legend a:hover{border-color:var(--ink)}
+.legend i{width:12px;height:12px;border-radius:2px;margin-top:6px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:18px;border-bottom:1px solid var(--ink)}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-size:12px;text-align:center;color:var(--mute)}
+.cols b{display:block;border-radius:2px 2px 0 0;background:var(--act);position:relative}
+.cols b i{display:block;background:var(--bar);position:absolute;left:0;right:0;bottom:0}
+.cols span{position:relative;top:22px;height:0}
+.steps{counter-reset:s;display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.steps li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px 12px 50px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:13px;width:24px;height:24px;border-radius:50%;border:1px solid var(--brass);color:var(--brass);display:grid;place-items:center;font:600 13px "Source Serif 4",serif}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq details p{margin:8px 0 0;color:var(--mute)}
+.trust{border-top:1px solid var(--line);background:var(--soft)}
+.pill4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px;border-top:1px solid var(--ink)}
+.pill4 div{padding:18px 20px 4px 0}
+.pill4 h3{font-size:20px;margin:0 0 8px}
+.pill4 p{font-size:15px;color:var(--mute);margin:0}
+.seal{width:34px;height:34px;margin-bottom:12px;color:var(--brass)}
+.lead .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px 56px;align-items:start}
+.lead h2{color:#fff}
+.lead .lede{color:#cfdcd6}
+.lead form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lead label{color:#cfdcd6}
+.lead input,.lead select{border-color:transparent;background:#fff;color:#15191a}
+.lead .btn{background:#f4f1ea;color:var(--wall);border-color:#f4f1ea}
+.lead .btn:hover{background:#fff}
+.full{grid-column:1/-1}
+.ok{display:none;font-size:17px;margin-top:14px;color:#fff}
+.chk{display:flex!important;gap:10px;align-items:center}
+.chk input{width:20px;min-height:20px;flex:none;accent-color:var(--act)}
+footer{font-size:13px;color:var(--mute);background:var(--bg)}
+footer .cols3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:24px 48px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+footer h4{font:600 14px Inter,sans-serif;color:var(--ink);margin:0 0 10px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+footer p{max-width:110ch}
+@media(max-width:900px){.desk,.grid2,.wall .wrap,.lead .wrap{grid-template-columns:minmax(0,1fr)}.pill4{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .cols3>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}.row{grid-template-columns:6.6em minmax(0,1fr) 5.8em;font-size:13px}.lead form,.g2s,.pill4{grid-template-columns:minmax(0,1fr)}.cols{height:150px}.util .wrap span:last-child{display:none}.figs b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.row .fill,.btn{transition:none}.view{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="util"><div class="wrap"><span><b>Comparador independente</b> de taxas, custos e rendimentos</span><span>Dados levantados em 02/12/2026</span></div></div>
+<nav><div class="wrap">
+  <a class="logo" href="#renda-fixa" aria-label="Taxa Certa, início"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="6" fill="#0f3b2f"/>
+    <rect x="4.5" y="4.5" width="31" height="31" rx="3.5" fill="none" stroke="#c9a46a" stroke-width="1"/>
+    <path d="M12 13.5h16M20 13.5v15" stroke="#f4f1ea" stroke-width="2.6" stroke-linecap="square"/>
+    <path d="M10 30l7-6 4 3 9-9" stroke="#c9a46a" stroke-width="1.6" fill="none"/>
+  </svg>Taxa Certa</a>
+  <div class="tabs" id="tabs">
+    <a href="#renda-fixa">Renda fixa</a><a href="#renda-variavel">Renda variável</a><a href="#dolar">Dólar</a><a href="#cartoes">Cartões</a><a href="#conta">Conta remunerada</a><a href="#calculadora">Calculadora de metas</a><a href="#duvidas">Dúvidas</a>
+  </div>
+  <button class="btn" type="button" id="toLead">Receber alertas</button>
+</div></nav>
+
+<main>
+<!-- RENDA FIXA -->
+<section class="view" id="v-renda-fixa">
+ <div class="band wall"><div class="wrap">
+  <div><h1>O mesmo título paga taxas diferentes em cada plataforma</h1>
+  <p class="lede">Compare o mesmo CDB, LCI, LCA, CRI ou CRA, do mesmo emissor, em 11 bancos e corretoras, e veja quanto fica com você depois do imposto.</p></div>
+  <div class="figs"><div><b>26</b><span>títulos comparados</span></div><div><b>11</b><span>plataformas</span></div><div><b id="figGap">+0 p.p.</b><span>maior diferença no mesmo título</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="desk">
+    <div>
+      <div class="chips" id="types" role="group" aria-label="Tipo de título"></div>
+      <div class="chips" id="offers" role="group" aria-label="Escolha o emissor"></div>
+      <div class="rows" id="bars" aria-live="polite"></div>
+      <p class="note" style="margin-top:12px">Barras: taxa ao ano. Em verde, a maior taxa encontrada. Traço: não disponível na plataforma. À direita, o ganho líquido no vencimento. Taxas ilustrativas, não são cotações reais.</p>
+    </div>
+    <div class="box">
+      <label for="amt">Valor a investir (R$)<input id="amt" type="number" min="100" step="100" value="10000" inputmode="decimal"></label>
+      <div class="g2s">
+        <label for="cdi">CDI ao ano (%)<input id="cdi" type="number" step="0.05" value="14.15"></label>
+        <label for="ipca">IPCA ao ano (%)<input id="ipca" type="number" step="0.05" value="4.50"></label>
+      </div>
+      <div class="res"><div class="note" id="resLbl"></div><div class="big" id="resBig">R$ 0</div><div class="note" id="resSub"></div></div>
+      <div class="kv" id="kv"></div>
+    </div>
+  </div>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Maior taxa de cada título hoje</h2>
+  <p>A diferença entre a melhor e a pior plataforma para o mesmo título pode valer mais do que trocar de produto.</p>
+  <div class="scroll"><table class="stack" id="tblBest"><thead><tr><th>Produto</th><th>Emissor</th><th>Vencimento</th><th>FGC</th><th>IR (PF)</th><th>Melhor plataforma</th><th class="n">Maior taxa</th><th class="n">Diferença p/ pior</th></tr></thead><tbody></tbody></table></div>
+  <div class="warn"><b>Garantia do FGC:</b> CDB, LCI e LCA são cobertos até R$ 250 mil por CPF e por instituição, com teto de R$ 1 milhão a cada 4 anos. <b>CRI e CRA não têm FGC</b>: o risco é da empresa devedora. LCI, LCA, CRI e CRA são isentos de IR para pessoa física nas regras vigentes; confirme antes de investir, pois a legislação pode mudar.</div>
+ </div></div>
+</section>
+
+<!-- RENDA VARIÁVEL -->
+<section class="view" id="v-renda-variavel" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Operar ações é quase de graça. Plataforma, futuros e cripto, não.</h1>
+  <p class="lede">Ações, FIIs e ETFs saem sem corretagem na maioria das corretoras. O custo aparece no Profit, nos contratos futuros e no spread das criptomoedas.</p></div>
+  <div class="figs"><div><b>R$ 0</b><span>corretagem de ações em 11 de 12 corretoras</span></div><div><b>R$ 160</b><span>Profit Pro por mês, preço cheio</span></div><div><b>0,30%</b><span>menor taxa por ordem em cripto</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <h2>Profit Pro: quanto custa e como zerar</h2>
+  <div class="desk" style="margin-top:14px">
+    <div class="scroll"><table class="stack" id="tblProfit"><thead><tr><th>Corretora</th><th>Plano e preço cheio</th><th>Como fica grátis</th><th>Para você</th></tr></thead><tbody></tbody></table></div>
+    <div class="box">
+      <label for="minis">Minicontratos (WIN/WDO) que você opera por mês<input id="minis" type="number" min="0" step="1" value="3"></label>
+      <div class="res"><div class="note">Corretoras onde seu Profit sai grátis</div><div class="big" id="pfBig">0</div><div class="note" id="pfSub"></div></div>
+      <p class="note" style="margin:0"><b>RLP</b> (Retail Liquidity Provider) é um mecanismo da B3 em que a própria corretora pode ser a contraparte da sua ordem. Ativá-lo é condição comum para o Profit grátis; entenda antes de aceitar.</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">Clear e Toro: páginas oficiais das corretoras. XP: fonte antiga. BTG, Inter e Rico aparecem como "Profit Pro grátis" na lista de parceiras da Nelogica, sem regra de volume publicada. Confirme antes de contratar.</p>
+  <h3>Corretagem e custódia</h3>
+  <div class="scroll"><table class="stack" id="tblBroker"><thead><tr><th>Corretora</th><th class="n">Ações / FIIs / ETFs</th><th class="n">Opções</th><th class="n">Custódia</th><th>Plataforma própria</th></tr></thead><tbody></tbody></table></div>
+  <h3>Futuros: custo por contrato, ida (day trade)</h3>
+  <div class="scroll"><table id="tblFut"><thead><tr><th>Corretora</th><th class="n">WIN</th><th class="n">WDO</th><th class="n">Boi</th><th class="n">Milho</th><th class="n">Café</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Corretagem e futuros: valores ilustrativos. Emolumentos da B3 (cerca de R$ 0,25 por minicontrato em day trade, varia por volume) e ISS são cobrados à parte.</p>
+  <h3>Criptomoedas: custo para comprar e vender</h3>
+  <p>Bancos e apps quase sempre cobram por spread embutido no preço, que não aparece no extrato. Corretoras de cripto cobram taxa explícita por ordem, em geral menor.</p>
+  <div class="grid2">
+    <div><label for="cry" style="max-width:260px">Valor da compra (R$)<input id="cry" type="number" min="50" step="50" value="1000"></label>
+      <p class="note" style="margin-top:10px">Custo estimado de uma compra, pelo ponto médio da faixa.</p>
+      <div class="rows" id="cryBars"></div></div>
+    <div class="scroll"><table class="stack" id="tblCry"><thead><tr><th>Plataforma</th><th>Como cobra</th><th class="n">Custo por ordem</th><th>Observação</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <p class="note" style="margin-top:10px">Faixas levantadas em fontes públicas. Cripto não tem FGC, é muito volátil e pode perder todo o valor. Vendas acima de R$ 35 mil no mês com lucro pagam IR.</p>
+ </div></div>
+</section>
+
+<!-- DÓLAR -->
+<section class="view" id="v-dolar" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Comprar dólar: o spread e o uso mudam a conta</h1>
+  <p class="lede">O mesmo dólar pode custar até 9% a mais dependendo de onde e para que você compra.</p></div>
+  <div class="figs"><div><b>R$ 5,58</b><span>dólar comercial em 02/12</span></div><div><b>3,5%</b><span>IOF para gastar</span></div><div><b>1,1%</b><span>IOF para investir</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="desk">
+    <div>
+      <div class="chips" id="fxUse" role="group" aria-label="Para que é o dólar"><button class="chip" type="button" data-u="gasto" aria-pressed="true">Gastar em viagem/compras</button><button class="chip" type="button" data-u="inv" aria-pressed="false">Investir no exterior</button></div>
+      <div class="rows" id="fxBars"></div>
+      <p class="note" style="margin-top:10px">Custo total em reais, com spread, IOF e tarifa. Em verde, o mais barato.</p>
+    </div>
+    <div class="box">
+      <div class="g2s">
+        <label for="usd">Quantos dólares (US$)<input id="usd" type="number" min="10" step="10" value="1000"></label>
+        <label for="fx">Dólar comercial (R$)<input id="fx" type="number" step="0.001" value="5.580"></label>
+      </div>
+      <div class="kv"><span>Comercial, fechamento 02/12/2026</span><b>R$ 5,58</b><span>PTAX venda (Banco Central)</span><b>R$ 5,5912</b><span>Variação na semana</span><b>+1,23%</b></div>
+      <p class="note" style="margin:0">No site em produção, a cotação é atualizada pela API do Banco Central.</p>
+      <p style="margin:0;font-size:15px">O IOF é de 3,5% para cartão, conta global e espécie, e cai para 1,1% quando o dólar vai para investimento no exterior. Contas de dólar digital (stablecoin, como a ARQ) cobram taxa de conversão e não recolhem IOF de câmbio, mas não são conta bancária nem têm FGC.</p>
+    </div>
+  </div>
+  <div class="scroll" style="margin-top:28px"><table class="stack" id="tblFx"><thead><tr><th>Plataforma</th><th>Produto</th><th class="n">Spread / taxa</th><th class="n">IOF</th><th>Tarifa</th><th class="n">Total p/ US$ 1</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Valores com "~" são estimativas. Levantado em fontes públicas.</p>
+ </div></div>
+</section>
+
+<!-- CARTÕES -->
+<section class="view" id="v-cartoes" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Cartões: o que cada banco devolve por real gasto</h1>
+  <p class="lede">Pontos só compensam se a anuidade for zerada ou coberta pelo que você acumula. Para quem gasta pouco, cashback costuma render mais.</p></div>
+  <div class="figs"><div><b>9</b><span>cartões comparados</span></div><div><b>2,6</b><span>maior pontuação por US$</span></div><div><b>6 de 9</b><span>com anuidade zero ou isentável</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="scroll"><table class="stack" id="tblCard"><thead><tr><th>Banco</th><th>Cartão</th><th>Anuidade</th><th class="n">Pontos por US$</th><th>Programa</th><th>Sala VIP</th><th>Outros benefícios</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Valores ilustrativos; condições de cartões mudam com frequência.</p>
+ </div></div>
+</section>
+
+<!-- CONTA -->
+<section class="view" id="v-conta" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Poucos ainda pagam pelo dinheiro parado na conta</h1>
+  <p class="lede">A maioria só remunera se você guardar o dinheiro numa caixinha, cofrinho ou CDB de liquidez diária.</p></div>
+  <div class="figs"><div><b>2 de 10</b><span>rendem sem você mover nada</span></div><div><b>102%</b><span>maior % do CDI no saldo</span></div><div><b>4</b><span>não remuneram o saldo</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="grid2">
+    <div><div class="rows" id="accBars"></div>
+      <p class="note" style="margin-top:12px">Verde escuro: o saldo rende sozinho. Verde claro: rende com condição ou só em caixinha. Confirme no app.</p></div>
+    <div class="scroll"><table class="stack" id="tblAcc"><thead><tr><th>Plataforma</th><th>Saldo rende sozinho?</th><th>Quanto e como</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- CALCULADORA -->
+<section class="view" id="v-calculadora" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Quanto guardar por mês para chegar lá</h1>
+  <p class="lede">Diga quanto quer juntar e em quanto tempo. A calculadora mostra o aporte mensal e por onde começar, de acordo com o prazo e com o quanto você aceita de oscilação.</p></div>
+  <div class="figs"><div><b id="fgPmt">R$ 0</b><span>por mês</span></div><div><b id="fgRate">0%</b><span>retorno médio estimado</span></div><div><b id="fgJuros">0%</b><span>da meta vem de juros</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="desk">
+    <div>
+      <div class="res"><div class="note" id="goalLbl"></div><div class="big" id="goalBig">R$ 0</div><div class="note" id="goalSub"></div></div>
+      <div class="cols" id="goalCols" aria-label="Projeção ano a ano"></div>
+      <p class="note" style="margin-top:30px">Cinza: o que você aportou. Verde: rendimento acumulado.</p>
+      <h3>Por onde começar</h3>
+      <div class="stackbar" id="mixBar"></div>
+      <div class="legend" id="mixLeg"></div>
+    </div>
+    <div class="box">
+      <label for="gGoal">Quanto quer juntar (R$)<input id="gGoal" type="number" min="100" step="1000" value="100000"></label>
+      <div class="g2s">
+        <label for="gYears">Em quantos anos<input id="gYears" type="number" min="1" max="40" step="1" value="5"></label>
+        <label for="gHave">Já tenho (R$)<input id="gHave" type="number" min="0" step="500" value="5000"></label>
+      </div>
+      <label for="gProf">Se o investimento cair 15% num mês, você…<select id="gProf"><option value="c">Venderia tudo (conservador)</option><option value="m" selected>Esperaria passar (moderado)</option><option value="a">Compraria mais (arrojado)</option></select></label>
+      <label class="chk" for="gRes"><input id="gRes" type="checkbox"> Já tenho reserva de emergência (6 meses de gastos)</label>
+      <ol class="steps" id="gSteps"></ol>
+      <p class="note" style="margin:0">Premissas de retorno líquido ao ano: renda fixa pós 11,5%, IPCA+ 10%, ações/ETFs 12%, dólar 6%, cripto 0% (sem expectativa garantida). Educativo, não é recomendação: confirme seu perfil (suitability) com a instituição.</p>
+    </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- DÚVIDAS -->
+<section class="view" id="v-duvidas" hidden>
+ <div class="band wall"><div class="wrap">
+  <div><h1>Pergunte. Não existe pergunta boba sobre dinheiro.</h1>
+  <p class="lede">Como começar com R$ 100? CDB ou Tesouro? Quais certificações preciso para trabalhar no mercado? Escreva o que quiser, inclusive sugestões para o site. Nossa equipe responde por e-mail.</p></div>
+  <div class="figs"><div><b>2 dias</b><span>úteis para responder</span></div><div><b>1 clique</b><span>para descadastrar</span></div><div><b>LGPD</b><span>seus dados protegidos</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="desk">
+    <div class="box" style="background:var(--bg)">
+      <div id="askStep1">
+        <div class="chips" id="askIdeas" aria-label="Ideias de perguntas"></div>
+        <label for="aMsg">Sua pergunta ou sugestão<textarea id="aMsg" maxlength="1500" placeholder="Ex.: Tenho 22 anos e R$ 300 por mês. Por onde começo?"></textarea></label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px"><span class="note" id="aCount">0 / 1500</span><button class="btn" type="button" id="aNext">Enviar pergunta</button></div>
+        <p class="note" id="aErr" role="alert" style="margin:8px 0 0"></p>
+      </div>
+      <form id="askStep2" hidden novalidate>
+        <p style="font-weight:600;margin-bottom:4px">Quase lá. Para onde mandamos a resposta?</p>
+        <p class="note">Seu cadastro também libera os alertas de taxas. Sem spam: descadastre em 1 clique.</p>
+        <div class="g2s">
+          <label for="qName">Nome<input id="qName" autocomplete="name" required></label>
+          <label for="qMail">E-mail<input id="qMail" type="email" autocomplete="email" required></label>
+          <label for="qPhone">WhatsApp (opcional)<input id="qPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+          <label for="qProf">Você já investe?<select id="qProf"><option>Ainda não, quero começar</option><option>Sim, só renda fixa</option><option>Sim, renda fixa e variável</option><option>Sim, opero day trade</option><option>Trabalho no mercado</option></select></label>
+          <label class="chk full" for="qOk"><input id="qOk" type="checkbox" required> Concordo com a Política de Privacidade e em receber a resposta e conteúdos por e-mail (LGPD).</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="submit">Enviar minha pergunta</button><button class="btn ghost" type="button" id="aBack">Voltar e editar</button></div>
+        <p class="note" id="qErr" role="alert" style="margin:8px 0 0"></p>
+      </form>
+      <div id="askDone" hidden><h2>Pergunta recebida</h2><p id="askDoneTxt"></p><button class="btn ghost" type="button" id="aNew">Fazer outra pergunta</button></div>
+      <p class="note" style="margin:12px 0 0">Protótipo: nada é enviado nem guardado ainda.</p>
+    </div>
+    <div class="faq">
+      <h3 style="margin-top:0">Perguntas que mais recebemos</h3>
+      <details open><summary>Quais certificações preciso para trabalhar no mercado?</summary><p>Depende da função. Atendimento em agência: CPA (antiga CPA-10, da ANBIMA). Gerente de investimentos: C-PRO R (antiga CPA-20). Especialista: C-PRO I (antiga CEA). Assessor de investimentos: certificação da Ancord. Analista de valores mobiliários: CNPI (Apimec). Planejador financeiro: CFP (Planejar). Gestor de carteiras: CGA ou CGE (ANBIMA).</p></details>
+      <details><summary>Com quanto dá para começar?</summary><p>Muitos CDBs de liquidez diária e o Tesouro Selic aceitam a partir de cerca de R$ 30 a R$ 100. O primeiro passo costuma ser a reserva de emergência, antes de produtos mais arriscados.</p></details>
+      <details><summary>O que é o FGC?</summary><p>Fundo Garantidor de Créditos: se o banco quebrar, devolve até R$ 250 mil por CPF por instituição em CDB, LCI, LCA e poupança. Não cobre CRI, CRA, debêntures, ações nem cripto.</p></details>
+      <details><summary>Preciso declarar investimentos no IR?</summary><p>Sim. Saldos de investimentos vão em Bens e Direitos, rendimentos isentos e tributados em fichas próprias. As instituições enviam o informe de rendimentos até o fim de fevereiro.</p></details>
+    </div>
+  </div>
+ </div></div>
+</section>
+</main>
+
+<section class="band trust" aria-labelledby="trustH"><div class="wrap">
+  <h2 id="trustH">Por que você pode confiar nestes números</h2>
+  <p class="note" style="font-size:15px">Os mesmos princípios valem para todas as abas do site.</p>
+  <div class="pill4">
+    <div><svg class="seal" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M17 8v18M9 13h16M11 13l-3 7h6zM23 13l-3 7h6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><h3>Independência</h3><p>O ranking é ordenado só por taxa e custo. Nenhuma plataforma paga para aparecer na frente.</p></div>
+    <div><svg class="seal" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M10 24V12M15 24V16M20 24V10M25 24V14" stroke="currentColor" stroke-width="2"/></svg><h3>Conta aberta</h3><p>Ganho líquido com IR pela tabela regressiva, CDI e IPCA editáveis. Você vê e muda cada premissa.</p></div>
+    <div><svg class="seal" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M11 9h9l4 4v12H11z M20 9v4h4M14 17h7M14 21h7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><h3>Fonte e data</h3><p>Cada tabela diz de onde veio e quando foi levantada: Banco Central, B3 e páginas oficiais das instituições.</p></div>
+    <div><svg class="seal" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M12 16v-3a5 5 0 0 1 10 0v3M10.5 16h13v9h-13z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><h3>Seus dados</h3><p>Tratados conforme a LGPD, nunca vendidos. Descadastro em 1 clique em qualquer e-mail.</p></div>
+  </div>
+</div></section>
+
+<section class="band wall lead" id="comecar"><div class="wrap">
+  <div><h2>Receba as maiores taxas toda semana</h2>
+  <p class="lede">Um e-mail por semana com os títulos que mais subiram e quem está pagando melhor. Começando agora? Mandamos também um guia curto de primeiros passos.</p>
+  <p class="note" style="color:#bfd0c9">Protótipo: este formulário ainda não envia nem guarda dados.</p></div>
+  <div>
+  <form id="leadForm" novalidate>
+    <label for="lName">Nome<input id="lName" autocomplete="name" required></label>
+    <label for="lMail">E-mail<input id="lMail" type="email" autocomplete="email" required></label>
+    <label for="lProf">Você já investe?<select id="lProf"><option>Ainda não, quero começar</option><option>Sim, só renda fixa</option><option>Sim, renda fixa e variável</option><option>Sim, opero day trade</option></select></label>
+    <label for="lInt">Principal interesse<select id="lInt"><option>Renda fixa (CDB, LCI, LCA)</option><option>Corretagem e trading</option><option>Câmbio e viagem</option><option>Cartões e pontos</option></select></label>
+    <label class="chk full" for="lOk"><input id="lOk" type="checkbox" required> Aceito receber e-mails e concordo com a Política de Privacidade (LGPD).</label>
+    <div class="full"><button class="btn" type="submit">Quero receber</button></div>
+  </form>
+  <p class="ok" id="ok" role="status"></p></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div class="cols3">
+    <div><a class="logo" href="#renda-fixa" style="font-size:20px;margin-bottom:10px">Taxa Certa</a><p>Ferramenta independente de comparação e educação financeira para quem investe no Brasil.</p></div>
+    <div><h4>Comparadores</h4><ul><li><a href="#renda-fixa">Renda fixa</a></li><li><a href="#renda-variavel">Renda variável</a></li><li><a href="#dolar">Dólar</a></li><li><a href="#cartoes">Cartões</a></li><li><a href="#conta">Conta remunerada</a></li></ul></div>
+    <div><h4>Ferramentas e ajuda</h4><ul><li><a href="#calculadora">Calculadora de metas</a></li><li><a href="#duvidas">Fale conosco e dúvidas</a></li><li><a href="#comecar">Alertas semanais</a></li></ul></div>
+  </div>
+  <p><b>Aviso importante.</b> A Taxa Certa é uma ferramenta de comparação e educação financeira. Não somos instituição financeira, corretora, distribuidora nem consultoria de valores mobiliários, e nada neste site é recomendação de investimento, oferta ou solicitação de compra de qualquer produto. As sugestões da calculadora são genéricas e educativas. Antes de investir, avalie seu perfil (suitability) com a instituição, leia a lâmina e os documentos do produto e, se precisar, procure um profissional certificado (CVM, ANBIMA ou Planejar).</p>
+  <p>As taxas de renda fixa, corretagem, futuros e cartões são <b>dados ilustrativos</b> deste protótipo e não refletem ofertas reais. Câmbio, Profit, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
+  <p>As marcas citadas pertencem a seus donos e são usadas apenas para identificar as plataformas comparadas; não há parceria ou endosso.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'%';
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- veios de mármore ---------- */
+{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ const veins=Array.from({length:14},(_,k)=>{let x=-50,y=r()*420,d=`M${x} ${y.toFixed(0)}`;while(x<1300){const nx=x+80+r()*160,ny=y+(r()-.45)*90;d+=` Q${(x+nx)/2+(r()-.5)*60} ${(y+ny)/2+(r()-.5)*80} ${nx.toFixed(0)} ${ny.toFixed(0)}`;x=nx;y=ny}
+  return `<path d="${d}" stroke="${k%5===0?'#c9a46a':'#e8efe9'}" stroke-opacity="${(k%5===0?.18:.05+r()*.09).toFixed(2)}" stroke-width="${(.6+r()*(k%3?1.4:5)).toFixed(1)}" fill="none"/>`}).join('');
+ for(const w of document.querySelectorAll('.wall'))w.insertAdjacentHTML('afterbegin',`<svg class="vein" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${veins}</svg>`)}
+
+/* ---------- abas ---------- */
+const VIEWS=['renda-fixa','renda-variavel','dolar','cartoes','conta','calculadora','duvidas'];
+function route(){
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'renda-fixa';
+ for(const id of VIEWS)$('#v-'+id).hidden=id!==v;
+ for(const a of $('#tabs').children){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ $('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
+ if(VIEWS.includes(h))window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('#toLead').addEventListener('click',()=>$('#comecar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+
+/* ---------- renda fixa ---------- */
+const P=['XP','BTG','Santander','Bradesco','Inter','Safra','BB','Mercado Pago','Nubank','Órama','Rico'];
+const OF=[
+ {id:'paulista',tipo:'CDB',em:'Banco Paulista',venc:'2 anos',dias:730,idx:'CDI',r:[118,120,null,null,117,null,null,null,115,121,118]},
+ {id:'pine',tipo:'CDB',em:'Banco Pine',venc:'1 ano',dias:365,idx:'CDI',r:[112,113,null,null,111,null,null,108,null,114,112]},
+ {id:'bmg',tipo:'CDB',em:'Banco BMG',venc:'3 anos',dias:1095,idx:'CDI',r:[116,117,null,null,118,null,null,null,null,116,115]},
+ {id:'sofisa',tipo:'CDB',em:'Sofisa Direto',venc:'2 anos',dias:730,idx:'CDI',r:[110,111,null,null,109,null,null,null,null,112,110]},
+ {id:'agibank',tipo:'CDB',em:'Agibank',venc:'4 anos',dias:1460,idx:'CDI',r:[122,123,null,null,null,null,null,null,null,124,122]},
+ {id:'daycoval-cdb',tipo:'CDB',em:'Daycoval',venc:'1 ano',dias:365,idx:'CDI',r:[106,107,103,null,105,106,null,null,102,107,106]},
+ {id:'daycoval',tipo:'LCI',em:'Daycoval',venc:'1 ano',dias:365,idx:'CDI',r:[93,94,null,null,92,95,null,null,90,94,93]},
+ {id:'btg-lci',tipo:'LCI',em:'BTG Pactual',venc:'2 anos',dias:730,idx:'CDI',r:[94,96,null,null,null,null,null,null,null,95,94]},
+ {id:'pine-lci',tipo:'LCI',em:'Banco Pine',venc:'1 ano',dias:365,idx:'CDI',r:[95,96,null,null,94,null,null,null,null,97,95]},
+ {id:'sofisa-lci',tipo:'LCI',em:'Sofisa',venc:'3 anos',dias:1095,idx:'CDI',r:[97,97,null,null,96,null,null,null,null,98,97]},
+ {id:'caixa-lci',tipo:'LCI',em:'Caixa',venc:'2 anos',dias:730,idx:'CDI',r:[90,91,88,87,null,null,89,null,null,91,90]},
+ {id:'bblca',tipo:'LCA',em:'Banco do Brasil',venc:'2 anos',dias:730,idx:'CDI',r:[null,91,null,null,null,null,92,null,null,null,null]},
+ {id:'btg-lca',tipo:'LCA',em:'BTG Pactual',venc:'1 ano',dias:365,idx:'CDI',r:[92,94,null,null,null,null,null,null,null,93,92]},
+ {id:'daycoval-lca',tipo:'LCA',em:'Daycoval',venc:'2 anos',dias:730,idx:'CDI',r:[94,95,null,null,93,94,null,null,null,96,94]},
+ {id:'rabobank',tipo:'LCA',em:'Rabobank',venc:'3 anos',dias:1095,idx:'CDI',r:[95,96,null,null,null,95,null,null,null,96,95]},
+ {id:'sicredi',tipo:'LCA',em:'Sicredi',venc:'1 ano',dias:365,idx:'CDI',r:[91,92,null,null,90,null,null,null,null,92,91]},
+ {id:'cri',tipo:'CRI',em:'Rede D\'Or',venc:'5 anos',dias:1825,idx:'IPCA',r:[7.1,7.3,null,null,null,7.0,null,null,null,7.2,7.1]},
+ {id:'cri-cyrela',tipo:'CRI',em:'Cyrela',venc:'6 anos',dias:2190,idx:'IPCA',r:[6.9,7.0,6.6,null,6.8,null,null,null,null,7.0,6.9]},
+ {id:'cri-mrv',tipo:'CRI',em:'MRV',venc:'5 anos',dias:1825,idx:'IPCA',r:[7.6,7.7,null,null,7.5,null,null,null,null,7.8,7.6]},
+ {id:'cri-direcional',tipo:'CRI',em:'Direcional',venc:'4 anos',dias:1460,idx:'IPCA',r:[7.8,7.9,null,null,null,7.6,null,null,null,8.0,7.8]},
+ {id:'cri-multiplan',tipo:'CRI',em:'Multiplan',venc:'3 anos',dias:1095,idx:'CDI',r:[96,97,null,94,null,95,null,null,null,97,96]},
+ {id:'cra',tipo:'CRA',em:'Raízen',venc:'4 anos',dias:1460,idx:'IPCA',r:[7.4,7.6,null,null,7.3,null,null,null,null,7.5,7.4]},
+ {id:'cra-brf',tipo:'CRA',em:'BRF',venc:'5 anos',dias:1825,idx:'IPCA',r:[7.3,7.4,7.0,null,7.2,null,null,null,null,7.4,7.3]},
+ {id:'cra-minerva',tipo:'CRA',em:'Minerva',venc:'6 anos',dias:2190,idx:'IPCA',r:[7.9,8.1,null,null,null,null,null,null,null,8.0,7.9]},
+ {id:'cra-saomartinho',tipo:'CRA',em:'São Martinho',venc:'5 anos',dias:1825,idx:'IPCA',r:[6.8,6.9,null,6.5,null,6.7,6.6,null,null,6.9,6.8]},
+ {id:'cra-suzano',tipo:'CRA',em:'Suzano',venc:'4 anos',dias:1460,idx:'CDI',r:[95,96,93,null,94,null,null,null,null,96,95]}];
+const TY=['CDB','LCI','LCA','CRI','CRA'];
+const isento=t=>t!=='CDB';
+const ir=d=>d<=180?.225:d<=360?.2:d<=720?.175:.15;
+const lbl=o=>o.idx==='CDI'?v=>pct(v)+' CDI':v=>'IPCA+'+pct(v);
+const annual=(o,v)=>{const cdi=num('#cdi',14.15)/100,ipca=num('#ipca',4.5)/100;return o.idx==='CDI'?cdi*v/100:(1+ipca)*(1+v/100)-1};
+const net=(o,v,amt)=>{const g=amt*((1+annual(o,v))**(o.dias/365)-1);return isento(o.tipo)?g:g*(1-ir(o.dias))};
+let cur=OF.find(o=>o.id===store.get('tc-offer'))||OF[0];
+$('#figGap').textContent='+'+Math.max(...OF.filter(o=>o.idx==='CDI').map(o=>{const v=o.r.filter(x=>x!=null);return Math.max(...v)-Math.min(...v)}))+' p.p.';
+function chips(){
+ $('#types').innerHTML=TY.map(t=>`<button class="chip" type="button" data-t="${t}" aria-pressed="${t===cur.tipo}">${t} <span class="note">${OF.filter(o=>o.tipo===t).length}</span></button>`).join('');
+ $('#offers').innerHTML=OF.filter(o=>o.tipo===cur.tipo).map(o=>`<button class="chip" type="button" data-id="${o.id}" aria-pressed="${o===cur}">${esc(o.em)} · ${o.venc}</button>`).join('');
+}
+function drawRF(){
+ const amt=Math.max(0,num('#amt',10000)),f=lbl(cur);
+ const items=P.map((p,i)=>({p,v:cur.r[i]})).sort((a,b)=>(b.v??-1)-(a.v??-1));
+ const vals=items.filter(x=>x.v!=null).map(x=>x.v),mx=Math.max(...vals),mn=Math.min(...vals);
+ const lo=cur.idx==='CDI'?Math.max(0,mn-15):Math.max(0,mn-1.5);
+ $('#bars').innerHTML=items.map(x=>x.v==null?`<div class="row na"><span>${x.p}</span><div class="trk"></div><span class="val">—</span></div>`:
+  `<div class="row${x.v===mx?' best':''}"><span>${x.p}</span><div class="trk"><div class="fill" style="width:${Math.max(18,(x.v-lo)/(mx-lo||1)*100)}%">${f(x.v)}</div></div><span class="val">${brl(net(cur,x.v,amt))}</span></div>`).join('');
+ const best=net(cur,mx,amt),worst=net(cur,mn,amt);
+ $('#resLbl').textContent=`Ganho líquido em ${cur.venc} na ${items[0].p}`;
+ $('#resBig').textContent=brl(best);
+ $('#resSub').textContent=`${brl(best-worst)} a mais do que na plataforma que paga menos pelo mesmo título.`;
+ $('#kv').innerHTML=`<span>Título</span><b>${cur.tipo} ${esc(cur.em)}</b><span>Taxa equivalente ao ano</span><b>${pct(annual(cur,mx)*100)}</b><span>IR no vencimento</span><b>${isento(cur.tipo)?'Isento':pct(ir(cur.dias)*100)}</b><span>FGC</span><b>${/CRI|CRA/.test(cur.tipo)?'Não tem':'Até R$ 250 mil'}</b><span>Valor final</span><b>${brl(amt+best)}</b>`;
+}
+function bestTable(){
+ $('#tblBest tbody').innerHTML=OF.map(o=>{const v=o.r.filter(x=>x!=null),mx=Math.max(...v),mn=Math.min(...v),f=lbl(o);
+  return `<tr><td>${o.tipo}</td><td>${esc(o.em)}</td><td>${o.venc}</td><td>${/CRI|CRA/.test(o.tipo)?'Não':'Sim'}</td><td>${isento(o.tipo)?'Isento':'Regressivo'}</td><td>${P[o.r.indexOf(mx)]}</td><td class="n top">${f(mx)}</td><td class="n">+${o.idx==='CDI'?(mx-mn)+' p.p.':pct(mx-mn)}</td></tr>`}).join('')}
+$('#types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=OF.find(o=>o.tipo===b.dataset.t);store.set('tc-offer',cur.id);chips();drawRF()});
+$('#offers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=OF.find(o=>o.id===b.dataset.id);store.set('tc-offer',cur.id);chips();drawRF()});
+['#amt','#cdi','#ipca'].forEach(s=>$(s).addEventListener('input',()=>{drawRF();bestTable()}));
+
+/* ---------- renda variável ---------- */
+const PF=[
+ ['Clear','Profit Pro · R$ 160/mês (Profit Trader Clear R$ 89,90)','5 minicontratos/mês com RLP ativo (Trader Clear: 1 minicontrato + RLP)',5,true],
+ ['Toro','Profit Pro','4 minicontratos de WIN ou WDO a cada 30 dias',4,false],
+ ['XP','Profit Pro','A partir de 1 minicontrato/mês com RLP ativo (fonte antiga, confirmar)',1,true],
+ ['BTG','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
+ ['Inter','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
+ ['Rico','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
+ ['Genial','Profit Pro','Condições não encontradas em fonte pública',null,false],
+ ['Ágora (Bradesco)','Ágora Trader','Condições não encontradas em fonte pública',null,false],
+ ['Nubank, Órama, Mercado Pago','Não oferece','Sem plataforma profissional de trading',null,false]];
+function drawPF(){
+ const m=Math.max(0,Math.floor(num('#minis',0)));let free=0;
+ $('#tblProfit tbody').innerHTML=PF.map(r=>{let s;
+  if(r[1]==='Não oferece')s='<span class="tag">—</span>';
+  else if(r[3]==null)s='<span class="tag">Consultar</span>';
+  else if(m>=r[3]){free++;s=`<span class="tag y">Grátis${r[4]?' c/ RLP':''}</span>`}
+  else s=`<span class="tag m">Faltam ${r[3]-m}</span>`;
+  return `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${s}</td></tr>`}).join('');
+ $('#pfBig').textContent=free;
+ $('#pfSub').textContent=free?`Com ${m} minicontrato${m===1?'':'s'} por mês, entre as corretoras com regra publicada.`:'Nenhuma com regra publicada. Fora da isenção, o Profit Pro custa cerca de R$ 160/mês.';
+}
+$('#minis').addEventListener('input',drawPF);
+const BR=[['XP','R$ 0','R$ 0','Zero','XP Pro'],['BTG','R$ 0','R$ 0','Zero','BTG Trader'],['Rico','R$ 0','R$ 0','Zero','RicoTrader'],['Clear','R$ 0','R$ 0','Zero','Clear Trader'],['Toro','R$ 0','R$ 0','Zero','App Toro'],
+ ['Inter','R$ 0','R$ 0','Zero','Inter Invest'],['Nubank','R$ 0','Não opera','Zero','App Nu'],['Santander','R$ 0 no app','R$ 2,50','Zero','Santander Corretora'],
+ ['Bradesco (Ágora)','R$ 0 no app','R$ 4,90','Zero','Ágora Trader'],['BB','R$ 10,00','R$ 10,00','R$ 0 a R$ 4,90','App BB'],['Safra','R$ 0','R$ 4,90','Zero','Safra Trader'],['Órama','R$ 0','Não opera','Zero','App Órama']];
+$('#tblBroker tbody').innerHTML=BR.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+const FU=[['XP',0,0,1.5,1.5,2],['BTG',0,0,1.4,1.4,1.9],['Clear',0,0,1.5,1.5,2],['Rico',0,0,1.5,1.5,2],['Inter',0,0,1.2,1.2,1.8],['Safra',.5,.8,2.5,2.5,3],['Bradesco',.9,1.2,3,3,3.5],['Santander',.9,1.2,3,3,3.5]];
+const money=v=>v===0?'R$ 0':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+$('#tblFut tbody').innerHTML=FU.map(r=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map((v,i)=>`<td class="n${v===Math.min(...FU.map(x=>x[i+1]))?' top':''}">${money(v)}</td>`).join('')}</tr>`).join('');
+const CR=[['Mercado Bitcoin','Taxa por ordem',[0.3,0.7],'Referência: 0,30% (maker) a 0,70% (taker)'],['BTG (Mynt)','Taxa por ordem',[1,1],'Taxa fixa de 1% por ordem executada'],
+ ['Nubank','Spread embutido',[1.5,2.5],'Ultravioleta tem taxa zero nas operações padrão'],['Mercado Pago','Spread embutido',[1.5,1.5],'Valor de referência antigo; não publicado hoje'],
+ ['Inter','Spread embutido',null,'Spread no preço, sem valor publicado'],['XP','Não opera',null,'Xtage foi descontinuada'],
+ ['Rico, Clear, Órama, Safra, Santander, Bradesco, BB','Via ETFs na B3',null,'Sem compra direta; ETFs de cripto pagam corretagem e taxa de administração']];
+function drawCry(){
+ const v=Math.max(0,num('#cry',1000)),L=CR.filter(r=>r[2]).map(r=>({p:r[0],c:v*(r[2][0]+r[2][1])/200})).sort((a,b)=>a.c-b.c),mx=L[L.length-1].c||1;
+ $('#cryBars').innerHTML=L.map((x,i)=>`<div class="row${i===0?' best':''}"><span title="${x.p}">${x.p}</span><div class="trk"><div class="fill" style="width:${Math.max(10,x.c/mx*100)}%"></div></div><span class="val">${brl(x.c)}</span></div>`).join('');
+}
+$('#tblCry tbody').innerHTML=CR.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[2]?(r[2][0]===r[2][1]?pct(r[2][0]):pct(r[2][0])+' a '+pct(r[2][1])):'—'}</td><td>${r[3]}</td></tr>`).join('');
+$('#cry').addEventListener('input',drawCry);
+
+/* ---------- dólar ---------- */
+const FX=[['ARQ','Dólar digital (USDC)',[0.5,0],[0.5,0],0,false],['Nubank Ultravioleta','Conta global',[0,3.5],null,0,false],['Wise','Conta internacional',[0.8,3.5],null,0,true],
+ ['Inter','Global Account',[1.5,3.5],[1.5,1.1],0,false],['BTG','Conta internacional',[1,3.5],[1,1.1],0,true],['XP','Conta global / investimentos',[1,3.5],[1,1.1],0,true],
+ ['Nubank','Conta global (demais clientes)',[1,3.5],null,0,true],['Mercado Pago','Cartão de crédito',[4,3.5],null,0,true],['Santander','Cartão de crédito',[4,3.5],null,0,true],
+ ['Bradesco','Cartão de crédito',[4,3.5],null,0,true],['BB','Cartão de crédito',[4,3.5],null,0,true],['Safra','Espécie (agência)',[5.5,3.5],null,15,true]];
+let use='gasto';
+const unit=(c,fx)=>fx*(1+c[0]/100)*(1+c[1]/100);
+function drawFX(){
+ const usd=Math.max(0,num('#usd',1000)),fx=num('#fx',5.58),k=use==='gasto'?2:3;
+ const L=FX.filter(r=>r[k]).map(r=>({p:r[0],tot:unit(r[k],fx)*usd+r[4]})).sort((a,b)=>a.tot-b.tot);
+ const mx=L[L.length-1].tot,lo=L[0].tot*.97;
+ $('#fxBars').innerHTML=L.map((x,i)=>`<div class="row${i===0?' best':''}"><span title="${x.p}">${x.p}</span><div class="trk"><div class="fill" style="width:${Math.max(18,(x.tot-lo)/(mx-lo||1)*100)}%"></div></div><span class="val">${brl(x.tot)}</span></div>`).join('');
+ $('#tblFx tbody').innerHTML=FX.map(r=>{const c=r[k];return !c?`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">Não se aplica</td><td class="n">—</td><td>—</td><td class="n">—</td></tr>`:
+  `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[5]?'~':''}${pct(c[0])}</td><td class="n">${c[1]?pct(c[1]):'Sem IOF'}</td><td>${r[4]?'R$ '+r[4]+' por compra':'Sem tarifa'}</td><td class="n">${unit(c,fx).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:3})}</td></tr>`}).join('');
+}
+$('#fxUse').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;use=b.dataset.u;for(const x of $('#fxUse').children)x.setAttribute('aria-pressed',x===b);drawFX()});
+['#usd','#fx'].forEach(s=>$(s).addEventListener('input',drawFX));
+
+/* ---------- cartões e conta ---------- */
+const CD=[['Nubank','Ultravioleta','Isenta c/ R$ 5 mil/mês','2,2','Nubank Rewards / Livelo','Não','1% de cashback como alternativa'],['Inter','Black','Isenta c/ investimentos','—','Cashback','Sim, 4 acessos/ano','1% de cashback'],
+ ['XP','Visa Infinite','Isenta c/ R$ 50 mil investidos','—','Investback','Sim, ilimitado','Até 1% de volta em investimento'],['BTG','Black','Isenta c/ R$ 50 mil investidos','2,5','BTG Pontos','Sim, ilimitado','Pontos sem validade'],
+ ['Santander','Unique','R$ 1.600/ano ou isenta c/ gasto','2,6','Esfera','Sim, 4 acessos/ano','Seguro viagem'],['Bradesco','Visa Infinite','R$ 1.400/ano','2,2','Livelo','Sim, 2 acessos/ano','Seguro viagem'],
+ ['BB','Ourocard Visa Infinite','R$ 1.380/ano','2,2','Livelo','Sim, 4 acessos/ano','Seguro viagem'],['Safra','Visa Infinite','R$ 1.200/ano','2,5','Safra Rewards','Sim','Concierge'],['Mercado Pago','Mercado Pago','Zero','—','Meli+','Não','Frete grátis e cashback no Meli+']];
+$('#tblCard tbody').innerHTML=CD.map(r=>`<tr>${r.map((c,i)=>`<td${i===3?' class="n"':''}>${i<2?'<b>'+c+'</b>':c}</td>`).join('')}</tr>`).join('');
+const AC=[['Mercado Pago','a',100,'100% do CDI no saldo; até 105% com condições (ex.: receber salário/Meli+)'],['PicPay','a',102,'102% do CDI no saldo; fontes divergem sobre carência de 30 dias'],
+ ['Nubank','d',100,'Saldo rende 100% do CDI só após 30 dias parado; na hora, só guardando em Caixinha'],['Inter','c',100,'Saldo parado não rende; precisa guardar no Meu Porquinho / cofrinho'],
+ ['XP','c',100,'Saldo da conta não rende; aplicar em CDB ou Tesouro de liquidez diária'],['BTG','c',100,'Saldo não rende sozinho; aplicar em CDB de liquidez diária'],
+ ['Santander','n',0,'Saldo não remunerado'],['Bradesco','n',0,'Saldo não remunerado'],['BB','n',0,'Saldo não remunerado'],['Safra','n',0,'Saldo não remunerado']];
+const MODE={a:['Sim','tag y'],d:['Após 30 dias','tag m'],c:['Só em caixinha','tag m'],n:['Não','tag']};
+$('#accBars').innerHTML=AC.map(r=>`<div class="row${r[1]==='a'?' best':''}${r[1]==='n'?' na':''}"><span>${r[0]}</span><div class="trk">${r[2]?`<div class="fill${r[1]!=='a'?' lite':''}" style="width:${r[2]/105*100}%">${r[2]}%</div>`:''}</div><span class="val">${r[2]?r[2]+'% CDI':'Não rende'}</span></div>`).join('');
+$('#tblAcc tbody').innerHTML=AC.map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="${MODE[r[1]][1]}">${MODE[r[1]][0]}</span></td><td>${r[3]}</td></tr>`).join('');
+
+/* ---------- calculadora de metas ---------- */
+const CL={rf:['Renda fixa pós (CDB, LCI, LCA)',11.5,'#0f3b2f','renda-fixa'],ip:['IPCA+ (Tesouro IPCA, CRI, CRA)',10,'#3f8a6c','renda-fixa'],rv:['Ações e ETFs',12,'#9a7440','renda-variavel'],us:['Dólar / exterior',6,'#5e6b66','dolar'],cr:['Cripto',0,'#a9a296','renda-variavel']};
+const MIX={c:[[100,0,0,0,0],[85,15,0,0,0],[70,25,5,0,0]],m:[[100,0,0,0,0],[60,20,15,5,0],[40,25,25,10,0]],a:[[90,0,10,0,0],[40,15,30,10,5],[25,15,40,12,8]]};
+function drawGoal(){
+ const goal=Math.max(0,num('#gGoal',100000)),yrs=Math.min(40,Math.max(1,Math.round(num('#gYears',5)))),have=Math.max(0,num('#gHave',0)),prof=$('#gProf').value,res=$('#gRes').checked;
+ const band=yrs<2?0:yrs<=5?1:2,mix=MIX[prof][band],keys=Object.keys(CL);
+ const ra=keys.reduce((s,k,i)=>s+mix[i]/100*CL[k][1],0)/100,i=(1+ra)**(1/12)-1,n=yrs*12,g=(1+i)**n;
+ const pmt=Math.max(0,(goal-have*g)*i/(g-1));
+ $('#goalLbl').textContent=`Aporte mensal para juntar ${brl(goal)} em ${yrs} ano${yrs>1?'s':''}`;
+ $('#goalBig').textContent=pmt>0?brl(pmt)+'/mês':'Você já chega lá';
+ const put=have+pmt*n;$('#goalSub').textContent=`Retorno médio estimado da carteira: ${pct(ra*100)} ao ano. Você aporta ${brl(put)} e os juros fazem ${brl(Math.max(0,goal-put))}.`;
+ $('#fgPmt').textContent=brl(pmt);$('#fgRate').textContent=pct(ra*100);$('#fgJuros').textContent=goal?Math.round(Math.max(0,goal-put)/goal*100)+'%':'0%';
+ const pts=[];for(let y=1;y<=yrs;y++){const m=y*12,gm=(1+i)**m;pts.push({y,t:have*gm+pmt*(gm-1)/i,a:have+pmt*m})}
+ const step=Math.ceil(yrs/12),sh=pts.filter(p=>p.y%step===0||p.y===yrs),mx=sh[sh.length-1].t||1;
+ $('#goalCols').innerHTML=sh.map(p=>`<div><b style="height:${p.t/mx*100}%"><i style="height:${Math.min(100,p.a/p.t*100)}%"></i></b><span>${p.y}a</span></div>`).join('');
+ $('#mixBar').innerHTML=keys.map((k,j)=>mix[j]?`<div style="flex:${mix[j]};background:${CL[k][2]}">${mix[j]>=10?mix[j]+'%':''}</div>`:'').join('');
+ $('#mixLeg').innerHTML=keys.map((k,j)=>mix[j]?`<a href="#${CL[k][3]}"><i style="background:${CL[k][2]}"></i><span><b>${CL[k][0]}</b><br><span class="note">${brl(pmt*mix[j]/100)}/mês · ver comparador</span></span><b>${mix[j]}%</b></a>`:'').join('');
+ const st=[];
+ if(!res)st.push('<b>Monte a reserva de emergência primeiro.</b> Seis meses de gastos em conta remunerada ou CDB de liquidez diária (veja a aba Conta remunerada).');
+ st.push(band===0?'<b>Prazo curto pede segurança.</b> Use CDB, LCI ou LCA com vencimento até a data da meta e cobertura do FGC.':'<b>Comece pela renda fixa.</b> Compare o mesmo CDB, LCI ou LCA entre plataformas e escolha a maior taxa com FGC.');
+ if(mix[2])st.push('<b>Depois, renda variável aos poucos.</b> ETFs de índice diluem o risco; escolha corretora sem corretagem.');
+ if(mix[3])st.push('<b>Uma parte em dólar protege do câmbio.</b> Compare spread e IOF na aba Dólar.');
+ if(mix[4])st.push('<b>Cripto só com o que pode perder.</b> Pequena parte, em plataforma com taxa baixa.');
+ $('#gSteps').innerHTML=st.map(s=>`<li>${s}</li>`).join('');
+}
+['#gGoal','#gYears','#gHave','#gProf','#gRes'].forEach(s=>$(s).addEventListener('input',drawGoal));
+
+/* ---------- dúvidas ---------- */
+const IDEAS=['Como começo a investir com R$ 100 por mês?','Quais certificações preciso para trabalhar no mercado?','CDB ou Tesouro Direto: qual é melhor para mim?','Vale a pena operar day trade?','Como declaro meus investimentos no IR?','Tenho uma sugestão para o site'];
+$('#askIdeas').innerHTML=IDEAS.map(t=>`<button class="chip" type="button">${t}</button>`).join('');
+$('#askIdeas').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#aMsg').value=b.textContent+' ';$('#aMsg').focus();cnt()});
+const cnt=()=>{const v=$('#aMsg').value;$('#aCount').textContent=v.length+' / 1500';store.set('tc-draft',v)};
+$('#aMsg').value=store.get('tc-draft')||'';cnt();
+$('#aMsg').addEventListener('input',cnt);
+const show=id=>{for(const x of ['#askStep1','#askStep2','#askDone'])$(x).hidden=x!==id};
+$('#aNext').addEventListener('click',()=>{if($('#aMsg').value.trim().length<5){$('#aErr').textContent='Escreva sua pergunta antes de enviar.';return}$('#aErr').textContent='';show('#askStep2');$('#qName').focus()});
+$('#aBack').addEventListener('click',()=>show('#askStep1'));
+$('#askStep2').addEventListener('submit',e=>{e.preventDefault();const n=$('#qName').value.trim(),m=$('#qMail').value.trim();
+ if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)||!$('#qOk').checked){$('#qErr').textContent='Preencha nome, um e-mail válido e marque o consentimento.';return}
+ $('#qErr').textContent='';$('#askDoneTxt').textContent=`Obrigado, ${n.split(' ')[0]}. No site no ar, a resposta chegaria em ${m} em até 2 dias úteis. Neste protótipo nada foi enviado.`;
+ store.set('tc-draft','');show('#askDone')});
+$('#aNew').addEventListener('click',()=>{$('#aMsg').value='';cnt();$('#askStep2').reset();show('#askStep1')});
+
+$('#leadForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#lName').value.trim(),m=$('#lMail').value.trim(),msg=$('#ok');msg.style.display='block';
+ if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)||!$('#lOk').checked){msg.textContent='Preencha nome, um e-mail válido e marque o consentimento.';return}
+ msg.textContent=`Tudo certo, ${n.split(' ')[0]}. No site no ar, a confirmação iria para ${m}. Neste protótipo nada foi enviado.`;e.target.reset()});
+
+chips();drawRF();bestTable();drawPF();drawCry();drawFX();drawGoal();route();
+}
+</script>
+</body>
+</html>
