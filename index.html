@@ -104,30 +104,25 @@ nav .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;padding:12
 .gate{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 56px;align-items:start}
 .gate h2{margin-top:0}
 #gateForm{display:grid;gap:14px}
-.cdbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 28px;margin-bottom:22px}
-.cdbar .chips{margin:0}
-.cdin{display:grid;grid-template-columns:repeat(2,minmax(11em,1fr));gap:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:16px}
-.cd{display:grid;gap:12px;align-content:start;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px -24px rgba(10,43,34,.5)}
-.cd.top{border:2px solid var(--act);padding:19px}
 .cd header{display:grid;gap:2px}
-.cd .cb{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
 .cd h3{margin:0;font-size:20px}
-.cd .cp{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;border-block:1px solid var(--line)}
-.cd .cp b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif;color:var(--pos)}
-.cd .cp span{font-size:12px;color:var(--mute)}
-.cd .cy{margin:0;font-size:14px}
 .cd dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;margin:0;font-size:14px}
 .cd dt{color:var(--mute)}
 .cd dd{margin:0}
-.cd .cn{margin:0;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--amb-bg);color:var(--amb)}
-.cd .cs{margin:0;font-size:12px;color:var(--mute)}
+#cdW{margin-top:-4px}
+#cdBars .row{grid-template-columns:15em minmax(0,1fr)}
+.row.pick{width:100%;padding:4px 6px;margin:0;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.row.pick:hover{border-color:var(--line)}
+.row.pick[aria-pressed=true]{border-color:var(--act);background:color-mix(in srgb,var(--lite) 35%,var(--bg))}
+.kv.kvw{grid-template-columns:8.5em minmax(0,1fr)}
+.kv.kvw b{white-space:normal;text-align:right}
+@media(max-width:600px){#cdBars .row{grid-template-columns:9.5em minmax(0,1fr)}}
 .bankcta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:20px 24px;margin-bottom:24px;border-radius:18px;background:var(--wall);color:#f4f1ea}
 .bankcta div{display:grid;gap:4px;max-width:44em}
 .bankcta b{font:600 20px/1.25 "Source Serif 4",Georgia,serif;color:#fff}
 .bankcta span{color:#cfdcd6;font-size:15px}
 .bankcta .btn{background:#f4f1ea;color:var(--wall);border-color:#f4f1ea;text-decoration:none}
-@media(max-width:900px){.gate,.rent{grid-template-columns:minmax(0,1fr)}.cdin{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%}}
+@media(max-width:900px){.gate,.rent{grid-template-columns:minmax(0,1fr)}}
 .pw{position:relative;display:grid}
 .qm{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 Inter,sans-serif;color:var(--mute);border:1px solid var(--line);background:var(--bg);text-decoration:none;transition:color .15s,border-color .15s,background .15s}
 .qm:hover,.qm:focus-visible{color:var(--act-ink);background:var(--act);border-color:var(--act)}
@@ -395,15 +390,21 @@ footer p{max-width:110ch}
   <div class="figs"><div><b id="cdN">16</b><span>cartões comparados</span></div><div><b id="cdTop">5</b><span>maior pontuação por US$ no Brasil</span></div><div><b id="cdFree">0</b><span>sem anuidade ou com regra de isenção</span></div></div>
  </div></div>
  <div class="band"><div class="wrap">
-  <div class="cdbar">
-   <div class="chips" id="cdF" role="group" aria-label="Filtrar cartões"><button class="chip" type="button" data-f="all" aria-pressed="true">Todos</button><button class="chip" type="button" data-f="free" aria-pressed="false">Sem anuidade ou isentável</button><button class="chip" type="button" data-f="noexp" aria-pressed="false">Pontos não expiram</button><button class="chip" type="button" data-f="lounge" aria-pressed="false">Com sala VIP</button></div>
-   <div class="cdin">
-    <label for="cdSpend">Gasto no cartão por mês (R$)<input id="cdSpend" type="number" min="0" step="500" value="5000"></label>
-    <label for="cdSort">Ordenar por<select id="cdSort"><option value="br">Pontos no Brasil</option><option value="ext">Pontos no exterior</option></select></label>
-   </div>
+  <div class="desk">
+    <div>
+      <div class="chips" id="cdF" role="group" aria-label="Filtrar cartões"><button class="chip" type="button" data-f="all" aria-pressed="true">Todos</button><button class="chip" type="button" data-f="free" aria-pressed="false">Sem anuidade ou isentável</button><button class="chip" type="button" data-f="noexp" aria-pressed="false">Pontos não expiram</button><button class="chip" type="button" data-f="lounge" aria-pressed="false">Com sala VIP</button></div>
+      <div class="chips" id="cdW" role="group" aria-label="Onde você gasta"><button class="chip" type="button" data-k="br" aria-pressed="true">Compras no Brasil</button><button class="chip" type="button" data-k="ext" aria-pressed="false">Compras no exterior</button></div>
+      <div class="rows" id="cdBars"></div>
+      <p class="note" style="margin-top:12px">Barras: pontos por US$ gasto, pontuação base sem campanhas. Em verde, quem mais pontua. Clique num cartão para ver anuidade, isenção e sala VIP.</p>
+    </div>
+    <div class="box">
+      <label for="cdSpend">Gasto no cartão por mês (R$)<input id="cdSpend" type="number" min="0" step="500" value="5000"></label>
+      <div class="res"><div class="note" id="cdLbl"></div><div class="big" id="cdBig">0</div><div class="note" id="cdSub"></div></div>
+      <div class="kv kvw" id="cdKv"></div>
+    </div>
   </div>
-  <div class="cards" id="cdList"></div>
-  <p class="note" style="margin-top:14px">Pontuação base, sem campanhas. Levantado em 07/12/2026 no site da Caixa e em blogs especializados (Alta Renda Blog, Cartões e Viagens, eJornais, Melhores Cartões). As fontes divergem em alguns cartões; os valores com "~" têm menos confirmação. Confira o regulamento do programa antes de pedir o cartão.</p>
+  <div class="scroll" style="margin-top:28px"><table class="stack" id="tblCard"><thead><tr><th>Banco</th><th>Cartão</th><th class="n">Pontos por US$ (Brasil / exterior)</th><th>Programa</th><th>Validade</th><th>Anuidade</th><th>Isenção</th><th>Sala VIP</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Levantado em 07/12/2026 no site da Caixa e em blogs especializados (Alta Renda Blog, Cartões e Viagens, eJornais, Melhores Cartões). As fontes divergem em alguns cartões; os valores com "~" têm menos confirmação. Confira o regulamento do programa antes de pedir o cartão.</p>
  </div></div>
 </section>
 
@@ -886,21 +887,29 @@ const CD=[
  {b:'Safra',c:'Visa Infinite',br:2,ext:null,brTxt:'2 a 3',prog:'Safra Rewards',exp:'Não expiram',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Melhores Cartões, 2026',noexp:1,approx:1},
  {b:'Bradesco',c:'Visa Infinite',br:2,ext:null,prog:'Livelo',exp:'Expiram em 2 anos',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Melhores Cartões, 2026',approx:1},
  {b:'Inter',c:'Black',br:0.4,ext:null,prog:'Inter Loop',exp:'Não informado',an:'Zero',is:'Sem anuidade',vip:'Não informado',src:'Melhores Cartões, 2026',note:'1 ponto a cada R$ 2,50; o forte do cartão é o cashback',free:1,approx:1}];
-let cdF='all';
+let cdF='all',cdK='br',cdSel=CD[0];
 const n1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const ptsTxt=(c,k)=>k==='br'?(c.approx?'~':'')+(c.brTxt||n1(c.br)):(c.extTxt||(c.ext!=null?n1(c.ext):null));
 function drawCards(){
- const fx=num('#fx',5.58),sp=Math.max(0,num('#cdSpend',5000)),k=$('#cdSort').value;
- const L=CD.filter(c=>cdF==='all'||c[cdF]).sort((a,b)=>((b[k]??-1)-(a[k]??-1))||(b.br-a.br));
- $('#cdList').innerHTML=L.map((c,i)=>{const pts=Math.round(sp*12/fx*c.br/100)*100;
-  return `<article class="cd${i===0?' top':''}"><header><span class="cb">${c.b}</span><h3>${c.c}</h3></header>
-  <div class="cp"><div><b>${c.approx?'~':''}${c.brTxt||n1(c.br)}</b><span>pontos por US$ no Brasil</span></div><div><b>${c.extTxt||(c.ext?n1(c.ext):'—')}</b><span>no exterior</span></div></div>
-  <p class="cy">${sp?`Com ${brl(sp)} por mês: cerca de <b>${pts.toLocaleString('pt-BR')} pontos por ano</b>`:'Informe o gasto mensal para estimar os pontos'}</p>
-  <dl><dt>Programa</dt><dd>${c.prog}</dd><dt>Validade</dt><dd>${c.exp}</dd><dt>Anuidade</dt><dd>${c.an}</dd><dt>Isenção</dt><dd>${c.is}</dd><dt>Sala VIP</dt><dd>${c.vip}</dd></dl>
-  ${c.note?`<p class="cn">${c.note}</p>`:''}<p class="cs">Fonte: ${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${c.src}</a>`:c.src}</p></article>`}).join('')||'<p class="note">Nenhum cartão com esse filtro.</p>';
+ const fx=num('#fx',5.58),sp=Math.max(0,num('#cdSpend',5000));
+ const L=CD.filter(c=>cdF==='all'||c[cdF]),ok=L.filter(c=>c[cdK]!=null).sort((a,b)=>b[cdK]-a[cdK]||b.br-a.br),miss=L.filter(c=>c[cdK]==null);
+ if(!L.includes(cdSel))cdSel=ok[0]||L[0];
+ const mx=ok[0]?.[cdK]||1;
+ $('#cdBars').innerHTML=ok.map(c=>`<button type="button" class="row pick${c[cdK]===mx?' best':''}" data-i="${CD.indexOf(c)}" aria-pressed="${c===cdSel}"><span title="${c.b} ${c.c}">${c.b} · ${c.c}</span><div class="trk"><div class="fill" style="width:${Math.max(22,c[cdK]/mx*100)}%">${ptsTxt(c,cdK)} pts/US$</div></div></button>`).join('')
+  +(miss.length?`<p class="miss">Sem pontuação no exterior informada: ${miss.map(c=>c.b+' '+c.c).join(', ')}.</p>`:'')||'<p class="note">Nenhum cartão com esse filtro.</p>';
+ const c=cdSel;if(!c)return;
+ const rate=c[cdK]??c.br,pts=Math.round(sp*12/fx*rate/100)*100;
+ $('#cdLbl').textContent=`Pontos por ano no ${c.b} ${c.c}`;
+ $('#cdBig').textContent=sp?pts.toLocaleString('pt-BR'):'—';
+ $('#cdSub').textContent=sp?`Gastando ${brl(sp)} por mês ${cdK==='ext'&&c.ext!=null?'no exterior':'no Brasil'}, com o dólar a ${fx.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}.${c.note?' '+c.note+'.':''}`:'Informe o gasto mensal para estimar os pontos.';
+ $('#cdKv').innerHTML=`<span>Pts/US$ Brasil</span><b>${ptsTxt(c,'br')}</b><span>Pts/US$ exterior</span><b>${ptsTxt(c,'ext')||'Não informado'}</b><span>Programa</span><b>${c.prog}</b><span>Validade</span><b>${c.exp}</b><span>Anuidade</span><b>${c.an}</b><span>Isenção</span><b>${c.is}</b><span>Sala VIP</span><b>${c.vip}</b><span>Fonte</span><b>${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${c.src}</a>`:c.src}</b>`;
 }
+$('#tblCard tbody').innerHTML=CD.map(c=>`<tr><td><b>${c.b}</b></td><td>${c.c}</td><td class="n">${ptsTxt(c,'br')} / ${ptsTxt(c,'ext')||'—'}</td><td>${c.prog}</td><td>${c.exp}</td><td>${c.an}</td><td>${c.is}</td><td>${c.vip}</td></tr>`).join('');
 $('#cdN').textContent=CD.length;$('#cdTop').textContent=n1(Math.max(...CD.map(c=>c.br)));$('#cdFree').textContent=CD.filter(c=>c.free).length;
 $('#cdF').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cdF=b.dataset.f;for(const x of $('#cdF').children)x.setAttribute('aria-pressed',x===b);drawCards()});
-['#cdSpend','#cdSort','#fx'].forEach(s=>$(s).addEventListener('input',drawCards));
+$('#cdW').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cdK=b.dataset.k;for(const x of $('#cdW').children)x.setAttribute('aria-pressed',x===b);drawCards()});
+$('#cdBars').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;cdSel=CD[+b.dataset.i];drawCards()});
+['#cdSpend','#fx'].forEach(s=>$(s).addEventListener('input',drawCards));
 const AC=[['Mercado Pago','a',100,'100% do CDI no saldo; até 105% com condições (ex.: receber salário/Meli+)'],['PicPay','a',102,'102% do CDI no saldo; fontes divergem sobre carência de 30 dias'],
  ['Nubank','d',100,'Saldo rende 100% do CDI só após 30 dias parado; na hora, só guardando em Caixinha'],['Inter','c',100,'Saldo parado não rende; precisa guardar no Meu Porquinho / cofrinho'],
  ['XP','c',100,'Saldo da conta não rende; aplicar em CDB ou Tesouro de liquidez diária'],['BTG','c',100,'Saldo não rende sozinho; aplicar em CDB de liquidez diária'],
