@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taxa Certa</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%230c0c10'/%3E%3Cpath d='M12 13h20M22 13v18' stroke='%23fff' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 34l7.5-6.5 4.5 3.2L34 20' stroke='%237d63ff' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0c0c10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +18,7 @@
  --page:light-dark(#e6e8ec,#08090b);--shell:light-dark(#f3f4f6,#111215);--card:light-dark(#fff,#1a1b1f);--bg:var(--card);
  --ink:light-dark(#0c0c10,#f2f2f4);--mute:light-dark(#6c707a,#9a9ea8);--line:light-dark(#eceef1,#2a2c33);--soft:light-dark(#f2f3f5,#222429);
  --act:light-dark(#0c0c10,#f2f2f4);--act-ink:light-dark(#fff,#0c0c10);
- --pur:#6b4eff;--pur2:light-dark(#efeaff,#2a2445);--org:#ff5a1f;--yel:#ffc533;
+ --pur:#6b4eff;--pur2:light-dark(#efeaff,#2a2445);--org:#ff5a1f;--yel:#ffc533;--org-s:light-dark(#ffcdb8,#6b3a28);--yel-s:light-dark(#ffe7a8,#5e4c1c);
  --pos:light-dark(#12924a,#4ade80);--bar:light-dark(#eceef2,#2a2c33);--lite:var(--pur2);--brass:var(--pur);
  --amb:light-dark(#8a5a00,#f0b85a);--amb-bg:light-dark(#fff3d6,#3a2b10);
  --r:24px;--hatch:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
@@ -180,6 +182,15 @@ a{color:inherit}
 .glg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12.5px;color:var(--ink);margin-top:-10px}
 .glg span{display:inline-flex;align-items:center;gap:6px}
 .glg i{width:9px;height:9px;border-radius:50%}
+.gauge svg{overflow:visible}
+.gglow{filter:url(#gBlur);opacity:.45;animation:gpulse 2.6s ease-in-out infinite}
+@keyframes gpulse{50%{opacity:.18}}
+@media (prefers-reduced-motion:reduce){.gglow{animation:none}}
+.glg span{color:var(--mute)}.glg span b{color:var(--ink);font-weight:500}
+.glg span.hl{color:var(--pur);background:var(--pur2);padding:4px 11px 4px 9px;border-radius:999px;font-weight:600;box-shadow:0 2px 8px -3px rgba(107,78,255,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.glg span.hl b{color:var(--pur);font-weight:700}
+.glg span.hl i{box-shadow:0 0 0 3px rgba(107,78,255,.22)}
+#resBig{color:var(--pur)}#resBig .cur{color:color-mix(in srgb,var(--pur) 55%,var(--mute))}
 .kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px;border-top:1px solid var(--line);padding-top:14px}
 .kv span{color:var(--mute)}
 .kv b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -201,10 +212,10 @@ textarea{padding:14px 16px;min-height:150px;resize:vertical;line-height:1.5}
 
 /* tabelas */
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:center;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 thead th{font-weight:500;font-size:12.5px;color:var(--mute);background:var(--soft);border:0}
 thead th:first-child{border-radius:12px 0 0 12px}thead th:last-child{border-radius:0 12px 12px 0}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.top{color:var(--pur);font-weight:600}
 tbody tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
 tbody tr:last-child td{border-bottom:0}
@@ -213,6 +224,10 @@ tbody tr:last-child td{border-bottom:0}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--soft)}
 .tag.y{background:var(--pur);color:#fff}
 .tag.m{background:var(--pur2);color:var(--pur)}
+.pfmin{display:inline-grid;place-items:center;min-width:3.2em;padding:4px 10px;border-radius:999px;background:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.pfok .pfmin{background:var(--pur);color:#fff;box-shadow:0 3px 10px -4px rgba(107,78,255,.7)}
+.pfok td{background:color-mix(in srgb,var(--pur2) 55%,transparent)}
+.pfd{font-size:13px;color:var(--mute);min-width:16em;max-width:30em}
 
 /* aba Entenda */
 .learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -306,6 +321,7 @@ footer p{max-width:120ch}
  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}
  .stack td:empty{display:none}
+ .stack .pfd{min-width:0;max-width:none}
  .row{grid-template-columns:6.8em minmax(0,1fr);font-size:13px}#cdBars .row{grid-template-columns:9.5em minmax(0,1fr)}
  .lead form,.g2s,.pill4,.risks,.gl{grid-template-columns:minmax(0,1fr)}
  .exr{grid-template-columns:7.5em minmax(0,1fr) 5.6em;font-size:13px}
@@ -386,14 +402,14 @@ footer p{max-width:120ch}
  <div class="band"><div class="wrap">
   <h2>Profit Pro: quanto custa e como zerar</h2>
   <div class="desk" style="margin-top:14px">
-    <div class="scroll"><table class="stack" id="tblProfit"><thead><tr><th>Corretora</th><th>Plano e preço cheio</th><th>Como fica grátis</th><th>Para você</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table class="stack" id="tblProfit"><thead><tr><th>Corretora</th><th>Profit Pro, preço cheio</th><th class="n">Minicontratos por mês</th><th>Exige RLP</th><th>Detalhes</th></tr></thead><tbody></tbody></table></div>
     <div class="box">
       <label for="minis">Minicontratos (WIN/WDO) que você opera por mês<input id="minis" type="number" min="0" step="1" value="3"></label>
       <div class="res"><div class="note">Corretoras onde seu Profit sai grátis</div><div class="big" id="pfBig">0</div><div class="note" id="pfSub"></div></div>
       <p class="note" style="margin:0"><b>RLP</b> (Retail Liquidity Provider) é um mecanismo da B3 em que a própria corretora pode ser a contraparte da sua ordem. Ativá-lo é condição comum para o Profit grátis; entenda antes de aceitar.</p>
     </div>
   </div>
-  <p class="note" style="margin-top:10px">Clear e Toro: páginas oficiais das corretoras. XP: fonte antiga. BTG, Inter e Rico aparecem como "Profit Pro grátis" na lista de parceiras da Nelogica, sem regra de volume publicada. Confirme antes de contratar.</p>
+  <p class="note" style="margin-top:10px">Regras conferidas em 08/12/2026 nas páginas oficiais de Clear, Toro e Rico, nas centrais de ajuda de Genial e Inter, na página de campanha do BTG e em post da Ágora. Na XP a regra vem de anúncios, por isso o "~". Na Genial, compra e venda contam separado: 5 compras + 5 vendas somam 10 minicontratos. Promoções de plataforma mudam sem aviso; confirme com a corretora antes de contratar.</p>
   <h3>Corretagem e custódia</h3>
   <div class="scroll"><table class="stack" id="tblBroker"><thead><tr><th>Corretora</th><th class="n">Ações / FIIs / ETFs</th><th class="n">Opções</th><th class="n">Custódia</th><th>Plataforma própria</th></tr></thead><tbody></tbody></table></div>
   <h3>Futuros: custo por contrato, ida (day trade)</h3>
@@ -722,7 +738,7 @@ footer p{max-width:120ch}
   </div>
   <div class="bankcta"><div><b>Seu banco ou corretora não aparece aqui?</b><span>Mande as taxas e condições dos seus produtos para entrar no comparador. Vale para bancos, corretoras, cooperativas e emissores de cartão.</span></div><a class="btn" href="mailto:parcerias@taxacerta.com.br">parcerias@taxacerta.com.br</a></div>
   <p><b>Aviso importante.</b> A Taxa Certa é uma ferramenta de comparação e educação financeira. Não somos instituição financeira, corretora, distribuidora nem consultoria de valores mobiliários, e nada neste site é recomendação de investimento, oferta ou solicitação de compra de qualquer produto. As sugestões da calculadora são genéricas e educativas. Antes de investir, avalie seu perfil (suitability) com a instituição, leia a lâmina e os documentos do produto e, se precisar, procure um profissional certificado (CVM, ANBIMA ou Planejar).</p>
-  <p>Na renda fixa, só as ofertas marcadas como <b>fonte</b> foram conferidas (CDB de liquidez diária de Santander, Bradesco, Itaú e BTG, e a campanha do Safra, em 01/12/2026). As demais taxas de renda fixa, corretagem e futuros são <b>ilustrativas</b>. Os cartões foram levantados em 07/12/2026. Câmbio, Profit, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
+  <p>Na renda fixa, só a oferta marcada como <b>fonte</b> foi conferida (campanha do Safra, em 01/12/2026). As demais taxas de renda fixa, corretagem e futuros são <b>ilustrativas</b>. Os cartões foram levantados em 07/12/2026. Câmbio, Profit, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
   <p>As marcas citadas pertencem a seus donos e são usadas apenas para identificar as plataformas comparadas; não há parceria ou endosso.</p>
 </div></footer>
 </div>
@@ -793,8 +809,6 @@ $('#toLead').addEventListener('click',()=>$('#comecar').scrollIntoView({behavior
 const P=['XP','BTG','Santander','Bradesco','Inter','Safra','BB','Mercado Pago','Nubank','Órama','Rico','Itaú','Caixa'];
 /* Ofertas com src foram conferidas em fonte pública; as demais são exemplos até a planilha de cotações entrar no ar. */
 const OF=[
- {id:'bancos-dl',tipo:'CDB',em:'CDB do próprio banco',venc:'1 ano',tag:'liquidez diária',dias:365,idx:'CDI',own:1,r:[null,100,100,100,null,null,null,null,null,null,null,100,null],
-  src:'Taxas publicadas pelos bancos para correntistas, conferidas pelo iDinheiro em 01/12/2026. Caixa e BB não divulgam a taxa do CDB fora do app.',url:'https://www.idinheiro.com.br/investimentos/melhor-cdb-liquidez-diaria-hoje/'},
  {id:'safra-novos',tipo:'CDB',em:'Banco Safra · novos clientes',venc:'1 ano',dias:365,idx:'CDI',r:[null,null,null,null,null,110,null,null,null,null,null,null,null],
   src:'Campanha do Safra válida até 31/12/2026: aplicação única de R$ 300 mil, sem resgate antes do vencimento, só para quem abrir conta.',url:'https://www.safra.com.br/lp/cdb-novas-contas.htm'},
  {id:'paulista',tipo:'CDB',em:'Banco Paulista',venc:'2 anos',dias:730,idx:'CDI',r:[118,120,null,null,117,null,null,null,115,121,118]},
@@ -855,60 +869,64 @@ function drawRF(){
  if(items.length<2){
   $('#resLbl').textContent=`ganho líquido em ${cur.venc}`;$('#resBig').innerHTML=bigR(best);
   $('#resSub').textContent=`Só o ${top} vende este título, então não há outra plataforma para comparar.`;
-  gauge([[best,'var(--pur)','Ganho líquido'],[tax,'var(--yel)','Imposto de renda']]);
+  gauge([[best,'var(--pur)','Ganho líquido',1],[tax,'var(--yel-s)','Imposto de renda']]);
  }else if(best===worst){
   $('#resLbl').textContent='de diferença entre as plataformas';$('#resBig').innerHTML=bigR(0);
   $('#resSub').textContent=`Todas pagam ${f(mx)}. Em ${cur.venc}, ${brl(amt)} rendem ${brl(best)} líquidos em qualquer uma delas.`;
-  gauge([[best,'var(--pur)','Ganho líquido'],[tax,'var(--yel)','Imposto de renda']]);
+  gauge([[best,'var(--pur)','Ganho líquido',1],[tax,'var(--yel-s)','Imposto de renda']]);
  }else{
   $('#resLbl').textContent='a mais na que paga melhor';$('#resBig').innerHTML=bigR(best-worst,'+');
   $('#resSub').textContent=`Em ${cur.venc}, já sem IR: ${brl(best)} no ${top} contra ${brl(worst)} no ${low}, pelo mesmo título.`;
-  gauge([[worst,'var(--org)','Ganho no '+low],[best-worst,'var(--pur)','A mais no '+top],[tax,'var(--yel)','IR']]);
+  gauge([[worst,'var(--org-s)','Ganho no '+low],[best-worst,'var(--pur)','A mais no '+top,1],[tax,'var(--yel-s)','IR']]);
  }
  $('#kv').innerHTML=`<span>Título</span><b>${cur.tipo} ${esc(cur.em)}</b><span>Taxa equivalente ao ano</span><b>${pct(annual(cur,mx)*100)}</b><span>IR no vencimento</span><b>${isento(cur.tipo)?'Isento':pct(ir(cur.dias)*100)}</b><span>FGC</span><b>${/CRI|CRA/.test(cur.tipo)?'Não tem':'Até R$ 250 mil'}</b><span>Valor final no ${top}</span><b>${brl(amt+best)}</b>`;
  $('#rfNote').innerHTML=cur.src?`<b class="real">Taxa conferida</b> ${esc(cur.src)} <a href="${cur.url}" target="_blank" rel="noopener">Ver fonte</a>`:'<b class="demo">Exemplo</b> Taxa ilustrativa, ainda não é cotação real.';
 }
 /* número grande com o "R$" esmaecido, como nos painéis bancários */
 function bigR(v,s=''){return `<span class="cur">${s}R$</span>${Math.round(v).toLocaleString('pt-BR')}`}
-/* medidor de 270 graus: cada parte é [valor, cor, rótulo] */
+/* medidor de 270 graus: cada parte é [valor, cor, rótulo, destaque].
+   A parte em destaque (o que o cliente deve olhar) sai em relevo, mais grossa e com brilho;
+   ganha no mínimo 26 graus para não sumir quando a diferença é pequena. As demais ficam em tom suave. */
 function gauge(parts){
- const P=parts.filter(p=>p[0]>0.5),tot=P.reduce((s,p)=>s+p[0],0)||1,cx=110,cy=108,r=86,gap=P.length>1?5:0;
- const pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(2)).join(' ');
- const arc=(a0,a1,c,w)=>`<path d="M${pt(a0)} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${pt(a1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
- let a=135,svg=arc(135,405,'var(--soft)',4);
- for(const p of P){const sw=270*p[0]/tot,a1=a+Math.max(sw-gap,1);svg+=arc(a+gap/2,a1,p[1],16);a+=sw}
- $('#gSvg').innerHTML=svg;
- $('#gLeg').innerHTML=P.map(p=>`<span><i style="background:${p[1]}"></i>${esc(p[2])} <b>${brl(p[0])}</b></span>`).join('');
+ const P=parts.filter(p=>p[0]>0.5),tot=P.reduce((s,p)=>s+p[0],0)||1,cx=110,cy=108,r=86,gap=P.length>1?6:0;
+ const pt=(a,rr=r)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(2)).join(' ');
+ const arc=(a0,a1,c,w,rr=r,k='')=>`<path${k?` class="${k}"`:''} d="M${pt(a0,rr)} A${rr} ${rr} 0 ${a1-a0>180?1:0} 1 ${pt(a1,rr)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const sw=P.map(p=>270*p[0]/tot),h=P.findIndex(p=>p[3]);
+ if(h>=0&&P.length>1&&sw[h]<26){const big=sw.indexOf(Math.max(...sw.filter((_,i)=>i!==h)));sw[big]-=26-sw[h];sw[h]=26}
+ let a=135,svg=`<defs><linearGradient id="gPur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d8aff"/><stop offset=".55" stop-color="#6b4eff"/><stop offset="1" stop-color="#4a2ee0"/></linearGradient><filter id="gBlur" filterUnits="userSpaceOnUse" x="-30" y="-30" width="280" height="260"><feGaussianBlur stdDeviation="6"/></filter><filter id="gDrop" filterUnits="userSpaceOnUse" x="-30" y="-30" width="280" height="260"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#2a1a8a" flood-opacity=".45"/></filter></defs>`+arc(135,405,'var(--soft)',4);
+ let hl='';
+ P.forEach((p,i)=>{const a0=a+gap/2,a1=a+Math.max(sw[i]-gap,1);
+  if(i===h)hl=arc(a0,a1,'#6b4eff',30,r,'gglow')+`<g filter="url(#gDrop)">${arc(a0,a1,'url(#gPur)',24)}</g>`+(a1-a0>8?arc(a0+3,a1-3,'rgba(255,255,255,.55)',3,r+6.5)+arc(a0+3,a1-3,'rgba(30,10,110,.28)',3,r-7):'');
+  else svg+=arc(a0,a1,p[1],12);
+  a+=sw[i]});
+ $('#gSvg').innerHTML=svg+hl;
+ $('#gLeg').innerHTML=P.map(p=>`<span${p[3]?' class="hl"':''}><i style="background:${p[3]?'var(--pur)':p[1]}"></i>${esc(p[2])} <b>${brl(p[0])}</b></span>`).join('');
 }
 function bestTable(){
  $('#tblBest tbody').innerHTML=OF.map(o=>{const v=o.r.filter(x=>x!=null),mx=Math.max(...v),mn=Math.min(...v),f=lbl(o);
   return `<tr><td>${o.tipo}</td><td>${esc(o.em)}</td><td>${o.venc}</td><td>${/CRI|CRA/.test(o.tipo)?'Não':'Sim'}</td><td>${isento(o.tipo)?'Isento':'Regressivo'}</td><td>${P[o.r.indexOf(mx)]}</td><td class="n top">${f(mx)}</td><td class="n">+${o.idx==='CDI'?(mx-mn)+' p.p.':pct(mx-mn)}</td></tr>`}).join('')}
-$('#types').addEventListener('click',e=>{const b=e.target.closest('.prod');if(!b)return;cur=OF.find(o=>o.tipo===b.dataset.t&&!o.own);store.set('tc-offer',cur.id);chips();drawRF()});
+$('#types').addEventListener('click',e=>{const b=e.target.closest('.prod');if(!b)return;cur=OF.find(o=>o.tipo===b.dataset.t&&!o.src)||OF.find(o=>o.tipo===b.dataset.t);store.set('tc-offer',cur.id);chips();drawRF()});
 $('#offers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=OF.find(o=>o.id===b.dataset.id);store.set('tc-offer',cur.id);chips();drawRF()});
 $("#types").addEventListener("click",e=>{const q=e.target.closest(".qm");if(!q)return;e.preventDefault();history.pushState(null,"","#entenda");route();requestAnimationFrame(()=>{const t=document.getElementById(q.dataset.go);if(!t)return;t.scrollIntoView({block:"center"});t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash")})});
 ['#amt','#cdi','#ipca'].forEach(s=>$(s).addEventListener('input',()=>{drawRF();bestTable()}));
 
 /* ---------- renda variável ---------- */
+/* [corretora, preço cheio do Profit Pro, mínimo de minicontratos/mês para isenção, texto do mínimo, exige RLP, detalhe]. Conferido em 08/12/2026. */
 const PF=[
- ['Clear','Profit Pro · R$ 160/mês (Profit Trader Clear R$ 89,90)','5 minicontratos/mês com RLP ativo (Trader Clear: 1 minicontrato + RLP)',5,true],
- ['Toro','Profit Pro','4 minicontratos de WIN ou WDO a cada 30 dias',4,false],
- ['XP','Profit Pro','A partir de 1 minicontrato/mês com RLP ativo (fonte antiga, confirmar)',1,true],
- ['BTG','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
- ['Inter','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
- ['Rico','Profit Pro','Divulgado como grátis pela Nelogica; regra de volume não publicada',null,true],
- ['Genial','Profit Pro','Condições não encontradas em fonte pública',null,false],
- ['Ágora (Bradesco)','Ágora Trader','Condições não encontradas em fonte pública',null,false],
- ['Nubank, Órama, Mercado Pago','Não oferece','Sem plataforma profissional de trading',null,false]];
+ ['Toro','Não informado',4,'4','Não','Conta a cada 30 dias, WIN ou WDO. Corretagem zero com ou sem RLP.'],
+ ['Clear','R$ 160/mês',5,'5','Sim','O Profit Trader Clear (R$ 89,90/mês) sai grátis com 1 minicontrato e RLP ativo.'],
+ ['Genial','Não informado',10,'10','Sim','Vale para o Profit Pro + Simulador. Profit One e Genial Profit Trader saem grátis com 1.'],
+ ['Rico','R$ 160/mês',10,'10','Sim','Minicontratos de dólar e/ou índice. A corretora avisa que a promoção pode mudar a qualquer momento.'],
+ ['BTG','Não informado',10,'10','Sim','Nos 3 primeiros meses basta 1 minicontrato; do 4º mês em diante, 10.'],
+ ['XP','R$ 160/mês',10,'~10','Sim','Regra vista em anúncios da XP; a tabela oficial fica num PDF. O ProfitTrader XP e o novo home broker XP Unity são grátis.'],
+ ['Inter','Não informado',20,'20','Sim','Profit One sai grátis com 1 e o Ultra com 200. Desde 30/10/2026 dá para operar WIN e WDO no Trade Load, dentro do app, sem Profit.'],
+ ['Ágora','Não informado',200,'200','Sim','Profit Pro + Módulo de Automação, segundo post da Ágora de nov/2026.'],
+ ['Nubank, Órama, Mercado Pago','Não oferece',null,'—','—','Sem plataforma profissional de trading.']];
 function drawPF(){
- const m=Math.max(0,Math.floor(num('#minis',0)));let free=0;
- $('#tblProfit tbody').innerHTML=PF.map(r=>{let s;
-  if(r[1]==='Não oferece')s='<span class="tag">—</span>';
-  else if(r[3]==null)s='<span class="tag">Consultar</span>';
-  else if(m>=r[3]){free++;s=`<span class="tag y">Grátis${r[4]?' c/ RLP':''}</span>`}
-  else s=`<span class="tag m">Faltam ${r[3]-m}</span>`;
-  return `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${s}</td></tr>`}).join('');
- $('#pfBig').textContent=free;
- $('#pfSub').textContent=free?`Com ${m} minicontrato${m===1?'':'s'} por mês, entre as corretoras com regra publicada.`:'Nenhuma com regra publicada. Fora da isenção, o Profit Pro custa cerca de R$ 160/mês.';
+ const m=Math.max(0,Math.floor(num('#minis',0)));const ok=PF.filter(r=>r[2]!=null&&m>=r[2]);
+ $('#tblProfit tbody').innerHTML=PF.map(r=>`<tr${r[2]!=null&&m>=r[2]?' class="pfok"':''}><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n"><span class="pfmin">${r[3]}</span></td><td>${r[4]}</td><td class="pfd">${r[5]}</td></tr>`).join('');
+ $('#pfBig').textContent=ok.length;
+ $('#pfSub').textContent=ok.length?`Com ${m} minicontrato${m===1?'':'s'} por mês: ${ok.map(r=>r[0]).join(', ')}. As linhas em destaque na tabela são essas.`:'Nenhuma ainda. Fora da isenção, o Profit Pro custa cerca de R$ 160/mês.';
 }
 $('#minis').addEventListener('input',drawPF);
 const BR=[['XP','R$ 0','R$ 0','Zero','XP Pro'],['BTG','R$ 0','R$ 0','Zero','BTG Trader'],['Rico','R$ 0','R$ 0','Zero','RicoTrader'],['Clear','R$ 0','R$ 0','Zero','Clear Trader'],['Toro','R$ 0','R$ 0','Zero','App Toro'],
