@@ -73,7 +73,7 @@ a{color:inherit}
 .cv-tw i:nth-child(4){left:93%;top:62%;animation-delay:3s}.cv-tw i:nth-child(5){left:40%;top:88%;animation-delay:.6s}.cv-tw i:nth-child(6){left:55%;top:50%;animation-delay:3.7s}
 @keyframes cvTw{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.3)}}
 .cv-h{position:absolute;left:4%;top:50%;transform:translateY(-58%);margin:0;font:300 clamp(46px,7.8cqi,112px)/.92 Outfit,Inter,sans-serif;letter-spacing:-.035em;color:#dcdce4}
-.cv-star{display:inline-block;width:.6em;height:.6em;margin-left:.12em;vertical-align:-.02em;color:#a796ff;animation:cvSpin 14s linear infinite}
+.cv-star{display:inline-block;margin-left:.16em;font-size:.56em;font-weight:500;letter-spacing:-.02em;line-height:1;vertical-align:.12em;color:#a796ff;transform-origin:50% 50%;animation:cvSpin 12s linear infinite}
 @keyframes cvSpin{to{transform:rotate(360deg)}}
 /* celular no estilo da referência: moldura grafite fina, botões laterais, ilha, tela preta; cortado pela base da capa */
 .cv-phone{position:absolute;left:61%;top:11%;z-index:2;width:clamp(230px,27cqi,370px);aspect-ratio:9/19.5;padding:1.5%;border-radius:15.5%/7.2%;
@@ -97,8 +97,10 @@ a{color:inherit}
 .cv-hi b{display:block;font-size:6.6cqi;font-weight:500}.cv-hi span{display:block;margin-top:.6cqi;font-size:5cqi;color:#8a8a97}
 .cv-av{position:relative;flex:none;display:grid;place-items:center;width:27cqi;height:27cqi;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2f6e,#0c0c10 72%);box-shadow:0 0 0 1.1cqi #0b0b0e,0 0 0 2.1cqi #8b72ff,0 0 12cqi 3cqi rgba(139,114,255,.85)}
 .cv-av svg{width:84%;height:84%;filter:drop-shadow(0 0 2cqi rgba(160,140,255,.6))}
-.cv-big{margin:15cqi 0 0;font-size:15.5cqi;line-height:1.02;font-weight:400;letter-spacing:-.025em}
+.cv-big{margin:13cqi 0 0;font-size:12.6cqi;line-height:1.04;font-weight:400;letter-spacing:-.025em}
 .cv-big i{font-style:normal;color:#7c7c88}
+.cv-w{display:inline-block;color:#b9acff;transition:opacity .35s,transform .35s}
+.cv-w.out{opacity:0;transform:translateY(35%)}
 .cv-sm{display:block;margin-top:9cqi;font-size:5.4cqi;color:#8a8a97}
 .cv-chips{display:flex;flex-wrap:wrap;gap:2.2cqi;margin-top:4cqi}
 .cv-chips span{display:inline-flex;align-items:center;gap:1.6cqi;padding:2cqi 4.2cqi;border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:5.2cqi}
@@ -439,11 +441,11 @@ footer p{max-width:120ch}
    <div class="cv-frost" aria-hidden="true"></div>
    <div class="cv-sheen" aria-hidden="true"></div>
    <div class="cv-tw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-   <p class="cv-h">Quem compara,<br>ganha.<svg class="cv-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg></p>
+   <p class="cv-h">Quem compara,<br>ganha.<span class="cv-star" aria-hidden="true">R$</span></p>
    <div class="cv-phone" aria-hidden="true"><i></i><i></i><i></i><b></b><div class="cv-scr">
      <div class="cv-st"><span>9:41</span><span class="cv-ic"><span class="cv-sig"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 20 15"><path d="M10 14.5 13 11a4.3 4.3 0 0 0-6 0zM4.6 8.6a7.6 7.6 0 0 1 10.8 0l1.9-2.2a10.5 10.5 0 0 0-14.6 0zM.5 4.2a13.6 13.6 0 0 1 19 0" fill="#fff"/></svg><span class="cv-bat"></span></span></div>
      <div class="cv-hi"><div><b>Olá, investidor!</b><span>Bem-vindo de volta</span></div><span class="cv-av"><svg viewBox="0 0 44 44"><path d="M13 14h18M22 14v17" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M11 33.5l7-6 4 3 11-10" stroke="#8b72ff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-     <p class="cv-big">Quanto <i>seu dinheiro</i> rende hoje?</p>
+     <p class="cv-big">Quanto pode <i>ganhar a mais</i> para um mesmo <span class="cv-w">título</span>?</p>
      <span class="cv-sm">Escolha o produto:</span>
      <div class="cv-chips"><span>CDB</span><span><em style="background:#3fd08b"></em>LCI</span><span><em style="background:#4aa3ff"></em>LCA</span><span><em style="background:#ff9f43"></em>CRI</span></div>
      <div class="cv-card"><div><span>Selic hoje</span><b class="selVal">13,75%</b></div><small>ao ano</small></div>
@@ -1178,6 +1180,7 @@ $('#askStep2').addEventListener('submit',e=>{e.preventDefault();const n=$('#qNam
 $('#aNew').addEventListener('click',()=>{$('#aMsg').value='';cnt();$('#askStep2').reset();show('#askStep1')});
 
 
+/* capa: a palavra final da frase do celular alterna entre os tipos de comparação */(()=>{const w=document.querySelector('.cv-w');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const L=['título','câmbio','produto','serviço'];let i=0; setInterval(()=>{if(document.hidden)return;w.classList.add('out');setTimeout(()=>{i=(i+1)%L.length;w.textContent=L[i];w.classList.remove('out')},350)},2600)})();
 /* ---------- oferta exclusiva: cadastro de interessados ----------
    Para ligar no site no ar, preencha:
    LEAD_ENDPOINT: URL https do seu backend ou formulário (recebe POST em JSON; inclua o domínio dele em connect-src no vercel.json);
