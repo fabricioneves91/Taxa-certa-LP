@@ -50,18 +50,11 @@ a{color:inherit}
 .tabs a[aria-current=page]{background:var(--act);color:var(--act-ink)}
 .acts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .top .tabs{flex:1;min-width:0}
-/* Capa: fundo fosco de todo o topo. Logo e Selic ficam por cima dela; as abas vêm logo abaixo. */
-.mast{display:grid;grid-template:auto/minmax(0,1fr);margin-bottom:12px}
-.mast>*{grid-area:1/1}
-.mast .logo{z-index:5;align-self:start;justify-self:start;margin:18px 0 0 22px;color:#f2f2f6}
-.mast .logo svg{border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 8px 24px -8px rgba(107,78,255,.7)}
-.mast .acts{z-index:20;align-self:start;justify-self:end;margin:16px 18px 0 0;position:relative}
-.mast .selic summary{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#b4b4c2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.mast .selic summary:hover{background:rgba(255,255,255,.12)}
-.mast .selic summary b{color:#f4f4f8}
-.mast .selic summary .bc circle{fill:#f2f2f6}.mast .selic summary .bc path{stroke:#0c0c10}
-.mast #toLead{background:#e6e6ec;border-color:#e6e6ec;color:#0c0c10}
-.cover{position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;border-radius:28px;background:#0a0a0d;color:#d7d7df;min-height:clamp(470px,40vw,580px)}
+/* Topo: logo e Selic numa linha própria; abaixo, a capa fosca só com a frase e o celular; depois as abas */
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l a" "c c";align-items:center;gap:14px 12px;margin-bottom:12px}
+.mast .logo{grid-area:l}
+.mast .acts{grid-area:a;justify-self:end;position:relative;z-index:20}
+.cover{grid-area:c;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;border-radius:28px;background:#0a0a0d;color:#d7d7df;min-height:clamp(440px,38vw,560px)}
 .cv-bg{position:absolute;inset:-25%;z-index:-4;background:
  radial-gradient(30% 44% at 74% 44%,rgba(118,92,255,.5),transparent 70%),
  radial-gradient(24% 38% at 95% 88%,rgba(186,140,255,.38),transparent 70%),
@@ -79,61 +72,53 @@ a{color:inherit}
 .cv-tw i:nth-child(1){left:62%;top:20%}.cv-tw i:nth-child(2){left:86%;top:34%;animation-delay:1.2s}.cv-tw i:nth-child(3){left:72%;top:78%;animation-delay:2.1s}
 .cv-tw i:nth-child(4){left:93%;top:62%;animation-delay:3s}.cv-tw i:nth-child(5){left:40%;top:88%;animation-delay:.6s}.cv-tw i:nth-child(6){left:55%;top:50%;animation-delay:3.7s}
 @keyframes cvTw{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.3)}}
-.cv-h{position:absolute;left:3.2%;top:96px;margin:0;font:300 clamp(40px,7.9cqi,110px)/.92 Outfit,Inter,sans-serif;letter-spacing:-.035em;color:#dcdce4}
+.cv-h{position:absolute;left:4%;top:50%;transform:translateY(-58%);margin:0;font:300 clamp(46px,7.8cqi,112px)/.92 Outfit,Inter,sans-serif;letter-spacing:-.035em;color:#dcdce4}
 .cv-star{display:inline-block;width:.6em;height:.6em;margin-left:.12em;vertical-align:-.02em;color:#a796ff;animation:cvSpin 14s linear infinite}
 @keyframes cvSpin{to{transform:rotate(360deg)}}
-/* celular realista: moldura de titânio, botões laterais, ilha, vidro com reflexo */
-.cv-phone{position:absolute;left:51.5%;top:31%;z-index:2;width:clamp(170px,23cqi,320px);aspect-ratio:9/19.4;padding:2.4%;border-radius:17.5%/8.2%;
- background:linear-gradient(125deg,#8a8a94 0%,#3a3a42 6%,#17171b 18%,#0d0d10 50%,#1b1b20 82%,#4d4d56 95%,#7d7d88 100%);
- transform:rotate(15deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 3px #111114,inset 0 0 0 4px rgba(255,255,255,.08),0 60px 90px -30px rgba(0,0,0,.95),0 20px 40px -20px rgba(80,60,200,.45)}
-.cv-phone::before,.cv-phone::after{content:"";position:absolute;width:1.6%;border-radius:3px;background:linear-gradient(90deg,#26262b,#7d7d88 50%,#26262b)}
-.cv-phone::before{left:-1.1%;top:18%;height:11%;box-shadow:0 calc(13cqi*.42) 0 #4a4a52}
-.cv-phone::after{right:-1.1%;top:25%;height:15%}
-.cv-scr{position:relative;height:100%;overflow:hidden;container-type:inline-size;border-radius:14.6%/6.9%;background:radial-gradient(130% 70% at 20% 0%,#201c33,#0a0a10 62%);box-shadow:inset 0 0 0 2px #000;padding:16% 8% 0;font-family:Outfit,Inter,sans-serif;color:#f2f2f6}
-.cv-scr::before{content:"";position:absolute;top:2.9%;left:50%;width:31%;height:3.7%;border-radius:99px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transform:translateX(-50%);z-index:2}
-.cv-scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 28%,transparent 42%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 45%,transparent 60%);background-size:100% 100%,250% 100%;animation:cvGlare 8s ease-in-out infinite}
+/* celular no estilo da referência: moldura grafite fina, botões laterais, ilha, tela preta; cortado pela base da capa */
+.cv-phone{position:absolute;left:61%;top:11%;z-index:2;width:clamp(230px,27cqi,370px);aspect-ratio:9/19.5;padding:1.5%;border-radius:15.5%/7.2%;
+ background:linear-gradient(140deg,#6d6d75 0%,#2a2a2f 5%,#141417 16%,#0b0b0d 50%,#151518 84%,#3c3c43 96%,#66666e 100%);
+ transform:rotate(12deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 0 2.5px #0a0a0c,0 70px 110px -30px rgba(0,0,0,.95),-30px 30px 80px -30px rgba(90,70,210,.35)}
+.cv-phone>i{position:absolute;left:-.9%;width:1.3%;border-radius:2px 0 0 2px;background:linear-gradient(90deg,#55555c,#26262b)}
+.cv-phone>i:nth-child(1){top:15%;height:4%}.cv-phone>i:nth-child(2){top:22%;height:7.5%}.cv-phone>i:nth-child(3){top:31%;height:7.5%}
+.cv-phone>b{position:absolute;right:-.9%;top:25%;width:1.3%;height:11%;border-radius:0 2px 2px 0;background:linear-gradient(270deg,#55555c,#26262b)}
+.cv-scr{position:relative;height:100%;overflow:hidden;container-type:inline-size;border-radius:13.8%/6.4%;background:linear-gradient(180deg,#0b0b0e,#060608 60%);padding:21% 8.5% 0;font-family:Outfit,Inter,sans-serif;color:#f4f4f7}
+.cv-scr::before{content:"";position:absolute;top:2.6%;left:50%;width:31%;height:3.6%;border-radius:99px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);transform:translateX(-50%);z-index:2}
+.cv-scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.015) 30%,transparent 45%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.06) 45%,transparent 60%);background-size:100% 100%,250% 100%;animation:cvGlare 9s ease-in-out infinite}
 @keyframes cvGlare{0%{background-position:0 0,140% 0}55%,100%{background-position:0 0,-40% 0}}
-.cv-st{position:absolute;top:3.2%;left:9%;right:9%;display:flex;justify-content:space-between;align-items:center;font-size:5.2cqi;font-weight:500}
-.cv-sig{display:flex;align-items:flex-end;gap:1.2cqi;height:4.2cqi}.cv-sig i{width:1.4cqi;background:#fff;border-radius:1px}
+.cv-st{position:absolute;top:3.1%;left:10%;right:8%;display:flex;justify-content:space-between;align-items:center;font:600 5cqi/1 Inter,sans-serif}
+.cv-ic{display:flex;align-items:center;gap:1.6cqi}
+.cv-sig{display:flex;align-items:flex-end;gap:.8cqi;height:3.6cqi}.cv-sig i{width:1.1cqi;background:#fff;border-radius:.4cqi}
 .cv-sig i:nth-child(1){height:35%}.cv-sig i:nth-child(2){height:55%}.cv-sig i:nth-child(3){height:78%}.cv-sig i:nth-child(4){height:100%}
-.cv-hi{display:flex;justify-content:space-between;align-items:center;margin-top:5cqi}
-.cv-hi b{display:block;font-size:7.6cqi;font-weight:500}.cv-hi span{font-size:5.2cqi;color:#9c9cab}
-.cv-hi svg{width:24cqi;height:24cqi;flex:none;border-radius:7cqi;box-shadow:0 0 0 1.2cqi rgba(139,114,255,.35),0 0 9cqi rgba(139,114,255,.75)}
-.cv-big{margin:13cqi 0 6cqi;font-size:13.4cqi;line-height:1.04;font-weight:400;letter-spacing:-.02em;transform:rotate(-1deg)}
-.cv-big i{font-style:normal;color:#8d8d9c}
-.cv-sm{font-size:5.2cqi;color:#8d8d9c}
-.cv-chips{display:flex;flex-wrap:wrap;gap:2.4cqi;margin-top:3.6cqi}
-.cv-chips span{display:inline-flex;align-items:center;gap:1.6cqi;padding:1.8cqi 4cqi;border:1px solid rgba(255,255,255,.22);border-radius:99px;font-size:5cqi}
-.cv-chips .on::before{content:"";width:2.2cqi;height:2.2cqi;border-radius:50%;background:#8b72ff;box-shadow:0 0 2.4cqi #8b72ff}
-.cv-card{margin-top:6cqi;display:grid;gap:1cqi;padding:5cqi 6cqi;border-radius:7cqi;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-.cv-card span{font-size:5cqi;color:#9c9cab}.cv-card b{font-size:11cqi;font-weight:400;letter-spacing:-.02em}
-.cv-foot{position:absolute;left:3.2%;bottom:6%;z-index:3;max-width:min(380px,36cqi)}
-.cv-foot p{margin:0 0 18px;font-size:clamp(13px,1.3cqi,15.5px);line-height:1.5;color:#cfcfd8}
-.cv-btns{display:flex;gap:8px;align-items:center}
-.cv-cta{display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 20px;border-radius:14px;background:#dcdce3;color:#0c0c10;font-size:14px;font-weight:500;text-decoration:none;transition:background .2s}
-.cv-cta:hover{background:#fff}
-.cv-ib{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);color:#e6e6ec;transition:background .2s}
-.cv-ib:hover{background:rgba(255,255,255,.08)}.cv-ib svg{width:20px;height:20px}
-.cv-foot small{display:block;margin-top:12px;font-size:11.5px;color:#7e7e8c}
-.cv-cards{position:absolute;right:2.4%;bottom:6%;z-index:3;display:flex;gap:8px;align-items:stretch}
-.cv-c1,.cv-c2{border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.cv-c1{width:clamp(170px,16cqi,215px);padding:16px;display:grid;gap:14px;align-content:space-between}
-.cv-c1 p{margin:0;font-size:12.5px;line-height:1.45;color:#d7d7df}
-.cv-ics{display:flex;gap:6px}.cv-ics span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#16161b;border:1px solid rgba(255,255,255,.1);color:#e8e8ee}.cv-ics svg{width:18px;height:18px}
-.cv-c2{position:relative;width:clamp(112px,10cqi,130px);min-height:128px;padding:14px 12px 50px;display:grid;align-content:start;gap:2px;font-size:11.5px;color:#9c9cab}
-.cv-c2>b{font:400 22px/1.1 Outfit,Inter,sans-serif;color:#f2f2f6;letter-spacing:-.02em}.cv-c2 span b{color:#d7d7df;font-weight:500}
-.cv-c2 a{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6e6ec;color:#0c0c10}.cv-c2 a svg{width:16px;height:16px}
-
-@container (max-width:900px){.cv-cards .cv-c1{display:none}.cv-phone{left:52%;top:36%;width:28cqi}}
+.cv-ic svg{width:5cqi;height:4cqi}
+.cv-bat{position:relative;width:7cqi;height:3.5cqi;border:.35cqi solid rgba(255,255,255,.5);border-radius:1cqi;padding:.35cqi}
+.cv-bat::before{content:"";display:block;width:80%;height:100%;background:#fff;border-radius:.4cqi}
+.cv-hi{display:flex;justify-content:space-between;align-items:center;gap:3cqi}
+.cv-hi b{display:block;font-size:6.6cqi;font-weight:500}.cv-hi span{display:block;margin-top:.6cqi;font-size:5cqi;color:#8a8a97}
+.cv-av{position:relative;flex:none;display:grid;place-items:center;width:27cqi;height:27cqi;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2f6e,#0c0c10 72%);box-shadow:0 0 0 1.1cqi #0b0b0e,0 0 0 2.1cqi #8b72ff,0 0 12cqi 3cqi rgba(139,114,255,.85)}
+.cv-av svg{width:84%;height:84%;filter:drop-shadow(0 0 2cqi rgba(160,140,255,.6))}
+.cv-big{margin:15cqi 0 0;font-size:15.5cqi;line-height:1.02;font-weight:400;letter-spacing:-.025em}
+.cv-big i{font-style:normal;color:#7c7c88}
+.cv-sm{display:block;margin-top:9cqi;font-size:5.4cqi;color:#8a8a97}
+.cv-chips{display:flex;flex-wrap:wrap;gap:2.2cqi;margin-top:4cqi}
+.cv-chips span{display:inline-flex;align-items:center;gap:1.6cqi;padding:2cqi 4.2cqi;border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:5.2cqi}
+.cv-chips em{width:2.2cqi;height:2.2cqi;border-radius:50%}
+.cv-card{margin-top:5cqi;display:flex;justify-content:space-between;align-items:flex-end;padding:5cqi 6cqi;border-radius:7cqi;background:#141418;border:1px solid rgba(255,255,255,.06)}
+.cv-card span{display:block;font-size:5cqi;color:#8a8a97}.cv-card b{font-size:11cqi;font-weight:400;letter-spacing:-.02em}
+.cv-card small{font-size:4.6cqi;color:#8a8a97}
+/* barra flutuante sobre o celular, como na referência */
+.cv-bar{position:absolute;left:55%;right:6%;bottom:7%;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;height:clamp(52px,5.2cqi,66px);padding:6px 6px 6px 22px;border-radius:18px;background:rgba(232,232,238,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 24px 50px -16px rgba(0,0,0,.7);text-decoration:none;color:#0c0c10}
+.cv-burger{display:grid;gap:6px;width:26px}.cv-burger i{height:2px;border-radius:2px;background:#0c0c10}
+.cv-bar svg{position:absolute;left:50%;top:50%;width:clamp(42px,4.2cqi,56px);height:clamp(42px,4.2cqi,56px);transform:translate(-50%,-50%)}
+.cv-go{display:grid;place-items:center;height:100%;padding:0 clamp(16px,2cqi,28px);border-radius:13px;background:#0c0c10;color:#fff;font:500 clamp(13px,1.2cqi,15px) Inter,sans-serif;white-space:nowrap;transition:background .2s}
+.cv-bar:hover .cv-go{background:#2a2538}
+@container (max-width:900px){.cv-h{font-size:8.4cqi}.cv-phone{left:58%;width:34cqi}.cv-bar{left:44%;right:5%}}
 @container (max-width:640px){
- .cv-h{font-size:12.4cqi;top:84px;left:5%}
- .cv-phone{left:auto;right:3%;top:31%;width:36cqi}
- .cv-foot{left:5%;bottom:5%;max-width:54cqi}
- .cv-foot p{font-size:13px;margin-bottom:14px}
- .cv-cta{padding:0 14px}
- .cv-cards{display:none}
+ .cv-h{top:9%;transform:none;left:6%;font-size:13.4cqi}
+ .cv-phone{left:30%;top:31%;width:58cqi}
+ .cv-bar{left:5%;right:5%;bottom:5%;padding-left:18px}
 }
-@media(max-width:600px){.cover{min-height:620px;border-radius:22px}.mast .logo{margin:14px 0 0 14px}.mast .logo span{display:none}.mast .acts{margin:12px 12px 0 0}}
+@media(max-width:600px){.cover{min-height:600px;border-radius:22px}.mast .logo span{display:none}}
 @media (prefers-reduced-motion:reduce){.cv-bg,.cv-sheen,.cv-tw i,.cv-star,.cv-scr::after{animation:none}.cv-tw i{opacity:.7}}
 .ib{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);border:0;color:var(--ink);cursor:pointer}
 .ib svg{width:20px;height:20px}
@@ -455,23 +440,15 @@ footer p{max-width:120ch}
    <div class="cv-sheen" aria-hidden="true"></div>
    <div class="cv-tw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <p class="cv-h">Quem compara,<br>ganha.<svg class="cv-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M6.1 12l27.8 16M6.1 28l27.8-16" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg></p>
-   <div class="cv-phone" aria-hidden="true"><div class="cv-scr">
-     <div class="cv-st"><span>9:41</span><span class="cv-sig"><i></i><i></i><i></i><i></i></span></div>
-     <div class="cv-hi"><div><b>Olá!</b><span>Bem-vindo de volta</span></div><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="14" fill="#0c0c10"/><rect x=".75" y=".75" width="42.5" height="42.5" rx="13.3" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/><path d="M13 14h18M22 14v17" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 33.5l7-6 4 3 11-10" stroke="#8b72ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-     <p class="cv-big">Quanto seu <i>dinheiro</i> rende <i>hoje?</i></p>
+   <div class="cv-phone" aria-hidden="true"><i></i><i></i><i></i><b></b><div class="cv-scr">
+     <div class="cv-st"><span>9:41</span><span class="cv-ic"><span class="cv-sig"><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 20 15"><path d="M10 14.5 13 11a4.3 4.3 0 0 0-6 0zM4.6 8.6a7.6 7.6 0 0 1 10.8 0l1.9-2.2a10.5 10.5 0 0 0-14.6 0zM.5 4.2a13.6 13.6 0 0 1 19 0" fill="#fff"/></svg><span class="cv-bat"></span></span></div>
+     <div class="cv-hi"><div><b>Olá, investidor!</b><span>Bem-vindo de volta</span></div><span class="cv-av"><svg viewBox="0 0 44 44"><path d="M13 14h18M22 14v17" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M11 33.5l7-6 4 3 11-10" stroke="#8b72ff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+     <p class="cv-big">Quanto <i>seu dinheiro</i> rende hoje?</p>
      <span class="cv-sm">Escolha o produto:</span>
-     <div class="cv-chips"><span class="on">CDB</span><span>LCI</span><span>LCA</span><span>CRI</span></div>
-     <div class="cv-card"><span>Selic hoje</span><b class="selVal">13,75%</b></div>
+     <div class="cv-chips"><span>CDB</span><span><em style="background:#3fd08b"></em>LCI</span><span><em style="background:#4aa3ff"></em>LCA</span><span><em style="background:#ff9f43"></em>CRI</span></div>
+     <div class="cv-card"><div><span>Selic hoje</span><b class="selVal">13,75%</b></div><small>ao ano</small></div>
    </div></div>
-   <div class="cv-foot">
-     <p>Compare taxas de CDB, LCI, LCA, corretoras, dólar e cartões entre bancos e plataformas, e veja quanto a diferença vale em reais.</p>
-     <div class="cv-btns"><a class="cv-cta" href="#renda-fixa" data-jump>Comparar agora</a><a class="cv-ib" href="#renda-fixa" data-jump aria-label="Ir para o comparador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-     <small>Grátis e sem cadastro</small>
-   </div>
-   <div class="cv-cards">
-     <div class="cv-c1"><p>Taxas de <span class="nP">10</span> plataformas e 16 bancos, lado a lado.</p><div class="cv-ics"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l5-5 4 3 7-8M15 8h5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
-     <div class="cv-c2"><span>Selic</span><b class="selVal">13,75%</b><span>Copom <b class="copV">9 dez</b></span><a href="#entenda" aria-label="O que é a Selic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-   </div>
+   <a class="cv-bar" href="#renda-fixa" data-jump><span class="cv-burger" aria-hidden="true"><i></i><i></i></span><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M13 14h18M22 14v17" stroke="#0c0c10" stroke-width="3.4" stroke-linecap="round"/><path d="M11 33.5l7-6 4 3 11-10" stroke="#6b4eff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cv-go">Comparar agora</span></a>
   </section>
   <div class="acts">
   <details class="selic" id="selic"><summary aria-label="Selic e calendário do Copom"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0c0c10"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Selic <b id="selV">13,75%</b></span><span class="sx">Copom <b id="copN">9 dez</b></span></summary>
@@ -962,7 +939,7 @@ addEventListener('hashchange',route);
 const P=['XP','BTG','Inter','Nu Invest','Órama','Ágora','Guide','Nova Futura','Pine Online','Safra'];
 /* CDB, LCI e LCA: taxas brutas publicadas por cada plataforma e reunidas pelo Yubb em 09/12/2026 (prazo aproximado: o vencimento exato varia alguns dias entre plataformas).
    CRI e CRA continuam como exemplo até termos uma fonte pública de cotação. */
-const Y='Taxas brutas publicadas pelas plataformas e reunidas pelo Yubb em 09/12/2026. O vencimento exato pode variar alguns dias entre plataformas.',YU='https://yubb.com.br/investimentos/renda-fixa';
+const Y='Taxas brutas publicadas pelas plataformas e atualizadas semanalmente. O vencimento exato pode variar entre plataformas.',YU='';
 const OF=[
  {id:'cdb-original-24',tipo:'CDB',em:'Banco Original',venc:'2 anos',dias:730,idx:'CDI',r:[null,104.5,null,115,114.5,105,110,null,null,null],src:Y,url:YU},
  {id:'cdb-bs2-24',tipo:'CDB',em:'BS2',venc:'2 anos',dias:730,idx:'CDI',r:[null,null,null,112,113,103.5,112,105,null,null],src:Y,url:YU},
@@ -1045,7 +1022,7 @@ function drawRF(){
  }
  $('#kv').innerHTML=`<span>Título</span><b>${cur.tipo} ${esc(cur.em)}</b><span>Taxa equivalente ao ano</span><b>${pct(annual(cur,mx)*100)}</b><span>IR no vencimento</span><b>${isento(cur.tipo)?'Isento':pct(ir(cur.dias)*100)}</b><span>FGC</span><b>${/CRI|CRA/.test(cur.tipo)?'Não tem':'Até R$ 250 mil'}</b><span>Valor final no ${top}</span><b>${brl(amt+best)}</b>`;
  const ro=document.querySelector('.offer[data-p="rf"]');if(ro&&ro.firstChild){ro.querySelector('b').textContent=`Quer ${cur.tipo} com taxa acima desta lista?`;ro.querySelector('[data-offer]').dataset.offer=cur.tipo}
- $('#rfNote').innerHTML=cur.src?`<b class="real">Taxa conferida</b> ${esc(cur.src)} <a href="${cur.url}" target="_blank" rel="noopener noreferrer">Ver fonte</a>`:'<b class="demo">Exemplo</b> Taxa ilustrativa, ainda não é cotação real.';
+ $('#rfNote').innerHTML=cur.src?`<b class="real">Taxa conferida</b> ${esc(cur.src)}${cur.url?` <a href="${cur.url}" target="_blank" rel="noopener noreferrer">Ver fonte</a>`:""}`:'<b class="demo">Exemplo</b> Taxa ilustrativa, ainda não é cotação real.';
 }
 /* número grande com o "R$" esmaecido, como nos painéis bancários */
 function bigR(v,s=''){return `<span class="cur">${s}R$</span>${Math.round(v).toLocaleString('pt-BR')}`}
