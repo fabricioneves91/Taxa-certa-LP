@@ -61,7 +61,7 @@ Não há build. Abra `index.html` no navegador, ou publique a pasta em qualquer 
 
 ## Próximos passos
 
-- Domínio próprio (`taxacerta.com.br`) e e-mail de parcerias real.
+- Domínio próprio `taxacertaonline.com.br` (em registro) e e-mail no domínio.
 - Fonte pública para CRI/CRA e corretagem.
 - Publicar o app nas lojas (Google Play via Trusted Web Activity / PWABuilder).
 - Monetização: afiliados das plataformas e ofertas exclusivas negociadas com bancos para a base de leads.
