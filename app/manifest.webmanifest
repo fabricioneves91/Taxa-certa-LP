@@ -1,0 +1,25 @@
+{
+  "name": "Taxa Certa",
+  "short_name": "Taxa Certa",
+  "description": "Compare taxas de CDB, LCI, LCA, dólar, cartões e corretoras e veja quanto rende a mais.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/?app=1#renda-fixa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0c10",
+  "theme_color": "#0c0c10",
+  "categories": ["finance", "education"],
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Renda fixa", "url": "/?app=1#renda-fixa" },
+    { "name": "Dólar", "url": "/?app=1#dolar" },
+    { "name": "Cartões", "url": "/?app=1#cartoes" }
+  ]
+}
