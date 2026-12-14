@@ -1,7 +1,7 @@
 /**
  * Taxa Certa: recebe os cadastros do site, grava na planilha e manda os e-mails.
  *
- * Onde fica: um Google Apps Script ligado à planilha "Taxa Certa – Leads",
+ * Onde fica: um Google Apps Script (em script.google.com) que grava na planilha "Taxa Certa – Leads",
  * no Google Drive da conta Gmail do Taxa Certa. Passo a passo em leads/COMO-CONFIGURAR.md.
  *
  * O que chega do site (POST, corpo JSON em text/plain):
@@ -16,6 +16,8 @@
  */
 
 const ABA = 'Leads';
+// ID da planilha "Taxa Certa – Leads" (o trecho entre /d/ e /edit no endereço dela). Permite rodar o script fora da planilha.
+const PLANILHA_ID = '1bkgHuVamwkbNVm3Au5W8CHm6MbynNCX5yQX0ge2Ya3w';
 const COLUNAS = ['Recebido em', 'Tipo', 'Nome', 'E-mail', 'Celular', 'Produto', 'Faixa de valor',
   'Meta', 'Prazo', 'Mensagem', 'Login Google', 'Página', 'Veio do app', 'Origem', 'Consentimento LGPD', 'Status'];
 const TIPOS = { oferta: 'Oferta exclusiva', calculadora: 'Calculadora de metas', duvida: 'Dúvida' };
@@ -55,7 +57,7 @@ function doPost(e) {
 
 /** Abrir a URL do app no navegador mostra se ele está no ar. */
 function doGet() {
-  return resposta({ ok: true, servico: 'Taxa Certa leads', planilha: SpreadsheetApp.getActive().getName() });
+  return resposta({ ok: true, servico: 'Taxa Certa leads', planilha: planilha().getName() });
 }
 
 /** Rode uma vez pelo editor: cria a aba, o cabeçalho e o backup semanal. */
@@ -108,7 +110,7 @@ function emailBoasVindas(tipo, nome, email, d) {
 function avisoInterno(tipo, linha) {
   const admin = prop('ADMIN_EMAIL');
   if (!admin) return;
-  const corpo = COLUNAS.map((c, i) => c + ': ' + linha[i]).join('\n') + '\n\nPlanilha: ' + SpreadsheetApp.getActive().getUrl();
+  const corpo = COLUNAS.map((c, i) => c + ': ' + linha[i]).join('\n') + '\n\nPlanilha: ' + planilha().getUrl();
   MailApp.sendEmail(admin, 'Novo lead (' + TIPOS[tipo] + '): ' + linha[2], corpo, { name: 'Taxa Certa site' });
 }
 
@@ -126,7 +128,7 @@ function confereGoogle(cred, email) {
 }
 
 function aba() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = planilha();
   return ss.getSheetByName(ABA) || ss.insertSheet(ABA);
 }
 
@@ -139,7 +141,10 @@ function acha(mae, nome) {
   return it.hasNext() ? it.next() : mae.createFolder(nome);
 }
 
-const prop = k => PropertiesService.getScriptProperties().getProperty(k);
+const planilha = () => SpreadsheetApp.getActive() || SpreadsheetApp.openById(prop('PLANILHA_ID') || PLANILHA_ID);
+// valores padrão; uma Propriedade do script com o mesmo nome tem prioridade
+const PADRAO = { ADMIN_EMAIL: 'taxacerta.online@gmail.com', SITE_URL: 'https://taxa-certa-lp.vercel.app' };
+const prop = k => PropertiesService.getScriptProperties().getProperty(k) || PADRAO[k] || '';
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const seguro = v => (typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v); // evita fórmula injetada na planilha
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

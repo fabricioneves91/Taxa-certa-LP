@@ -21,7 +21,7 @@ Os 3 formulários do site usam o mesmo caminho: **Oferta exclusiva** (com login 
 
 | Ferramenta | Para quê | Custo |
 |---|---|---|
-| Uma conta Gmail do Taxa Certa (ex.: `taxacerta.app@gmail.com`) | Dona da planilha, do script e do login Google. Os e-mails saem com esse remetente. | Grátis |
+| Uma conta Gmail do Taxa Certa (`taxacerta.online@gmail.com`) | Dona da planilha, do script e do login Google. Os e-mails saem com esse remetente. | Grátis |
 | Google Planilhas | Guardar os leads | Grátis |
 | Google Apps Script | Receber o formulário e enviar e-mail | Grátis (até 100 e-mails por dia) |
 | Google Cloud Console | Botão "Continuar com Google" | Grátis |
@@ -59,7 +59,7 @@ Quando mudar o `Code.gs` depois, use **Implantar › Gerenciar implantações �
 3. **Credenciais › Criar credenciais › ID do cliente OAuth › Aplicativo da Web**.
 4. Em **Origens JavaScript autorizadas** adicione:
    - `https://taxa-certa-lp.vercel.app`
-   - o domínio próprio, quando houver (ex.: `https://taxacerta.com.br`)
+   - o domínio próprio, quando houver (ex.: `https://taxacertaonline.com.br`)
 5. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`).
 6. Cole na propriedade `GOOGLE_CLIENT_ID` do Apps Script e mande o mesmo ID para o Claude, que coloca em `GOOGLE_CLIENT_ID` no `index.html`.
 
