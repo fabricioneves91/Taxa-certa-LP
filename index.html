@@ -870,7 +870,7 @@ footer p{max-width:120ch}
   </div>
   <div class="bankcta"><div><b>Seu banco ou corretora não aparece aqui?</b><span>Mande as taxas e condições dos seus produtos para entrar no comparador. Vale para bancos, corretoras, cooperativas e emissores de cartão.</span></div><a class="btn" href="mailto:parcerias@taxacerta.com.br">parcerias@taxacerta.com.br</a></div>
   <p><b>Aviso importante.</b> A Taxa Certa é uma ferramenta de comparação e educação financeira. Não somos instituição financeira, corretora, distribuidora nem consultoria de valores mobiliários, e nada neste site é recomendação de investimento, oferta ou solicitação de compra de qualquer produto. As sugestões da calculadora são genéricas e educativas. Antes de investir, avalie seu perfil (suitability) com a instituição, leia a lâmina e os documentos do produto e, se precisar, procure um profissional certificado (CVM, ANBIMA ou Planejar).</p>
-  <p>CDB, LCI e LCA: taxas brutas publicadas pelas plataformas e reunidas pelo Yubb em 09/12/2026, mais a campanha do Safra (conferida em 01/12/2026). CRI, CRA, corretagem e futuros são <b>ilustrativos</b>. Os cartões foram levantados em 07/12/2026 e o Profit em 08/12/2026. Câmbio, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
+  <p>CDB, LCI e LCA: taxas brutas publicadas pelas plataformas e reunidas pelo Yubb em 14/12/2026, mais a campanha do Safra (conferida em 01/12/2026). CRI, CRA, corretagem e futuros são <b>ilustrativos</b>. Os cartões foram levantados em 07/12/2026 e o Profit em 08/12/2026. Câmbio, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
   <p>As marcas citadas pertencem a seus donos e são usadas apenas para identificar as plataformas comparadas; não há parceria ou endosso.</p>
 </div></footer>
 </div>
@@ -940,12 +940,12 @@ addEventListener('hashchange',route);
 
 /* ---------- renda fixa ---------- */
 const P=['XP','BTG','Inter','Nu Invest','Órama','Ágora','Guide','Nova Futura','Pine Online','Safra'];
-/* CDB, LCI e LCA: taxas brutas publicadas por cada plataforma e reunidas pelo Yubb em 09/12/2026 (prazo aproximado: o vencimento exato varia alguns dias entre plataformas).
+/* CDB, LCI e LCA: taxas brutas publicadas por cada plataforma e reunidas pelo Yubb em 14/12/2026 (prazo aproximado: o vencimento exato varia alguns dias entre plataformas).
    CRI e CRA continuam como exemplo até termos uma fonte pública de cotação. */
 const Y='Taxas brutas publicadas pelas plataformas e atualizadas semanalmente. O vencimento exato pode variar entre plataformas.',YU='';
 const OF=[
  {id:'cdb-original-24',tipo:'CDB',em:'Banco Original',venc:'2 anos',dias:730,idx:'CDI',r:[null,104.5,null,115,114.5,105,110,null,null,null],src:Y,url:YU},
- {id:'cdb-bs2-24',tipo:'CDB',em:'BS2',venc:'2 anos',dias:730,idx:'CDI',r:[null,null,null,112,113,103.5,112,105,null,null],src:Y,url:YU},
+ {id:'cdb-bs2-24',tipo:'CDB',em:'BS2',venc:'2 anos',dias:730,idx:'CDI',r:[null,104,null,112,113,106.99,112,106.99,null,null],src:Y,url:YU},
  {id:'cdb-bmg-12',tipo:'CDB',em:'Banco BMG',venc:'1 ano',dias:365,idx:'CDI',r:[null,95,null,null,107,95,106,97,null,null],src:Y,url:YU},
  {id:'cdb-c6-24',tipo:'CDB',em:'C6 Bank',venc:'2 anos',dias:730,idx:'CDI',r:[null,102.5,null,null,null,null,null,104.5,null,null],src:Y,url:YU},
  {id:'cdb-c6-pre-12',tipo:'CDB',em:'C6 Bank · prefixado',venc:'1 ano',dias:365,idx:'PRE',r:[null,14.6,null,null,null,null,null,14.85,null,null],src:Y,url:YU},
