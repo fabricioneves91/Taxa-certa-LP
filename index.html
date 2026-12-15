@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taxa Certa</title>
+<meta name="description" content="O mesmo CDB, LCI ou LCA paga taxas diferentes em cada banco. Compare renda fixa, dólar, cartões e contas, e faça um Raio-X grátis da sua carteira.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Taxa Certa">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://taxa-certa-lp.vercel.app/">
+<meta property="og:title" content="Taxa Certa: seu dinheiro entrou em greve">
+<meta property="og:description" content="O mesmo CDB paga taxas diferentes em cada banco. Veja onde seu dinheiro rende mais, já sem imposto, e faça um Raio-X grátis da sua carteira.">
+<meta property="og:image" content="https://taxa-certa-lp.vercel.app/app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moedinhas em greve com placas pedindo 120% do CDI. Taxa Certa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://taxa-certa-lp.vercel.app/app/og.png">
 <meta name="claude:search" content="Comparador brasileiro de taxas: renda fixa (CDB, LCI, LCA, CRI, CRA), renda variável e day trade, dólar, cartões e conta remunerada. A pessoa escolhe um produto, compara o que cada banco ou corretora paga ou cobra e simula o ganho ou o custo. Visual de painel financeiro, com cards brancos em tons de roxo e preto.">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="app/icons/icon.svg">
@@ -462,6 +475,47 @@ footer p{max-width:120ch}
 .fix span{color:var(--mute)}
 .fix .lnk{justify-self:start;margin-top:4px;color:var(--pur);font-weight:600}
 @media(max-width:600px){#offerDlg{padding:20px}#odForm{grid-template-columns:minmax(0,1fr)}.offer .btn{width:100%}}
+/* ---------- Raio-X da carteira ---------- */
+.rxb{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:999px;background:var(--pur);color:#fff;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 6px 18px -8px rgba(107,78,255,.8)}
+.rxb svg{width:18px;height:18px}
+.rxb:hover{filter:brightness(1.08)}
+#rxDlg{width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:26px;border:0;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 40px 90px -20px rgba(0,0,0,.55)}
+#rxDlg::backdrop{background:rgba(8,8,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rxDlg h2{margin:6px 44px 8px 0;font-size:clamp(21px,3vw,27px)}
+#rxDlg .note{margin:0}
+#rxRows{display:grid;gap:10px;margin:16px 0 8px}
+.rxr{position:relative;display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr;gap:10px;padding:14px;border-radius:18px;background:var(--soft)}
+.rxr label{font-size:12px}
+.rxr input,.rxr select{min-height:42px;width:100%}
+.rxr .rxrate{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}
+.rxr .rxdel{position:absolute;top:4px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;font-size:18px;line-height:1}
+.rxr .rxdel:hover{background:var(--card);color:var(--ink)}
+.rxr[data-poup] .rxrate{opacity:.45;pointer-events:none}
+.rxadd{color:var(--pur);font-weight:600;font-size:14px;margin:2px 0 12px}
+#rxForm .btn{width:100%}
+.rxtop{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:14px 0 16px;padding:18px;border-radius:20px;background:linear-gradient(118deg,#121016,#241d4d);color:#fff}
+.rxsc{position:relative;width:96px;height:96px}
+.rxsc svg{width:96px;height:96px;transform:rotate(-90deg)}
+.rxsc b{position:absolute;inset:0;display:grid;place-items:center;font:600 28px Outfit,Inter,sans-serif}
+.rxsc small{position:absolute;left:0;right:0;bottom:17px;text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#b9acff}
+.rxtop h3{margin:0 0 4px;font:500 clamp(18px,2.4vw,22px)/1.25 Outfit,Inter,sans-serif;color:#fff}
+.rxtop p{margin:0;font-size:13.5px;color:#cfc9e6}
+.rxtop p b{color:#fff}
+.rxit{display:grid;gap:9px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+.rxit .rxh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.rxit .rxh b{font-weight:600}
+.rxit .rxd{font-weight:600;color:var(--pur);white-space:nowrap}
+.rxit .rxd.ok{color:var(--pos)}
+.rxbar{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;font-size:12.5px;color:var(--mute)}
+.rxbar i{display:block;height:10px;border-radius:999px;background:var(--bar);overflow:hidden}
+.rxbar i em{display:block;height:100%;border-radius:999px;background:var(--org-s)}
+.rxbar.best i em{background:var(--pur)}
+.rxbar span:last-child{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.rxwho{font-size:12.5px;color:var(--mute)}
+.rxwho b{color:var(--ink);font-weight:600}
+.rxact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.rxact .btn{flex:1 1 170px}
+@media(max-width:600px){#rxDlg{padding:20px}.rxr{grid-template-columns:1fr 1fr}.rxr .rxrate{grid-column:1/-1}.rxb span{display:none}.rxb{padding:0 12px}.rxtop{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -493,6 +547,7 @@ footer p{max-width:120ch}
     <a href="#entenda" class="note">O que é a Selic e por que ela importa</a>
    </div>
   </details>
+  <button class="rxb" id="rxBtn" type="button" aria-haspopup="dialog" data-track="Raio-X: abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 15l3-3 2.5 2L17 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Raio-X da carteira</span></button>
   <button class="inst" id="instBtn" type="button" hidden aria-label="Instalar o app Taxa Certa"><img src="app/icons/icon-192.png" alt=""><span>Instalar app</span></button>
   </div>
 </div>
@@ -938,6 +993,22 @@ footer p{max-width:120ch}
  <div id="odDone" hidden><p class="eyebrow">Cadastro recebido</p><h2 id="odDoneT"></h2><p class="note" id="odDoneP"></p><form method="dialog"><button class="btn" type="submit">Fechar</button></form></div>
 </dialog>
 
+<dialog id="rxDlg" aria-labelledby="rxT">
+ <form method="dialog" class="odx"><button class="ib" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
+ <div id="rxStep">
+  <p class="eyebrow">Raio-X da carteira</p>
+  <h2 id="rxT">Seus investimentos rendem o que poderiam?</h2>
+  <p class="note">Conte o que você tem hoje. Comparamos com as melhores taxas do Taxa Certa, já descontado o imposto. Os valores que você digitar ficam só no seu aparelho.</p>
+  <form id="rxForm" novalidate>
+   <div id="rxRows"></div>
+   <button class="lnk rxadd" type="button" id="rxAdd">+ Adicionar outro investimento</button>
+   <p class="err" id="rxErr" role="alert"></p>
+   <button class="btn" type="submit">Fazer o Raio-X</button>
+  </form>
+ </div>
+ <div id="rxRes" hidden aria-live="polite"></div>
+</dialog>
+
 <footer class="band"><div class="wrap">
   <div class="cols3">
     <div><a class="logo" href="#renda-fixa" style="font-size:20px;margin-bottom:10px">Taxa Certa</a><p>Ferramenta independente de comparação e conteúdo sobre finanças para quem investe no Brasil.</p></div>
@@ -1010,6 +1081,7 @@ function route(){
  $('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
  if(VIEWS.includes(h)){const m=$(".mast"),y=m.offsetTop+m.offsetHeight;if(scrollY>y)window.scrollTo(0,y)}
  fx.mount($("#v-"+v+" .wall"));
+ if(typeof track==='function'&&route.last!==v){route.last=v;track('aba',v)}
 }
 addEventListener('hashchange',route);
 
@@ -1017,7 +1089,7 @@ addEventListener('hashchange',route);
 const P=['XP','BTG','Inter','Nu Invest','Órama','Ágora','Guide','Nova Futura','Pine Online','Safra'];
 /* CDB, LCI e LCA: taxas brutas publicadas por cada plataforma e reunidas de fontes públicas online em 14/12/2026 (prazo aproximado: o vencimento exato varia alguns dias entre plataformas).
    CRI e CRA continuam como exemplo até termos uma fonte pública de cotação. */
-const Y='Taxas brutas publicadas pelas plataformas e atualizadas três vezes por semana (seg, qua e sex). O vencimento exato pode variar entre plataformas.',YU='';
+const Y='Taxas brutas publicadas pelas plataformas e atualizadas todo dia útil pela manhã. O vencimento exato pode variar entre plataformas.',YU='';
 const OF=[
  {id:'cdb-original-24',tipo:'CDB',em:'Banco Original',venc:'2 anos',dias:730,idx:'CDI',r:[null,104.5,null,115,114.5,105,110,null,null,null],src:Y,url:YU},
  {id:'cdb-bs2-24',tipo:'CDB',em:'BS2',venc:'2 anos',dias:730,idx:'CDI',r:[null,104,null,112,113,106.99,112,106.99,null,null],src:Y,url:YU},
@@ -1295,8 +1367,29 @@ const LEAD_ENDPOINT='https://script.google.com/macros/s/AKfycbxIs3w8LYv_3jh5bGoo
 /* envia um cadastro para a planilha de leads (Google Apps Script). text/plain evita a pré-checagem CORS que o Apps Script não atende. */
 async function sendLead(d){if(!LEAD_ENDPOINT)return 'proto';
  const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...d,origem:location.hostname,app:matchMedia('(display-mode: standalone)').matches,enviado_em:new Date().toISOString()}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});
- if(!r.ok)throw new Error(r.status);const j=await r.json().catch(()=>({ok:true}));if(j.ok===false)throw new Error(j.erro||'recusado');return 'ok'}
+ if(!r.ok)throw new Error(r.status);const j=await r.json().catch(()=>({ok:true}));if(j.ok===false)throw new Error(j.erro||'recusado');track('lead',d.tipo);return 'ok'}
 if(LEAD_ENDPOINT)for(const p of document.querySelectorAll('.proto'))p.hidden=true;
+/* ---------- métricas de uso, anônimas e do próprio site (sem cookies de terceiros) ----------
+   Um número aleatório identifica o aparelho e outro a visita; nada pessoal é enviado. Os eventos vão em lotes
+   para a mesma planilha dos leads (aba Eventos) e alimentam o painel gerencial em /painel. Respeita o "Do Not Track". */
+function mkTrack(){
+ if(!LEAD_ENDPOINT||location.protocol!=='https:'||navigator.doNotTrack==='1'||window.doNotTrack==='1')return()=>{};
+ const rid=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,16);
+ let vid=store.get('tc-vid');if(!/^[a-z0-9]{8,24}$/.test(vid||'')){vid=rid();store.set('tc-vid',vid)}
+ let sid;try{sid=sessionStorage.getItem('tc-sid');if(!sid){sid=rid();sessionStorage.setItem('tc-sid',sid)}}catch(e){sid=rid()}
+ const dev=matchMedia('(max-width:760px)').matches?'Celular':matchMedia('(max-width:1100px)').matches?'Tablet':'Computador';
+ let ref='Direto';try{if(document.referrer){const h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h!==location.hostname)ref=h}}catch(e){}
+ const u=new URLSearchParams(location.search).get('utm_source');if(u)ref=u.slice(0,40);
+ const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let Q=[],tm=0;
+ const flush=beacon=>{clearTimeout(tm);if(!Q.length)return;const body=JSON.stringify({tipo:'eventos',vid,sid,dev,ref,app,evs:Q.splice(0,40)});
+  if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(LEAD_ENDPOINT,new Blob([body],{type:'text/plain;charset=utf-8'})))return;
+  fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{})};
+ addEventListener('pagehide',()=>flush(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});
+ document.addEventListener('click',e=>{const el=e.target.closest('a,button,summary');if(!el||el.closest('#rxRows,#odForm'))return;
+  const t=el.dataset.track||el.getAttribute('aria-label')||el.textContent;track('clique',String(t).trim().replace(/\s+/g,' ').slice(0,50))},true);
+ return(ev,alvo='')=>{Q.push({ev,alvo:String(alvo).slice(0,60),sec:(location.hash||'#renda-fixa').slice(0,30),t:Date.now()});clearTimeout(tm);if(Q.length>=20)flush();else tm=setTimeout(flush,6000)}}
+var track=mkTrack();track('visita');
 const OFFER={
  rf:()=>[`Quer ${cur.tipo} com taxa acima desta lista?`,cur.tipo],
  trade:()=>['Quer Profit grátis ou corretagem menor que esta?','Profit e day trade'],
@@ -1381,6 +1474,68 @@ async function liveRates(){
 }
 $('#selic').addEventListener('click',e=>{if(e.target.closest('a[href="#entenda"]'))$('#selic').open=false});
 document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic').open=false});
+/* ---------- Raio-X da carteira: compara o que a pessoa tem com as melhores taxas do site, tudo no navegador ---------- */
+(()=>{
+ const rx=$('#rxDlg'),rows=$('#rxRows'),RXP=['CDB','LCI','LCA','CRI','CRA','Poupança'],PZ=[[182,'6 meses'],[365,'1 ano'],[730,'2 anos'],[1095,'3 anos'],[1825,'5 anos']];
+ const IX=[['CDI','% CDI',100],['PRE','Pré % a.a.',12],['IPCA','IPCA + %',6]];
+ const opt=(L,v)=>L.map(([k,t])=>`<option value="${k}"${String(k)===String(v)?' selected':''}>${t}</option>`).join('');
+ const sync=()=>{for(const r of rows.children){r.toggleAttribute('data-poup',r.querySelector('[name=t]').value==='Poupança');r.querySelector('.rxdel').hidden=rows.children.length<2}};
+ function row(d={}){const r=document.createElement('div');r.className='rxr';
+  r.innerHTML=`<label>Produto<select name="t">${opt(RXP.map(x=>[x,x]),d.t||'CDB')}</select></label>
+   <label>Quanto rende<span class="rxrate"><select name="i" aria-label="Indexador">${opt(IX,d.i||'CDI')}</select><input name="v" type="number" step="0.01" inputmode="decimal" aria-label="Taxa" value="${+d.v||100}"></span></label>
+   <label>Valor (R$)<input name="a" type="number" min="100" step="100" inputmode="decimal" value="${+d.a||10000}"></label>
+   <label>Prazo<select name="d">${opt(PZ,+d.d||730)}</select></label>
+   <button class="rxdel" type="button" aria-label="Remover este investimento">×</button>`;
+  r.querySelector('[name=t]').addEventListener('change',sync);
+  r.querySelector('[name=i]').addEventListener('change',e=>{r.querySelector('[name=v]').value=IX.find(x=>x[0]===e.target.value)[2]});
+  r.querySelector('.rxdel').addEventListener('click',()=>{r.remove();sync()});
+  rows.append(r);sync()}
+ $('#rxBtn').addEventListener('click',()=>{$('#rxStep').hidden=false;$('#rxRes').hidden=true;$('#rxErr').textContent='';
+  if(!rows.children.length){let s=[];try{s=JSON.parse(store.get('tc-rx')||'[]')}catch(e){}(Array.isArray(s)&&s.length?s:[{}]).slice(0,5).forEach(row)}
+  if(typeof rx.showModal==='function')rx.showModal();else rx.setAttribute('open','')});
+ rx.addEventListener('click',e=>{if(e.target===rx)rx.close()});
+ $('#rxAdd').addEventListener('click',()=>{if(rows.children.length<5)row();else $('#rxErr').textContent='Dá para comparar até 5 investimentos por vez.'});
+ /* ganho líquido no prazo da pessoa, reinvestindo à mesma taxa; só CDB paga IR (tabela regressiva) */
+ const liq=(tipo,a,amt,d)=>{const g=amt*((1+a)**(d/365)-1);return tipo==='CDB'?g*(1-ir(d)):g};
+ const POUP=1.005**12-1; /* 0,5% ao mês, regra com Selic acima de 8,5%, sem a TR */
+ function melhor(tipo,amt,d){
+  const pool=tipo==='CRI'||tipo==='CRA'?[tipo]:['CDB','LCI','LCA'];
+  let L=OF.filter(o=>pool.includes(o.tipo)&&(o.src||pool.length===1)&&!/novos clientes/.test(o.em));
+  const cabe=L.filter(o=>o.dias<=d+45);if(cabe.length)L=cabe;
+  let b=null;for(const o of L)o.r.forEach((v,i)=>{if(v==null)return;const n=liq(o.tipo,annual(o,v),amt,d);if(!b||n>b.n)b={o,v,p:P[i],n}});
+  return b}
+ $('#rxForm').addEventListener('submit',e=>{e.preventDefault();const err=$('#rxErr');err.textContent='';const items=[];
+  for(const r of rows.children){const g=n=>r.querySelector(`[name=${n}]`),t=g('t').value,i=g('i').value,v=parseFloat(g('v').value),a=parseFloat(g('a').value),d=+g('d').value;
+   if(!(a>=100)){err.textContent='Informe um valor a partir de R$ 100.';g('a').focus();return}
+   if(t!=='Poupança'){const lim=i==='CDI'?[30,200]:i==='PRE'?[1,40]:[0,20];if(!(v>=lim[0]&&v<=lim[1])){err.textContent=i==='CDI'?'A taxa em % do CDI costuma ficar entre 30 e 200.':'Confira a taxa ao ano.';g('v').focus();return}}
+   items.push({t,i,v,a,d})}
+  store.set('tc-rx',JSON.stringify(items));
+  const res=items.map(x=>{const an=x.t==='Poupança'?POUP:annual({idx:x.i},x.v),seu=liq(x.t,an,x.a,x.d),b=melhor(x.t,x.a,x.d);return{...x,seu,b,dif:b?Math.max(0,b.n-seu):0}});
+  const S=res.reduce((s,r)=>s+r.seu,0),B=res.reduce((s,r)=>s+Math.max(r.seu,r.b?r.b.n:0),0),D=B-S;
+  const nota=Math.max(0,Math.min(100,Math.round(B>0?S/B*100:100))),anos=Math.max(...res.map(r=>r.d))/365;
+  const pz=d=>PZ.find(p=>p[0]===d)[1],sua=x=>x.t==='Poupança'?'Poupança':`${x.t} · ${x.i==='CDI'?pct(x.v)+' do CDI':x.i==='PRE'?pct(x.v)+' ao ano':'IPCA + '+pct(x.v)}`;
+  const C=2*Math.PI*40,cor=nota>=95?'#3fd08b':nota>=80?'#b9acff':'#ff9f43';
+  const titulo=D<1?'Sua carteira já está entre as melhores taxas do site':`Sua carteira pode render ${brl(D)} a mais`;
+  const sub=D<1?'Nenhuma oferta do comparador paga mais que os seus investimentos nos mesmos prazos. Boa!':`No mesmo prazo e já sem imposto, você ganharia <b>${brl(B)}</b> em vez de <b>${brl(S)}</b>. Cerca de <b>${brl(D/Math.max(anos,.5))}</b> por ano.`;
+  $('#rxRes').innerHTML=`<p class="eyebrow">Resultado do Raio-X</p>
+   <div class="rxtop"><div class="rxsc"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#ffffff22" stroke-width="9"/><circle cx="48" cy="48" r="40" fill="none" stroke="${cor}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*nota/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${nota}</b><small>nota</small></div>
+   <div><h3>${titulo}</h3><p>${sub}</p></div></div>
+   ${res.map(r=>{const mx=Math.max(r.seu,r.b?r.b.n:0)||1,ok=!r.b||r.dif<1;
+    return `<div class="rxit"><div class="rxh"><b>${esc(sua(r))} · ${brl(r.a)} · ${pz(r.d)}</b><span class="rxd${ok?' ok':''}">${ok?'Você está bem':'+'+brl(r.dif)}</span></div>
+     <div class="rxbar"><span>Você</span><i><em style="width:${(r.seu/mx*100).toFixed(1)}%"></em></i><span>${brl(r.seu)}</span></div>
+     ${r.b?`<div class="rxbar best"><span>Melhor</span><i><em style="width:${(r.b.n/mx*100).toFixed(1)}%"></em></i><span>${brl(r.b.n)}</span></div>
+     <div class="rxwho">${ok?'A melhor opção parecida no site':'Melhor opção no site'}: <b>${r.b.o.tipo} ${esc(r.b.o.em)}</b>, ${lbl(r.b.o)(r.b.v)} na <b>${esc(r.b.p)}</b>${isento(r.b.o.tipo)?', isento de IR':''}${r.b.o.src?'':' (exemplo)'}${r.b.o.dias>r.d+45?', com vencimento mais longo que o seu':''}.</div>`:''}</div>`}).join('')}
+   <p class="note">Simulação educativa: ganho líquido no prazo informado, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. Poupança a 0,5% ao mês, sem a TR. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Não é recomendação de investimento.</p>
+   <div class="rxact"><button class="btn" type="button" id="rxSee" data-track="Raio-X: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="rxAlert" data-track="Raio-X: quero alerta">Quero alerta de taxa melhor</button><button class="btn ghost" type="button" id="rxBack" data-track="Raio-X: refazer">Refazer</button></div>`;
+  $('#rxStep').hidden=true;$('#rxRes').hidden=false;rx.scrollTop=0;
+  track('raiox',`${res.length} invest.; nota ${nota}`);
+  const top=res.filter(r=>r.b).sort((a,b)=>b.dif-a.dif)[0];
+  $('#rxBack').onclick=()=>{$('#rxStep').hidden=false;$('#rxRes').hidden=true};
+  $('#rxAlert').onclick=()=>{rx.close();openOffer(top?top.b.o.tipo:'CDB')};
+  $('#rxSee').onclick=()=>{rx.close();if(top){cur=top.b.o;store.set('tc-offer',cur.id);chips();drawRF()}
+   history.pushState(null,'','#renda-fixa');route();setTimeout(()=>$('#bars').scrollIntoView({behavior:'smooth',block:'center'}),60)};
+ });
+})();
 paintRates();paintCopom();chips();drawRF();bestTable();drawPF();drawCry();drawDT();drawFX();drawCards();route();liveRates();
 
 /* ---------- app instalável (PWA) ----------
@@ -1393,7 +1548,7 @@ paintRates();paintCopom();chips();drawRF();bestTable();drawPF();drawCry();drawDT
  if(standalone||!topLevel)return;
  let ev=null;
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
- window.addEventListener('appinstalled',()=>{btn.hidden=true;ev=null});
+ window.addEventListener('appinstalled',()=>{btn.hidden=true;ev=null;track('instalou','app')});
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(ios)btn.hidden=false;
  btn.addEventListener('click',async()=>{

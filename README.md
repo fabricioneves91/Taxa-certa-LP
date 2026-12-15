@@ -17,6 +17,8 @@
 - **Conta remunerada**: quais contas rendem o saldo sozinhas.
 - **Calculadora de metas** e **Dúvidas**: captação de leads com consentimento LGPD.
 - **Selic e Copom ao vivo** direto da API do Banco Central.
+- **Raio-X da carteira** (botão no topo): a pessoa informa o que já tem e recebe uma nota de 0 a 100 e quanto deixa na mesa. Os valores ficam só no aparelho.
+- **Painel gerencial** em `/painel` (com chave): visitas por dia, cliques, seções, dispositivos, origens, funil e leads. Métricas anônimas, sem cookies de terceiros, respeitando "Não rastrear".
 
 ## Arquitetura
 
@@ -27,7 +29,7 @@ flowchart LR
   V -->|formulários| AS[Google Apps Script]
   AS --> PL[(Planilha<br/>Taxa Certa – Leads)]
   AS --> EM[E-mail de boas-vindas<br/>+ aviso interno]
-  R[Robô de taxas<br/>seg/qua/sex 08:00] -->|lê| Y[Yubb<br/>CDB, LCI, LCA]
+  R[Robô de taxas - agente de IA<br/>dias úteis 07:00] -->|lê| Y[Yubb + sites oficiais<br/>todas as abas]
   R -->|commit| GH[GitHub main] -->|deploy automático| VC
 ```
 
@@ -38,7 +40,10 @@ flowchart LR
 | `index.html` | O site inteiro (HTML, CSS e JS num arquivo, sem build) |
 | `sw.js`, `app/manifest.webmanifest`, `app/icons/` | App instalável (PWA): ícone, tela cheia, funciona sem internet com a última versão vista |
 | `vercel.json` | Cabeçalhos de segurança (CSP com hash dos scripts, HSTS, etc.) |
-| `leads/Code.gs` | Backend dos leads (Google Apps Script): grava na planilha e envia e-mails |
+| `leads/Code.gs` | Backend (Google Apps Script): leads na planilha com e-mails, métricas anônimas e dados do painel |
+| `painel/` | Painel gerencial (dados reais com chave, ou demonstração) |
+| `app/og.png`, `docs/capa/` | Capa para redes sociais e prévia do link |
+| `docs/PLANO-DE-NEGOCIO.md`, `docs/ROADMAP.md` | Plano de negócio e roadmap |
 | `leads/COMO-CONFIGURAR.md` | Passo a passo para ligar leads e login com Google |
 | `docs/ROBO-TAXAS.md` | Como funciona a atualização automática das taxas |
 | `scripts/mkvercel.ps1` | Regenera o `vercel.json` depois de editar o `index.html` |
@@ -50,9 +55,9 @@ flowchart LR
 |---|---|---|
 | Selic, CDI, IPCA 12m | API SGS do Banco Central (séries 432, 4389, 13522) | Ao vivo, a cada visita |
 | Calendário do Copom | Banco Central | Manual, uma vez por ano |
-| CDB, LCI, LCA | Taxas brutas publicadas pelas plataformas, reunidas no Yubb | Automática: seg, qua e sex |
-| Cartões | Sites dos emissores e blogs especializados (07/12/2026) | Revisão manual mensal |
-| Câmbio, Profit, cripto, conta remunerada, day trade | Sites das instituições (dez/2026) | Revisão manual mensal |
+| CDB, LCI, LCA | Taxas brutas publicadas pelas plataformas, reunidas no Yubb | Automática: todo dia útil |
+| Cartões | Sites dos emissores | Robô: ter e qui |
+| Câmbio, Profit, cripto, conta remunerada, day trade | Sites das instituições | Robô: 2 a 3 vezes por semana |
 | CRI, CRA, corretagem de ações | **Ilustrativos** (sem fonte pública aberta) | — |
 
 ## Como rodar
