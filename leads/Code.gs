@@ -16,7 +16,7 @@
  *   PAINEL_KEY        chave longa e aleatória que abre o painel gerencial (/painel). Sem ela, o painel fica fechado.
  *   OPENROUTER_API_KEY  chave da OpenRouter para o "Pergunte ao Taxa Certa". Sem ela, o site mostra só o formulário.
  *   OPENROUTER_MODEL    modelos usados, separados por vírgula (opcional; padrão: modelos gratuitos, ver IA_MODELOS_PADRAO)
- *   PERGUNTA_LIMITE_DIA máximo de perguntas por dia no site todo (opcional; padrão 45, abaixo dos 50 do plano gratuito)
+ *   PERGUNTA_LIMITE_DIA máximo de perguntas por dia no site todo (opcional; padrão 30: cada tentativa conta nos 50 por dia do plano gratuito)
  *
  * Também recebe { tipo: "eventos" }: lotes de métricas anônimas do site (visitas, abas, cliques, Raio-X),
  * gravados na aba "Eventos". Nenhum dado pessoal entra nessa aba.
@@ -289,7 +289,7 @@ const resposta = o => ContentService.createTextOutput(JSON.stringify(o)).setMime
 
 // Modelos gratuitos da OpenRouter (terminam em :free) que devolvem JSON estruturado; se o primeiro falhar, tenta o seguinte.
 // Limite da conta gratuita: 20 por minuto e 50 por dia (1.000 por dia depois de comprar 10 dólares de crédito uma vez).
-const IA_MODELOS_PADRAO = ['z-ai/glm-5.3:free', 'meta/muse-ember-1.1:free', 'openrouter/free'];
+const IA_MODELOS_PADRAO = ['meta/muse-ember-1.1:free', 'openrouter/free', 'z-ai/glm-5.3:free'];
 const IA_PRODUTOS = ['CDB', 'LCI', 'LCA', 'CRI', 'CRA', 'Poupança'];
 const IA_ESQUEMA = {
   type: 'object', additionalProperties: false,
@@ -353,28 +353,38 @@ function pergunta(d) {
   const trava = LockService.getScriptLock(); trava.waitLock(10000);
   try {
     const n = Number(pp.getProperty('pq:' + hoje) || 0);
-    if (n >= Number(prop('PERGUNTA_LIMITE_DIA') || 45)) return { ok: false, erro: 'limite_dia' };
+    if (n >= Number(prop('PERGUNTA_LIMITE_DIA') || 30)) return { ok: false, erro: 'limite_dia' };
     pp.setProperty('pq:' + hoje, String(n + 1));
   } finally { trava.releaseLock(); }
   cache.put(cv, String(usados + 1), 21600);
   const modelos = prop('OPENROUTER_MODEL') ? prop('OPENROUTER_MODEL').split(',').map(s => s.trim()).filter(String) : IA_MODELOS_PADRAO;
-  const r = UrlFetchApp.fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + chave, 'HTTP-Referer': prop('SITE_URL'), 'X-Title': 'Taxa Certa' },
-    payload: JSON.stringify({
-      model: modelos[0], models: modelos,
-      messages: [{ role: 'system', content: IA_INSTRUCOES }, { role: 'user', content: q }],
-      response_format: { type: 'json_schema', json_schema: { name: 'interpretacao', strict: true, schema: IA_ESQUEMA } },
-      reasoning: { effort: 'low' }, max_tokens: 2000
-    })
-  });
-  if (r.getResponseCode() === 429) return { ok: false, erro: 'ocupado' };
-  if (r.getResponseCode() !== 200) { console.error('OpenRouter ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300)); return { ok: false, erro: 'falha_ia' }; }
-  try {
-    const txt = JSON.parse(r.getContentText()).choices[0].message.content;
-    const i = JSON.parse(String(txt).slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-    return { ok: true, i: confereInterpretacao(i) };
-  } catch (err) { console.error('resposta da IA ilegível: ' + err); return { ok: false, erro: 'falha_ia' }; }
+  // Modelos gratuitos falham com alguma frequência: tenta um de cada vez, por até ~35 segundos.
+  const inicio = Date.now(); let ocupado = false;
+  for (const modelo of modelos) {
+    if (Date.now() - inicio > 35000) break;
+    const r = UrlFetchApp.fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + chave, 'HTTP-Referer': prop('SITE_URL'), 'X-Title': 'Taxa Certa' },
+      payload: JSON.stringify({
+        model: modelo,
+        messages: [{ role: 'system', content: IA_INSTRUCOES }, { role: 'user', content: q }],
+        response_format: { type: 'json_schema', json_schema: { name: 'interpretacao', strict: true, schema: IA_ESQUEMA } },
+        reasoning: { effort: 'low', exclude: true }, max_tokens: 3000
+      })
+    });
+    const cod = r.getResponseCode();
+    if (cod === 429) { console.warn(modelo + ': 429 ' + r.getContentText().slice(0, 200)); ocupado = true; continue; }
+    if (cod !== 200) { console.error(modelo + ': HTTP ' + cod + ' ' + r.getContentText().slice(0, 300)); continue; }
+    try {
+      const corpo = JSON.parse(r.getContentText());
+      if (corpo.error) throw new Error(JSON.stringify(corpo.error).slice(0, 200));
+      const txt = String(corpo.choices[0].message.content || '');
+      const i = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+      if (!i || !/^(carteira|ranking|fora)$/.test(i.modo)) throw new Error('modo inválido');
+      return { ok: true, i: confereInterpretacao(i) };
+    } catch (err) { console.error(modelo + ': resposta ilegível: ' + err); }
+  }
+  return { ok: false, erro: ocupado ? 'ocupado' : 'falha_ia' };
 }
 
 /** Confere e limita o JSON da IA antes de mandar ao site. */
