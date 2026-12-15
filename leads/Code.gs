@@ -13,6 +13,10 @@
  *   ADMIN_EMAIL       e-mail que recebe o aviso de cada lead novo (ex.: o Gmail do Taxa Certa)
  *   GOOGLE_CLIENT_ID  o mesmo ID colocado no site, para conferir o login com Google (opcional)
  *   SITE_URL          https://taxa-certa-lp.vercel.app
+ *   PAINEL_KEY        chave longa e aleatória que abre o painel gerencial (/painel). Sem ela, o painel fica fechado.
+ *
+ * Também recebe { tipo: "eventos" }: lotes de métricas anônimas do site (visitas, abas, cliques, Raio-X),
+ * gravados na aba "Eventos". Nenhum dado pessoal entra nessa aba.
  */
 
 const ABA = 'Leads';
@@ -25,6 +29,7 @@ const TIPOS = { oferta: 'Oferta exclusiva', calculadora: 'Calculadora de metas',
 function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.tipo === 'eventos') { registraEventos(d); return resposta({ ok: true }); }
     const tipo = String(d.tipo || '');
     const nome = limpa(d.nome, 80);
     const email = limpa(d.email, 120).toLowerCase();
@@ -55,9 +60,131 @@ function doPost(e) {
   }
 }
 
-/** Abrir a URL do app no navegador mostra se ele está no ar. */
-function doGet() {
+/** Abrir a URL do app no navegador mostra se ele está no ar.
+ *  ?painel=CHAVE&dias=30 devolve os números agregados do painel gerencial (sem dados pessoais).
+ *  A chave fica em Propriedades do script > PAINEL_KEY. */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.painel !== undefined) {
+    const chave = prop('PAINEL_KEY');
+    if (!chave || String(p.painel) !== chave) return resposta({ ok: false, erro: 'chave inválida' });
+    const dias = [7, 30, 90].indexOf(Number(p.dias)) >= 0 ? Number(p.dias) : 30;
+    const cache = CacheService.getScriptCache(), k = 'painel:' + dias;
+    const pronto = p.novo ? null : cache.get(k);
+    if (pronto) return ContentService.createTextOutput(pronto).setMimeType(ContentService.MimeType.JSON);
+    const json = JSON.stringify(painelDados(dias));
+    try { cache.put(k, json, 300); } catch (x) {}
+    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+  }
   return resposta({ ok: true, servico: 'Taxa Certa leads', planilha: planilha().getName() });
+}
+
+/* ---------- métricas do site (aba Eventos) ---------- */
+
+const ABA_EV = 'Eventos';
+const COL_EV = ['Data', 'Visitante', 'Visita', 'Evento', 'Alvo', 'Seção', 'Dispositivo', 'Origem', 'Veio do app'];
+const EVENTOS = { visita: 1, aba: 1, clique: 1, raiox: 1, lead: 1, instalou: 1 };
+
+/** Recebe um lote de eventos anônimos do site e grava de uma vez. */
+function registraEventos(d) {
+  const id = /^[a-z0-9]{8,24}$/;
+  const vid = String(d.vid || ''), sid = String(d.sid || '');
+  if (!id.test(vid) || !id.test(sid) || !Array.isArray(d.evs)) return;
+  const dev = ['Celular', 'Tablet', 'Computador'].indexOf(d.dev) >= 0 ? d.dev : 'Outro';
+  const ref = limpa(d.ref, 40) || 'Direto', app = d.app === true ? 'Sim' : 'Não', agora = Date.now();
+  const linhas = d.evs.slice(0, 40).filter(x => x && EVENTOS[x.ev]).map(x => {
+    let t = Number(x.t); if (!(t > agora - 864e5 && t < agora + 6e4)) t = agora;
+    return [new Date(t), vid, sid, x.ev, limpa(x.alvo, 60), limpa(x.sec, 30), dev, ref, app].map(seguro);
+  });
+  if (!linhas.length) return;
+  const trava = LockService.getScriptLock();
+  trava.waitLock(10000);
+  try { const a = abaEv(); a.getRange(a.getLastRow() + 1, 1, linhas.length, COL_EV.length).setValues(linhas); }
+  finally { trava.releaseLock(); }
+}
+
+function abaEv() {
+  const ss = planilha();
+  let a = ss.getSheetByName(ABA_EV);
+  if (!a) {
+    a = ss.insertSheet(ABA_EV);
+    a.getRange(1, 1, 1, COL_EV.length).setValues([COL_EV]).setFontWeight('bold').setBackground('#0c0c10').setFontColor('#ffffff');
+    a.setFrozenRows(1);
+  }
+  return a;
+}
+
+/** Soma os eventos e os leads do período e do período anterior, dia a dia. */
+function painelDados(dias) {
+  const tz = 'America/Sao_Paulo', fmt = d => Utilities.formatDate(d, tz, 'yyyy-MM-dd'), agora = new Date();
+  const dia = i => fmt(new Date(agora.getTime() - i * 864e5));
+  const chaves = []; for (let i = dias - 1; i >= 0; i--) chaves.push(dia(i));
+  const ini = chaves[0], iniAnt = dia(2 * dias - 1);
+  const S = {}; chaves.forEach(k => S[k] = { d: k, vis: {}, ses: {}, visitas: 0, cliques: 0, raiox: 0, leads: 0 });
+  const ant = { vis: {}, visitas: 0, cliques: 0, raiox: 0, leads: 0 };
+  const conta = (o, k, n) => { o[k] = (o[k] || 0) + (n || 1); };
+  const cliques = {}, abas = {}, devS = {}, refS = {}, primeira = {}, sesInter = {}, sesRx = {}, sesApp = {};
+  let instalou = 0;
+
+  const ev = abaEv().getDataRange().getValues();
+  for (let i = 1; i < ev.length; i++) {
+    const r = ev[i], dt = r[0] instanceof Date ? r[0] : new Date(r[0]);
+    if (isNaN(dt)) continue;
+    const k = fmt(dt), vid = r[1], sid = r[2], tipo = r[3];
+    if (!primeira[vid] || k < primeira[vid]) primeira[vid] = k;
+    if (k >= iniAnt && k < ini) {
+      ant.vis[vid] = 1;
+      if (tipo === 'visita') ant.visitas++; else if (tipo === 'clique') ant.cliques++; else if (tipo === 'raiox') ant.raiox++;
+      continue;
+    }
+    const s = S[k]; if (!s) continue;
+    s.vis[vid] = 1; s.ses[sid] = 1;
+    if (!devS[sid]) devS[sid] = r[6];
+    if (!refS[sid]) refS[sid] = r[7];
+    if (r[8] === 'Sim') sesApp[sid] = 1;
+    if (tipo === 'visita') s.visitas++;
+    else if (tipo === 'clique') { s.cliques++; sesInter[sid] = 1; conta(cliques, r[4] || '(sem rótulo)'); }
+    else if (tipo === 'aba') conta(abas, r[4]);
+    else if (tipo === 'raiox') { s.raiox++; sesRx[sid] = 1; sesInter[sid] = 1; }
+    else if (tipo === 'instalou') instalou++;
+  }
+
+  const leadsTipo = {}, ld = aba().getDataRange().getValues();
+  for (let i = 1; i < ld.length; i++) {
+    const r = ld[i], dt = r[0] instanceof Date ? r[0] : new Date(r[0]);
+    if (isNaN(dt) || r[15] === 'Teste') continue;
+    const k = fmt(dt);
+    if (k >= iniAnt && k < ini) { ant.leads++; continue; }
+    if (S[k]) { S[k].leads++; conta(leadsTipo, r[1]); }
+  }
+
+  const visT = {}, sesT = {};
+  const serie = chaves.map(k => {
+    const s = S[k]; Object.assign(visT, s.vis); Object.assign(sesT, s.ses);
+    return { d: k, visitantes: Object.keys(s.vis).length, sessoes: Object.keys(s.ses).length, visitas: s.visitas, cliques: s.cliques, raiox: s.raiox, leads: s.leads };
+  });
+  const soma = c => serie.reduce((t, s) => t + s[c], 0);
+  const visitantes = Object.keys(visT).length, sessoes = Object.keys(sesT).length, leads = soma('leads');
+  const novos = Object.keys(visT).filter(v => primeira[v] >= ini).length;
+  const top = (o, n) => Object.keys(o).map(k => [k, o[k]]).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const porSessao = o => { const c = {}; Object.keys(o).forEach(s => conta(c, o[s] || 'Outro')); return top(c, 8); };
+
+  return {
+    ok: true, gerado: new Date().toISOString(), dias,
+    kpi: {
+      visitantes, novos, sessoes, visitas: soma('visitas'), cliques: soma('cliques'), raiox: soma('raiox'), leads, instalou,
+      sessoesApp: Object.keys(sesApp).length,
+      conversao: visitantes ? leads / visitantes : 0,
+      anterior: { visitantes: Object.keys(ant.vis).length, visitas: ant.visitas, cliques: ant.cliques, raiox: ant.raiox, leads: ant.leads }
+    },
+    serie,
+    cliques: top(cliques, 12),
+    secoes: top(abas, 10),
+    dispositivos: porSessao(devS),
+    origens: porSessao(refS),
+    leadsTipo: top(leadsTipo, 6),
+    funil: [['Visitas', sessoes], ['Interagiram', Object.keys(sesInter).length], ['Fizeram o Raio-X', Object.keys(sesRx).length], ['Viraram lead', leads]]
+  };
 }
 
 /** Rode uma vez pelo editor: cria a aba, o cabeçalho e o backup semanal. */
