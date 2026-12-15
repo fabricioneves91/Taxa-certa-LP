@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Permanent+Marker&display=swap">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0c0c10}
+.c{position:relative;width:1200px;height:630px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(620px 420px at 82% 38%,#3a2f6e 0,#1a1533 45%,transparent 75%),radial-gradient(500px 300px at 0% 110%,#241d4d 0,transparent 70%),#0c0c10}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(700px 500px at 75% 40%,#000 0,transparent 75%)}
+.l{position:absolute;left:64px;top:58px;width:560px}
+.brand{display:flex;align-items:center;gap:14px;font:700 26px Outfit,sans-serif;letter-spacing:-.01em}
+.brand svg{width:50px;height:50px}
+.tag{display:inline-block;margin:44px 0 18px;padding:8px 16px;border-radius:999px;background:#ff5a1f;font:700 15px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg);box-shadow:0 10px 24px -10px #ff5a1f}
+h1{margin:0;font:800 66px/1.02 Outfit,sans-serif;letter-spacing:-.025em}
+h1 em{font-style:normal;color:#b9acff}
+p{margin:22px 0 0;font:500 23px/1.4 Inter,sans-serif;color:#cfc9e6;width:520px}
+p b{color:#fff}
+.url{position:absolute;left:64px;bottom:46px;display:flex;align-items:center;gap:12px;font:600 19px Inter,sans-serif;color:#fff}
+.url span{padding:9px 16px;border-radius:999px;background:#6b4eff;box-shadow:0 10px 30px -10px #6b4eff}
+.url i{font-style:normal;color:#9a98a6;font-weight:500}
+.art{position:absolute;right:10px;top:40px;width:600px;height:560px}
+.sign{font-family:'Permanent Marker',cursive}
+</style></head><body><div class="c"><div class="grid"></div>
+<div class="l">
+ <div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="12" fill="#17142b"/><path d="M13 14h18M22 14v17" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M11 33.5l7-6 4 3 11-10" stroke="#8b72ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Taxa Certa</div>
+ <div class="tag">Urgente</div>
+ <h1>Seu dinheiro<br>entrou em <em>greve.</em></h1>
+ <p>Ele descobriu que o <b>mesmo CDB</b> paga taxas diferentes em cada banco. O Taxa Certa mostra <b>onde render mais</b>, já sem imposto.</p>
+</div>
+<div class="url"><span>taxa-certa-lp.vercel.app</span><i>Raio-X grátis da sua carteira</i></div>
+
+<svg class="art" viewBox="0 0 600 560" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <radialGradient id="gold" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".45" stop-color="#ffc533"/><stop offset="1" stop-color="#d98a0b"/></radialGradient>
+  <radialGradient id="gold2" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#e9e2ff"/><stop offset=".5" stop-color="#b9acff"/><stop offset="1" stop-color="#6b4eff"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000" flood-opacity=".5"/></filter>
+ </defs>
+
+ <!-- placa 1 (atrás, esquerda) -->
+ <g transform="translate(70 40) rotate(-9)" filter="url(#sh)">
+  <rect x="58" y="150" width="10" height="170" rx="4" fill="#8a5a2b"/>
+  <rect x="-10" y="0" width="200" height="150" rx="10" fill="#fffdf6"/>
+  <text class="sign" x="90" y="56" font-size="25" text-anchor="middle" fill="#0c0c10">POUPANÇA</text>
+  <text class="sign" x="90" y="100" font-size="30" text-anchor="middle" fill="#0c0c10">NUNCA</text>
+  <text class="sign" x="90" y="138" font-size="30" text-anchor="middle" fill="#e5484d">MAIS!</text>
+ </g>
+ <!-- placa 2 (centro, maior) -->
+ <g transform="translate(250 0) rotate(5)" filter="url(#sh)">
+  <rect x="112" y="176" width="12" height="190" rx="4" fill="#8a5a2b"/>
+  <rect x="0" y="0" width="236" height="178" rx="12" fill="#fffdf6"/>
+  <text class="sign" x="118" y="58" font-size="31" text-anchor="middle" fill="#0c0c10">QUEREMOS</text>
+  <text class="sign" x="118" y="114" font-size="50" text-anchor="middle" fill="#6b4eff">120%</text>
+  <text class="sign" x="118" y="158" font-size="31" text-anchor="middle" fill="#0c0c10">DO CDI!</text>
+ </g>
+
+ <!-- moeda 1 (esquerda) -->
+ <g transform="translate(150 360)" filter="url(#sh)">
+  <ellipse cx="0" cy="6" rx="86" ry="88" fill="#b8730a"/>
+  <circle r="86" fill="url(#gold)"/><circle r="70" fill="none" stroke="#e7a317" stroke-width="5"/>
+  <path d="M-38 -22 l20 8 M38 -22 l-20 8" stroke="#3b2205" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="-24" cy="0" rx="9" ry="11" fill="#3b2205"/><ellipse cx="24" cy="0" rx="9" ry="11" fill="#3b2205"/>
+  <circle cx="-21" cy="-4" r="3" fill="#fff"/><circle cx="27" cy="-4" r="3" fill="#fff"/>
+  <path d="M-24 34 q24 -22 48 0 z" fill="#3b2205"/>
+  <path d="M-66 18 l-38 -40" stroke="#ffc533" stroke-width="13" stroke-linecap="round"/>
+ </g>
+ <!-- moeda 2 (centro, gritando) -->
+ <g transform="translate(372 400)" filter="url(#sh)">
+  <ellipse cx="0" cy="7" rx="104" ry="106" fill="#b8730a"/>
+  <circle r="104" fill="url(#gold)"/><circle r="86" fill="none" stroke="#e7a317" stroke-width="6"/>
+  <text x="0" y="-38" font-family="Outfit" font-weight="800" font-size="30" text-anchor="middle" fill="#c9840d" opacity=".75">R$</text>
+  <path d="M-46 -14 l24 10 M46 -14 l-24 10" stroke="#3b2205" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="-30" cy="8" rx="10" ry="12" fill="#3b2205"/><ellipse cx="30" cy="8" rx="10" ry="12" fill="#3b2205"/>
+  <circle cx="-27" cy="4" r="3.5" fill="#fff"/><circle cx="33" cy="4" r="3.5" fill="#fff"/>
+  <ellipse cx="0" cy="54" rx="26" ry="22" fill="#3b2205"/><ellipse cx="0" cy="64" rx="15" ry="9" fill="#e5484d"/>
+  <path d="M-98 10 l-30 -58 M98 6 l20 -44" stroke="#ffc533" stroke-width="15" stroke-linecap="round"/>
+ </g>
+ <!-- moeda 3 (direita, roxa, braços cruzados) -->
+ <g transform="translate(512 340) rotate(8)" filter="url(#sh)">
+  <ellipse cx="0" cy="6" rx="66" ry="68" fill="#4a35c0"/>
+  <circle r="66" fill="url(#gold2)"/><circle r="53" fill="none" stroke="#8b72ff" stroke-width="4"/>
+  <path d="M-30 -16 l16 7 M30 -16 l-16 7" stroke="#1a1238" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="-18" cy="2" rx="7" ry="9" fill="#1a1238"/><ellipse cx="18" cy="2" rx="7" ry="9" fill="#1a1238"/>
+  <path d="M-16 30 h32" stroke="#1a1238" stroke-width="6" stroke-linecap="round"/>
+  <path d="M-52 40 q52 22 104 0" stroke="#b9acff" stroke-width="12" fill="none" stroke-linecap="round"/>
+ </g>
+ <!-- balão -->
+ <g transform="translate(440 178)">
+  <path d="M0 0 h120 a14 14 0 0 1 14 14 v40 a14 14 0 0 1 -14 14 h-80 l-18 18 v-18 h-22 a14 14 0 0 1 -14 -14 v-40 a14 14 0 0 1 14 -14z" fill="#ff5a1f"/>
+  <text x="60" y="43" font-family="Inter" font-weight="800" font-size="19" text-anchor="middle" fill="#fff">CHEGA DE</text>
+  <text x="60" y="64" font-family="Inter" font-weight="800" font-size="17" text-anchor="middle" fill="#fff">90% DO CDI</text>
+ </g>
+ <!-- faíscas -->
+ <g fill="#ffc533"><path d="M40 250 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z"/><path d="M590 120 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#b9acff"/><path d="M250 520 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/></g>
+</svg>
+</div></body></html>
