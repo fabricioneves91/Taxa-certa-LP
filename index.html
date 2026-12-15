@@ -530,7 +530,8 @@ footer p{max-width:120ch}
 #faForm:not([hidden])~#rxManual{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .fanote{margin:8px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--mute)}
 .rxtop.fa1{grid-template-columns:1fr}
-.fafora{margin:12px 0 14px;padding:16px;border-radius:18px;background:var(--soft);font-size:15px;line-height:1.5}
+.fafora{margin:12px 0 14px;padding:16px;border-radius:18px;background:var(--soft);font-size:15px;line-height:1.55}
+.fafora p{margin:0 0 8px}.fafora p:last-child{margin:0}
 @media(max-width:600px){#rxDlg{padding:20px}.rxr{grid-template-columns:1fr 1fr}.rxr .rxrate{grid-column:1/-1}.rxb span{display:none}.rxb{padding:0 12px}.rxtop{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1014,11 +1015,11 @@ footer p{max-width:120ch}
  <div id="rxStep">
   <p class="eyebrow">Pergunte ao Taxa Certa</p>
   <h2 id="rxT">O que você quer saber sobre o seu dinheiro?</h2>
-  <p class="note">Fale ou escreva do seu jeito. A IA só entende o pedido; os números vêm das taxas publicadas hoje, já sem imposto. Não indicamos investimentos. Não escreva nome, CPF nem dados de conta.</p>
+  <p class="note">Fale ou escreva do seu jeito: compare taxas, tire dúvidas sobre investimentos ou veja quem paga mais hoje. As contas são feitas pelo site, já sem imposto. Não indicamos investimentos. Não escreva nome, CPF nem dados de conta.</p>
   <form id="faForm" novalidate hidden>
    <div class="fabox"><textarea id="faQ" rows="3" maxlength="400" aria-label="Sua pergunta" placeholder="Ex.: tenho uns 8 mil na poupança e 3 mil num CDB que rende 100% do CDI"></textarea>
     <button class="famic" id="faMic" type="button" aria-label="Falar a pergunta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-   <div class="faex"><button type="button" class="fach">Tenho 8 mil na poupança e 3 mil num CDB de 100% do CDI</button><button type="button" class="fach">Qual LCI de 1 ano está pagando mais?</button><button type="button" class="fach">Quanto rendem 5 mil em 6 meses numa LCA?</button></div>
+   <div class="faex"><button type="button" class="fach">CDB de 120% do CDI ou LCA de 95% do CDI: qual rende mais?</button><button type="button" class="fach">O que é o FGC e quanto ele garante?</button><button type="button" class="fach">Qual LCI de 1 ano está pagando mais?</button><button type="button" class="fach">Tenho 8 mil na poupança. Quanto renderiam em outro lugar?</button></div>
    <p class="err" id="faErr" role="alert"></p>
    <button class="btn" type="submit" id="faGo">Perguntar</button>
    <button class="lnk rxadd" type="button" id="faManual">Prefiro preencher um formulário</button>
@@ -1582,14 +1583,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
   if(fgo.disabled)return;fgo.disabled=true;fgo.textContent='Entendendo a sua pergunta…';let j;
-  try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||''}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
+  try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||'',ctx:{selic:parseFloat(($('.selVal')?.textContent||'').replace(',','.'))||0,cdi:num('#cdi',13.65),ipca:num('#ipca',4.63)}}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
   catch(x){j={ok:false,erro:'rede'}}
   finally{fgo.disabled=false;fgo.textContent='Perguntar'}
   if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
   const i=j.i;
-  if(i.modo==='carteira'&&Array.isArray(i.itens)&&i.itens.length)carteira(i);
+  if(i.modo==='comparar'&&Array.isArray(i.itens)&&i.itens.length)comparar(i);
+  else if(i.modo==='carteira'&&Array.isArray(i.itens)&&i.itens.length)carteira(i);
+  else if(i.modo==='explicar')explicar(i.resposta);
   else if(i.modo==='ranking'&&i.consulta)ranking(i.consulta,i.nota);
-  else fora(i.resposta_fora);
+  else fora(i.resposta||i.resposta_fora);
  });
  const pzTxt=d=>d<365?Math.round(d/30.4)+' meses':d%365===0?(d/365===1?'1 ano':d/365+' anos'):String(+(d/365).toFixed(1)).replace('.',',')+' anos';
  const snap=d=>PZ.reduce((b,p)=>Math.abs(p[0]-d)<Math.abs(b-d)?p[0]:b,PZ[0][0]);
@@ -1608,8 +1611,36 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   if(!res.hidden){res.querySelector('.eyebrow').insertAdjacentHTML('afterend',nota(txt?txt+' Ajuste no formulário em "Refazer", se quiser.':''));fa.hidden=false}man.hidden=false}
  function mostra(html){res.innerHTML=html;$('#rxStep').hidden=true;res.hidden=false;rx.scrollTop=0;
   const nb=$('#faNova');if(nb)nb.onclick=()=>{$('#rxStep').hidden=false;res.hidden=true;modo(true);fq.select()}}
+ const AVISO_IA='Resposta educativa gerada por inteligência artificial a partir da sua pergunta. Pode conter imprecisões: confirme com a instituição antes de decidir. O Taxa Certa não indica investimentos.';
+ const txtIA=t=>esc(t).split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+ function explicar(t){
+  if(!t){fora('');return}
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${txtIA(t)}</div><p class="note">${AVISO_IA}</p>
+   <div class="rxact"><button class="btn" type="button" id="faNova" data-track="Pergunte: nova pergunta">Fazer outra pergunta</button></div>`);
+  track('pergunta','explicar')}
+ const nomeTaxa=x=>x.produto==='Poupança'?'Poupança':`${x.produto} ${x.indexador==='CDI'?pct(x.taxa)+' do CDI':x.indexador==='PRE'?pct(x.taxa)+' ao ano':'IPCA + '+pct(x.taxa)}`;
+ function comparar(i){const avisos=[i.nota];
+  let L=i.itens.slice(0,4).filter(x=>x.produto==='Poupança'||(x.indexador!=='nao_informado'&&x.taxa>0));
+  if(L.length<i.itens.slice(0,4).length)avisos.push('Deixei de fora a opção sem taxa informada.');
+  if(!L.length){explicar(i.resposta);return}
+  let a=+(L.find(x=>x.valor>=100)||{}).valor;if(!(a>=100)){a=10000;avisos.push(`Sem valor informado, considerei ${brl(a)}.`)}
+  let d=+(L.find(x=>x.prazo_dias>0)||{}).prazo_dias;if(!d){d=365;avisos.push('Sem prazo informado, considerei 1 ano.')}
+  const R=L.map(x=>{const poup=x.produto==='Poupança',g=poup?POUP:annual({idx:x.indexador},x.taxa);return{x,nome:nomeTaxa(x),n:liq(poup?'Poupança':x.produto,g,a,d)}});
+  const mx=Math.max(...R.map(r=>r.n))||1,ord=[...R].sort((p,q)=>q.n-p.n),top=ord[0];
+  let titulo=R.length===1?`${top.nome} rende ${brl(top.n)} em ${pzTxt(d)}`:Math.abs(ord[0].n-ord[1].n)<1?`${ord[0].nome} e ${ord[1].nome} rendem praticamente o mesmo`:`${top.nome} rende ${brl(top.n-ord[1].n)} a mais que ${ord[1].nome}`;
+  const eq=R.filter(r=>r.x.produto!=='CDB'&&r.x.produto!=='Poupança').slice(0,2).map(r=>{let lo=0,hi=400;for(let k=0;k<50;k++){const m=(lo+hi)/2;liq('CDB',annual({idx:'CDI'},m),a,d)<r.n?lo=m:hi=m}return`Para empatar com ${esc(r.nome)} nesse prazo, um CDB precisaria pagar cerca de <b>${pct(lo)} do CDI</b>, por causa do imposto.`});
+  mostra(`<p class="eyebrow">Resposta</p>${nota(avisos.filter(Boolean).join(' '))}
+   <div class="rxtop fa1"><div><h3>${esc(titulo)}</h3><p>Com ${brl(a)} por ${pzTxt(d)}, já sem imposto.</p></div></div>
+   ${R.map(r=>`<div class="rxit"><div class="rxh"><b>${esc(r.nome)}</b><span class="rxd">${brl(r.n)}</span></div>
+    <div class="rxbar best"><span>${r.x.produto==='CDB'?'paga IR':'isento'}</span><i><em style="width:${(r.n/mx*100).toFixed(1)}%"></em></i><span>${brl(a+r.n)}</span></div></div>`).join('')}
+   ${eq.length?`<p class="fanote">${eq.join(' ')}</p>`:''}
+   ${i.resposta?`<div class="fafora">${txtIA(i.resposta)}</div>`:''}
+   <p class="note">Conta feita pelo site com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano, mantidos no período. CDB paga IR pela tabela regressiva (${pct(ir(d)*100)} neste prazo); LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Simulação educativa, não é recomendação de investimento.</p>
+   <div class="rxact"><button class="btn" type="button" id="faVer2" data-track="Pergunte: ver ofertas">Ver as maiores taxas publicadas</button><button class="btn ghost" type="button" id="faNova" data-track="Pergunte: nova pergunta">Outra pergunta</button></div>`);
+  $('#faVer2').onclick=()=>ranking({produto:L.length===1&&L[0].produto!=='Poupança'?L[0].produto:'todos',indexador:'todos',prazo_dias:d,valor:a,emissor:''},'');
+  track('pergunta','comparar')}
  function fora(t){
-  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${esc(t||'O comparador mostra as taxas publicadas de CDB, LCI, LCA, CRI e CRA e a comparação com a poupança. Experimente: "qual LCA de 2 anos paga mais?"')}</div>
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${esc(t||'Eu respondo dúvidas sobre dinheiro e investimentos. Experimente: "qual a diferença entre CDB e LCI?"')}</div>
    <div class="rxact"><button class="btn" type="button" id="faNova" data-track="Pergunte: nova pergunta">Fazer outra pergunta</button></div>`);
   track('pergunta','fora')}
  function ranking(c,nt){const avisos=[nt],tipos=c.produto&&c.produto!=='todos'?[c.produto]:['CDB','LCI','LCA'];
