@@ -4,10 +4,13 @@
 
 | O quê | Como | Quando |
 |---|---|---|
-| Selic, CDI, IPCA | O próprio site consulta a API do Banco Central a cada visita | Sempre |
-| CDB, LCI, LCA | Tarefa agendada do Claude (desktop) lê o Yubb no Chrome, edita `index.html`, publica no GitHub e a Vercel atualiza o site | Seg, qua e sex, 08:00 |
-| Cartões, câmbio, Profit, cripto, conta remunerada, day trade | Revisão manual com o Claude (pedir "revise as taxas de cartões") | 1x por mês |
-| Copom | Ajuste manual da lista `COP` quando o BC publicar o calendário do ano seguinte | 1x por ano (~junho) |
+| Selic, CDI, IPCA | O site consulta a API do Banco Central a cada visita; o robô atualiza o valor de reserva | Sempre + dias úteis às 07:00 |
+| CDB, LCI, LCA | O robô (agente de IA do Claude) lê o Yubb no Chrome e atualiza `index.html` | Todo dia útil, 07:00 |
+| Conta remunerada, dólar, cripto, corretagem | O robô confere a página oficial de cada plataforma e troca só o que mudou | Seg, qua e sex |
+| Cartões, Profit, day trade | Idem | Ter e qui |
+| Copom | O robô confere o calendário do BC e acrescenta reuniões novas | Quando houver |
+
+Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no GitHub (a Vercel atualiza em segundos) e no artifact, confere o site no ar e escreve um relatório curto.
 
 ## Por que a tarefa roda no computador e não na nuvem
 
@@ -15,22 +18,18 @@ O Yubb, que reúne as taxas publicadas pelas plataformas, bloqueia requisições
 
 Requisitos para ela rodar:
 
-1. Computador ligado (ou acordado) às 08:00 de segunda, quarta e sexta.
+1. Computador ligado (ou acordado) às 07:00 dos dias úteis.
 2. App Claude aberto e Chrome com a extensão Claude in Chrome conectada.
 3. Se o PC estiver desligado, a execução fica pendente e roda quando ele ligar.
 
-A tarefa se chama **"Taxa Certa: atualizar taxas de renda fixa (seg/qua/sex)"** e aparece em *Tarefas agendadas* no app. Dá para rodar na hora com **Run now**.
+A tarefa se chama **"Taxa Certa: varredura diária das taxas de todas as abas"** e aparece em *Tarefas agendadas* no app. Dá para rodar na hora com **Run now**.
 
-## O que a tarefa faz em cada execução
+## Regras do robô
 
-1. Abre o Yubb e consulta CDB, LCI e LCA para 6, 12, 24 e 36 meses, filtrando por plataforma e por emissor.
-2. Para cada título já listado no site, troca as taxas pelas de hoje. Título que sumiu é trocado por outro do mesmo tipo.
-3. Atualiza a data da coleta no rodapé e regenera o `vercel.json`.
-4. Testa o site localmente (sem erro de JavaScript, rankings preenchidos).
-5. Envia `index.html` e `vercel.json` ao GitHub; a Vercel publica em segundos.
-6. Confere o site no ar e escreve um relatório curto com as maiores mudanças.
-
-Regra principal: **nunca inventa taxa**. Se a coleta falhar, não publica nada e diz o que falhou.
+- **Nunca inventa taxa.** Só entra número lido no dia numa fonte pública. Fonte fora do ar = valor antigo mantido e avisado no relatório.
+- Se a renda fixa falhar, não publica nada.
+- Não mexe em layout, textos, Raio-X, métricas, leads nem no app.
+- CRI e CRA seguem ilustrativos até haver fonte pública de cotação.
 
 ## Evolução recomendada (depois do Demo Day)
 
