@@ -29,7 +29,7 @@ flowchart LR
   V -->|formulários| AS[Google Apps Script]
   AS --> PL[(Planilha<br/>Taxa Certa – Leads)]
   AS --> EM[E-mail de boas-vindas<br/>+ aviso interno]
-  R[Robô de taxas - agente de IA<br/>dias úteis 07:00] -->|lê| Y[Yubb + sites oficiais<br/>todas as abas]
+  R[Robô de taxas - agente de IA<br/>seg e qua 06:30] -->|lê| Y[Yubb + sites oficiais<br/>todas as abas]
   R -->|commit| GH[GitHub main] -->|deploy automático| VC
 ```
 
@@ -44,6 +44,8 @@ flowchart LR
 | `painel/` | Painel gerencial (dados reais com chave, ou demonstração) |
 | `app/og.png`, `docs/capa/` | Capa para redes sociais e prévia do link |
 | `docs/PLANO-DE-NEGOCIO.md`, `docs/ROADMAP.md` | Plano de negócio e roadmap |
+| `comprovantes/` | Comprovantes de cada coleta de taxas (fontes, capturas, hash), para resguardo jurídico |
+| `scripts/registro.ps1` | Fecha o registro de comprovantes do dia (cópia do site + SHA-256) |
 | `leads/COMO-CONFIGURAR.md` | Passo a passo para ligar leads e login com Google |
 | `docs/ROBO-TAXAS.md` | Como funciona a atualização automática das taxas |
 | `scripts/mkvercel.ps1` | Regenera o `vercel.json` depois de editar o `index.html` |
@@ -55,9 +57,9 @@ flowchart LR
 |---|---|---|
 | Selic, CDI, IPCA 12m | API SGS do Banco Central (séries 432, 4389, 13522) | Ao vivo, a cada visita |
 | Calendário do Copom | Banco Central | Manual, uma vez por ano |
-| CDB, LCI, LCA | Taxas brutas publicadas pelas plataformas, reunidas no Yubb | Automática: todo dia útil |
-| Cartões | Sites dos emissores | Robô: ter e qui |
-| Câmbio, Profit, cripto, conta remunerada, day trade | Sites das instituições | Robô: 2 a 3 vezes por semana |
+| CDB, LCI, LCA | Taxas brutas publicadas pelas plataformas, reunidas no Yubb | Automática: segunda e quarta |
+| Cartões | Sites dos emissores | Robô: segunda e quarta |
+| Câmbio, Profit, cripto, conta remunerada, day trade | Sites das instituições | Robô: segunda e quarta |
 | CRI, CRA, corretagem de ações | **Ilustrativos** (sem fonte pública aberta) | — |
 
 ## Como rodar
