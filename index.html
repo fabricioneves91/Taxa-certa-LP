@@ -515,6 +515,22 @@ footer p{max-width:120ch}
 .rxwho b{color:var(--ink);font-weight:600}
 .rxact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .rxact .btn{flex:1 1 170px}
+.fabox{position:relative;margin:16px 0 10px}
+#faQ{display:block;width:100%;min-height:96px;padding:14px 64px 14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--soft);color:var(--ink);font:500 16px/1.45 Inter,sans-serif;resize:vertical}
+#faQ:focus{outline:2px solid var(--pur);outline-offset:1px}
+.famic{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:var(--pur);color:#fff;cursor:pointer}
+.famic svg{width:21px;height:21px}
+.famic.on{background:#e5484d;animation:fap 1.2s infinite}
+@keyframes fap{from{box-shadow:0 0 0 0 rgba(229,72,77,.5)}to{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
+@media(prefers-reduced-motion:reduce){.famic.on{animation:none}}
+.faex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.fach{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;text-align:left;cursor:pointer}
+.fach:hover{border-color:var(--pur);color:var(--pur)}
+#faForm .btn{width:100%}
+#faForm:not([hidden])~#rxManual{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.fanote{margin:8px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--mute)}
+.rxtop.fa1{grid-template-columns:1fr}
+.fafora{margin:12px 0 14px;padding:16px;border-radius:18px;background:var(--soft);font-size:15px;line-height:1.5}
 @media(max-width:600px){#rxDlg{padding:20px}.rxr{grid-template-columns:1fr 1fr}.rxr .rxrate{grid-column:1/-1}.rxb span{display:none}.rxb{padding:0 12px}.rxtop{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -547,7 +563,7 @@ footer p{max-width:120ch}
     <a href="#entenda" class="note">O que é a Selic e por que ela importa</a>
    </div>
   </details>
-  <button class="rxb" id="rxBtn" type="button" aria-haspopup="dialog" data-track="Raio-X: abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 15l3-3 2.5 2L17 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Raio-X da carteira</span></button>
+  <button class="rxb" id="rxBtn" type="button" aria-haspopup="dialog" data-track="Pergunte: abrir" aria-label="Pergunte ao Taxa Certa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pergunte ao Taxa Certa</span></button>
   <button class="inst" id="instBtn" type="button" hidden aria-label="Instalar o app Taxa Certa"><img src="app/icons/icon-192.png" alt=""><span>Instalar app</span></button>
   </div>
 </div>
@@ -996,15 +1012,25 @@ footer p{max-width:120ch}
 <dialog id="rxDlg" aria-labelledby="rxT">
  <form method="dialog" class="odx"><button class="ib" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
  <div id="rxStep">
-  <p class="eyebrow">Raio-X da carteira</p>
-  <h2 id="rxT">Seus investimentos rendem o que poderiam?</h2>
-  <p class="note">Conte o que você tem hoje. Comparamos com as melhores taxas do Taxa Certa, já descontado o imposto. Os valores que você digitar ficam só no seu aparelho.</p>
+  <p class="eyebrow">Pergunte ao Taxa Certa</p>
+  <h2 id="rxT">O que você quer saber sobre o seu dinheiro?</h2>
+  <p class="note">Fale ou escreva do seu jeito. A IA só entende o pedido; os números vêm das taxas publicadas hoje, já sem imposto. Não indicamos investimentos. Não escreva nome, CPF nem dados de conta.</p>
+  <form id="faForm" novalidate hidden>
+   <div class="fabox"><textarea id="faQ" rows="3" maxlength="400" aria-label="Sua pergunta" placeholder="Ex.: tenho uns 8 mil na poupança e 3 mil num CDB que rende 100% do CDI"></textarea>
+    <button class="famic" id="faMic" type="button" aria-label="Falar a pergunta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+   <div class="faex"><button type="button" class="fach">Tenho 8 mil na poupança e 3 mil num CDB de 100% do CDI</button><button type="button" class="fach">Qual LCI de 1 ano está pagando mais?</button><button type="button" class="fach">Quanto rendem 5 mil em 6 meses numa LCA?</button></div>
+   <p class="err" id="faErr" role="alert"></p>
+   <button class="btn" type="submit" id="faGo">Perguntar</button>
+   <button class="lnk rxadd" type="button" id="faManual">Prefiro preencher um formulário</button>
+  </form>
+  <div id="rxManual">
   <form id="rxForm" novalidate>
    <div id="rxRows"></div>
    <button class="lnk rxadd" type="button" id="rxAdd">+ Adicionar outro investimento</button>
    <p class="err" id="rxErr" role="alert"></p>
-   <button class="btn" type="submit">Fazer o Raio-X</button>
+   <button class="btn" type="submit">Comparar</button>
   </form>
+  </div>
  </div>
  <div id="rxRes" hidden aria-live="polite"></div>
 </dialog>
@@ -1515,18 +1541,18 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   const nota=Math.max(0,Math.min(100,Math.round(B>0?S/B*100:100))),anos=Math.max(...res.map(r=>r.d))/365;
   const pz=d=>PZ.find(p=>p[0]===d)[1],sua=x=>x.t==='Poupança'?'Poupança':`${x.t} · ${x.i==='CDI'?pct(x.v)+' do CDI':x.i==='PRE'?pct(x.v)+' ao ano':'IPCA + '+pct(x.v)}`;
   const C=2*Math.PI*40,cor=nota>=95?'#3fd08b':nota>=80?'#b9acff':'#ff9f43';
-  const titulo=D<1?'Sua carteira já está entre as melhores taxas do site':`Sua carteira pode render ${brl(D)} a mais`;
+  const titulo=D<1?'Sua carteira já está entre as maiores taxas do site':`Sua carteira pode render ${brl(D)} a mais`;
   const sub=D<1?'Nenhuma oferta do comparador paga mais que os seus investimentos nos mesmos prazos. Boa!':`No mesmo prazo e já sem imposto, você ganharia <b>${brl(B)}</b> em vez de <b>${brl(S)}</b>. Cerca de <b>${brl(D/Math.max(anos,.5))}</b> por ano.`;
-  $('#rxRes').innerHTML=`<p class="eyebrow">Resultado do Raio-X</p>
+  $('#rxRes').innerHTML=`<p class="eyebrow">Comparação da sua carteira</p>
    <div class="rxtop"><div class="rxsc"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#ffffff22" stroke-width="9"/><circle cx="48" cy="48" r="40" fill="none" stroke="${cor}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*nota/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${nota}</b><small>nota</small></div>
    <div><h3>${titulo}</h3><p>${sub}</p></div></div>
    ${res.map(r=>{const mx=Math.max(r.seu,r.b?r.b.n:0)||1,ok=!r.b||r.dif<1;
-    return `<div class="rxit"><div class="rxh"><b>${esc(sua(r))} · ${brl(r.a)} · ${pz(r.d)}</b><span class="rxd${ok?' ok':''}">${ok?'Você está bem':'+'+brl(r.dif)}</span></div>
+    return `<div class="rxit"><div class="rxh"><b>${esc(sua(r))} · ${brl(r.a)} · ${pz(r.d)}</b><span class="rxd${ok?' ok':''}">${ok?'Entre os maiores':'+'+brl(r.dif)}</span></div>
      <div class="rxbar"><span>Você</span><i><em style="width:${(r.seu/mx*100).toFixed(1)}%"></em></i><span>${brl(r.seu)}</span></div>
-     ${r.b?`<div class="rxbar best"><span>Melhor</span><i><em style="width:${(r.b.n/mx*100).toFixed(1)}%"></em></i><span>${brl(r.b.n)}</span></div>
-     <div class="rxwho">${ok?'A melhor opção parecida no site':'Melhor opção no site'}: <b>${r.b.o.tipo} ${esc(r.b.o.em)}</b>, ${lbl(r.b.o)(r.b.v)} na <b>${esc(r.b.p)}</b>${isento(r.b.o.tipo)?', isento de IR':''}${r.b.o.src?'':' (exemplo)'}${r.b.o.dias>r.d+45?', com vencimento mais longo que o seu':''}.</div>`:''}</div>`}).join('')}
+     ${r.b?`<div class="rxbar best"><span>Maior</span><i><em style="width:${(r.b.n/mx*100).toFixed(1)}%"></em></i><span>${brl(r.b.n)}</span></div>
+     <div class="rxwho">${ok?'A opção parecida de maior ganho no site':'Maior ganho no site'}: <b>${r.b.o.tipo} ${esc(r.b.o.em)}</b>, ${lbl(r.b.o)(r.b.v)} na <b>${esc(r.b.p)}</b>${isento(r.b.o.tipo)?', isento de IR':''}${r.b.o.src?'':' (exemplo)'}${r.b.o.dias>r.d+45?', com vencimento mais longo que o seu':''}.</div>`:''}</div>`}).join('')}
    <p class="note">Simulação educativa: ganho líquido no prazo informado, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. Poupança a 0,5% ao mês, sem a TR. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Não é recomendação de investimento.</p>
-   <div class="rxact"><button class="btn" type="button" id="rxSee" data-track="Raio-X: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="rxAlert" data-track="Raio-X: quero alerta">Quero alerta de taxa melhor</button><button class="btn ghost" type="button" id="rxBack" data-track="Raio-X: refazer">Refazer</button></div>`;
+   <div class="rxact"><button class="btn" type="button" id="rxSee" data-track="Raio-X: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="rxAlert" data-track="Raio-X: quero alerta">Avise-me de taxas maiores</button><button class="btn ghost" type="button" id="rxBack" data-track="Raio-X: refazer">Refazer</button></div>`;
   $('#rxStep').hidden=true;$('#rxRes').hidden=false;rx.scrollTop=0;
   track('raiox',`${res.length} invest.; nota ${nota}`);
   const top=res.filter(r=>r.b).sort((a,b)=>b.dif-a.dif)[0];
@@ -1535,6 +1561,79 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   $('#rxSee').onclick=()=>{rx.close();if(top){cur=top.b.o;store.set('tc-offer',cur.id);chips();drawRF()}
    history.pushState(null,'','#renda-fixa');route();setTimeout(()=>$('#bars').scrollIntoView({behavior:'smooth',block:'center'}),60)};
  });
+ /* ---------- Pergunte ao Taxa Certa: a IA (no servidor, via OpenRouter) só transforma a fala ou o texto em um pedido estruturado.
+    Todas as contas abaixo usam as taxas publicadas no comparador; nenhum número vem da IA. ---------- */
+ const fa=$('#faForm'),fq=$('#faQ'),fgo=$('#faGo'),ferr=$('#faErr'),man=$('#rxManual'),res=$('#rxRes');
+ const modo=ia=>{fa.hidden=!ia;man.hidden=!!ia};
+ $('#rxBtn').addEventListener('click',()=>{modo(!!LEAD_ENDPOINT);ferr.textContent='';if(LEAD_ENDPOINT)setTimeout(()=>fq.focus(),60)});
+ $('#faManual').addEventListener('click',()=>{man.hidden=false;fa.hidden=true});
+ for(const b of fa.querySelectorAll('.fach'))b.addEventListener('click',()=>{fq.value=b.textContent;fa.requestSubmit()});
+ fq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fa.requestSubmit()}});
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
+ if(SR&&LEAD_ENDPOINT){mic.hidden=false;let rec=null;
+  mic.addEventListener('click',()=>{if(rec){rec.stop();return}
+   let fin='';rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.maxAlternatives=1;ferr.textContent='';
+   rec.onresult=e=>{let t='';fin='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin+=r[0].transcript}fq.value=t};
+   rec.onerror=e=>{ferr.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Permita o uso do microfone para falar a pergunta, ou escreva.':e.error==='no-speech'?'Não ouvi nada. Toque no microfone e fale.':'Não consegui ouvir. Tente de novo ou escreva.'};
+   rec.onend=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Falar a pergunta');rec=null;if(fin.trim().length>2)fa.requestSubmit()};
+   mic.classList.add('on');mic.setAttribute('aria-label','Parar de ouvir');
+   try{rec.start()}catch(x){rec=null;mic.classList.remove('on')}})}
+ const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
+ fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
+  if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
+  if(fgo.disabled)return;fgo.disabled=true;fgo.textContent='Entendendo a sua pergunta…';let j;
+  try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||''}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
+  catch(x){j={ok:false,erro:'rede'}}
+  finally{fgo.disabled=false;fgo.textContent='Perguntar'}
+  if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
+  const i=j.i;
+  if(i.modo==='carteira'&&Array.isArray(i.itens)&&i.itens.length)carteira(i);
+  else if(i.modo==='ranking'&&i.consulta)ranking(i.consulta,i.nota);
+  else fora(i.resposta_fora);
+ });
+ const pzTxt=d=>d<365?Math.round(d/30.4)+' meses':d%365===0?(d/365===1?'1 ano':d/365+' anos'):String(+(d/365).toFixed(1)).replace('.',',')+' anos';
+ const snap=d=>PZ.reduce((b,p)=>Math.abs(p[0]-d)<Math.abs(b-d)?p[0]:b,PZ[0][0]);
+ const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ou '+a[a.length-1];
+ const de=t=>t==='Poupança'?'da poupança':'do '+t;
+ const nota=t=>t?`<p class="fanote">${esc(t)}</p>`:'';
+ function carteira(i){const avisos=[];rows.innerHTML='';
+  for(const x of i.itens.slice(0,5)){const t=x.produto,poup=t==='Poupança';let ix=x.indexador,v=+x.taxa;
+   const lim=ix==='CDI'?[30,200]:ix==='PRE'?[1,40]:ix==='IPCA'?[0,20]:null;
+   if(!poup&&(!lim||!(v>=lim[0]&&v<=lim[1])||(ix!=='IPCA'&&!v))){ix='CDI';v=100;avisos.push(`Sem a taxa ${de(t)}, considerei 100% do CDI.`)}
+   let a=+x.valor;if(!(a>=100)){a=10000;avisos.push(`Sem o valor ${de(t)}, considerei ${brl(a)}.`)}
+   let d=+x.prazo_dias;if(!d){d=365;avisos.push(`Sem o prazo ${de(t)}, considerei 1 ano.`)}else d=snap(d);
+   row({t,i:poup?'CDI':ix,v:poup?100:v,a,d})}
+  const txt=[i.nota,...avisos].filter(Boolean).join(' ');
+  $('#rxForm').requestSubmit();
+  if(!res.hidden){res.querySelector('.eyebrow').insertAdjacentHTML('afterend',nota(txt?txt+' Ajuste no formulário em "Refazer", se quiser.':''));fa.hidden=false}man.hidden=false}
+ function mostra(html){res.innerHTML=html;$('#rxStep').hidden=true;res.hidden=false;rx.scrollTop=0;
+  const nb=$('#faNova');if(nb)nb.onclick=()=>{$('#rxStep').hidden=false;res.hidden=true;modo(true);fq.select()}}
+ function fora(t){
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${esc(t||'O comparador mostra as taxas publicadas de CDB, LCI, LCA, CRI e CRA e a comparação com a poupança. Experimente: "qual LCA de 2 anos paga mais?"')}</div>
+   <div class="rxact"><button class="btn" type="button" id="faNova" data-track="Pergunte: nova pergunta">Fazer outra pergunta</button></div>`);
+  track('pergunta','fora')}
+ function ranking(c,nt){const avisos=[nt],tipos=c.produto&&c.produto!=='todos'?[c.produto]:['CDB','LCI','LCA'];
+  let a=+c.valor;if(!(a>=100)){a=10000;avisos.push(`Sem valor informado, considerei ${brl(a)}.`)}
+  let d=+c.prazo_dias;if(!d){d=365;avisos.push('Sem prazo informado, considerei 1 ano.')}
+  const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/^banco\s+/,'').trim();
+  let L=OF.filter(o=>tipos.includes(o.tipo)&&(o.src||o.tipo==='CRI'||o.tipo==='CRA')&&!/novos clientes/.test(o.em));
+  if(c.indexador&&c.indexador!=='todos'){const f=L.filter(o=>o.idx===c.indexador);if(f.length)L=f;else avisos.push('Não há esse indexador nesse produto hoje; mostrei os demais.')}
+  if(c.emissor){const k=norm(c.emissor),f=L.filter(o=>{const e=norm(o.em);return e.includes(k)||k.includes(e)});if(f.length)L=f;else avisos.push(`${c.emissor} não aparece nesse produto no comparador hoje; mostrei os outros emissores.`)}
+  if(!L.length){fora('Não encontrei ofertas com esses filtros no comparador hoje. Tente outro produto ou prazo.');return}
+  const perto=L.filter(o=>Math.abs(o.dias-d)<=45);
+  if(perto.length)L=perto;else{const m=Math.min(...L.map(o=>Math.abs(o.dias-d)));L=L.filter(o=>Math.abs(o.dias-d)===m);avisos.push(`Não há ofertas de ${pzTxt(d)} hoje; mostrei o prazo mais próximo (${L[0].venc}).`)}
+  const R=[];for(const o of L)o.r.forEach((v,k)=>{if(v!=null)R.push({o,v,p:P[k],n:liq(o.tipo,annual(o,v),a,d)})});
+  R.sort((x,y)=>y.n-x.n);const top=R.slice(0,6),mx=top[0].n||1,pou=liq('Poupança',POUP,a,d),ex=top.some(r=>!r.o.src);
+  mostra(`<p class="eyebrow">Resposta</p>${nota(avisos.filter(Boolean).join(' '))}
+   <div class="rxtop fa1"><div><h3>Maiores ganhos com ${brl(a)} em ${lista(tipos)} por ${pzTxt(d)}</h3><p>Já sem imposto, entre ${R.length} ofertas publicadas hoje no comparador. Na poupança, o mesmo valor renderia <b>${brl(pou)}</b>; ao lado de cada plataforma, quanto rende a mais que ela.</p></div></div>
+   ${top.map(r=>`<div class="rxit"><div class="rxh"><b>${r.o.tipo} ${esc(r.o.em)} · ${lbl(r.o)(r.v)}</b><span class="rxd">${brl(r.n)}</span></div>
+    <div class="rxbar best"><span>${esc(r.p)}</span><i><em style="width:${(r.n/mx*100).toFixed(1)}%"></em></i><span>+${brl(r.n-pou)}</span></div>
+    <div class="rxwho">Vencimento de ${esc(r.o.venc)}${isento(r.o.tipo)?', isento de IR':''}${r.o.src?'':' (exemplo ilustrativo)'}.</div></div>`).join('')}
+   <p class="note">Simulação educativa com as taxas brutas publicadas hoje, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física.${ex?' CRI e CRA são exemplos ilustrativos.':''} Não é recomendação de investimento.</p>
+   <div class="rxact"><button class="btn" type="button" id="faVer" data-track="Pergunte: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="faAlerta" data-track="Pergunte: alerta">Avise-me de taxas maiores</button><button class="btn ghost" type="button" id="faNova" data-track="Pergunte: nova pergunta">Outra pergunta</button></div>`);
+  $('#faAlerta').onclick=()=>{rx.close();openOffer(top[0].o.tipo)};
+  $('#faVer').onclick=()=>{rx.close();cur=top[0].o;store.set('tc-offer',cur.id);chips();drawRF();history.pushState(null,'','#renda-fixa');route();setTimeout(()=>$('#bars').scrollIntoView({behavior:'smooth',block:'center'}),60)};
+  track('pergunta','ranking: '+tipos.join('/')+' '+d+'d')}
 })();
 paintRates();paintCopom();chips();drawRF();bestTable();drawPF();drawCry();drawDT();drawFX();drawCards();route();liveRates();
 

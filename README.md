@@ -17,7 +17,7 @@
 - **Conta remunerada**: quais contas rendem o saldo sozinhas.
 - **Calculadora de metas** e **Dúvidas**: captação de leads com consentimento LGPD.
 - **Selic e Copom ao vivo** direto da API do Banco Central.
-- **Raio-X da carteira** (botão no topo): a pessoa informa o que já tem e recebe uma nota de 0 a 100 e quanto deixa na mesa. Os valores ficam só no aparelho.
+- **Pergunte ao Taxa Certa** (botão no topo): a pessoa fala ou escreve do jeito dela ("tenho 8 mil na poupança e 3 mil num CDB de 100% do CDI", "qual LCI de 1 ano paga mais?"). Uma IA gratuita da OpenRouter só transforma o pedido em dados; todos os números são calculados no navegador com as taxas publicadas no comparador. A IA não cita taxas e não recomenda. A chave fica no Apps Script (propriedade `OPENROUTER_API_KEY`), nunca no site. Limites: 5 perguntas por visitante a cada 6 h e 45 por dia no site todo. Se a IA falhar, aparece o formulário de comparação da carteira.
 - **Painel gerencial** em `/painel` (com chave): visitas por dia, cliques, seções, dispositivos, origens, funil e leads. Métricas anônimas, sem cookies de terceiros, respeitando "Não rastrear".
 
 ## Arquitetura
