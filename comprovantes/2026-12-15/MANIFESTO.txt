@@ -1,0 +1,7 @@
+Manifesto do registro 2026-12-15
+Fechado em (UTC): 2026-12-15 19:56:38
+Algoritmo: SHA-256. Qualquer alteracao posterior em um arquivo muda o hash.
+O commit no GitHub que adicionou esta pasta registra data e autor de forma independente.
+
+ef054e6743a792f1a556b6ac25b6099353a5e3f239bc77770e1ed81d8b40fddf  fontes.md
+367877143b5d8510adeba953bf29983dff7f9907f8d7b007ba6f7e71e9b6bb52  site-publicado.html
