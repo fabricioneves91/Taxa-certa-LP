@@ -17,7 +17,7 @@
 | **Raio-X da carteira** | A pessoa informa o que tem; recebe uma nota de 0 a 100 e quanto deixa na mesa por ano |
 | Outras abas | Renda variável e day trade, dólar, cartões, conta remunerada, calculadora de metas, conteúdo educativo |
 | App (PWA) | Instala no celular direto do site, sem loja |
-| Robô de taxas (agente de IA) | Varre as fontes públicas toda manhã de dia útil e atualiza o site |
+| Robô de taxas (agente de IA) | Varre as fontes públicas às segundas e quartas, guarda comprovantes e atualiza o site |
 | Leads | Três formulários gravam numa planilha, com e-mail automático de boas-vindas e aviso interno |
 | Painel gerencial | Visitas por dia, cliques, seções, dispositivos, origens, funil e leads, para mostrar a patrocinadores |
 
@@ -83,7 +83,7 @@ O custo de atender mais um usuário é praticamente zero até o limite das cotas
 | Risco | Como tratamos |
 |---|---|
 | Regulatório (CVM): parecer recomendação ou consultoria | Aviso claro em todo o site; comparação factual de taxas públicas; o Raio-X é simulação educativa |
-| Dados errados ou velhos | Robô diário, data da coleta visível, links para as fontes, CRI e CRA marcados como exemplo |
+| Dados errados ou velhos, ou contestação de um banco | Robô duas vezes por semana, data da coleta visível, CRI e CRA marcados como exemplo e pasta `comprovantes/` com captura, Internet Archive e hash de cada taxa publicada |
 | LGPD | Consentimento explícito no cadastro; métricas anônimas sem cookies de terceiros; "Não rastrear" respeitado |
 | Termos de uso das fontes | Só dados públicos; com escala, trocar por parcerias e feeds oficiais das plataformas |
 | Dependência de cotas gratuitas | Migrar métricas e leads para um banco de dados quando passar de alguns milhares de visitas por dia |

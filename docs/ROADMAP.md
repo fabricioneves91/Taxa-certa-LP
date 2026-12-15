@@ -11,7 +11,7 @@ Atualizado em 15/12/2026. Prioridade pela regra do curso: primeiro o que prova d
 - [x] Leads em planilha Google, com e-mail de boas-vindas, aviso interno e backup semanal em CSV
 - [x] **Raio-X da carteira**: nota de 0 a 100 e quanto a pessoa deixa na mesa
 - [x] **Métricas anônimas e painel gerencial** (`/painel`) para patrocinadores
-- [x] **Robô de taxas diário** (agente de IA agendado): varre todas as abas toda manhã de dia útil
+- [x] **Robô de taxas** (agente de IA agendado): varre todas as abas às segundas e quartas, com comprovantes das fontes
 - [x] Capa e prévia do link para redes sociais
 - [x] Plano de negócio (este repositório, `docs/PLANO-DE-NEGOCIO.md`)
 
