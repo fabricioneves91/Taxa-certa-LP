@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel gerencial · Taxa Certa</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0c10">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="../app/icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="painel.css">
+<script src="painel.js" defer></script>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="../" aria-label="Abrir o site Taxa Certa"><img src="../app/icons/icon.svg" alt=""><span>Taxa Certa</span></a>
+ <span class="sep" aria-hidden="true"></span>
+ <h1>Painel gerencial</h1>
+ <span class="mode" id="mode" hidden></span>
+ <div class="tools" id="tools" hidden>
+  <div class="seg" role="group" aria-label="Período">
+   <button type="button" data-d="7">7 dias</button><button type="button" data-d="30" aria-pressed="true">30 dias</button><button type="button" data-d="90">90 dias</button>
+  </div>
+  <button class="ghost" type="button" id="reload" aria-label="Atualizar os dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ghost" type="button" id="csv">Exportar CSV</button>
+  <button class="ghost" type="button" id="out">Sair</button>
+ </div>
+</header>
+
+<main>
+ <section class="login" id="login" aria-labelledby="lgT">
+  <div class="card lg">
+   <img src="../app/icons/icon.svg" alt="" width="56" height="56">
+   <h2 id="lgT">Painel gerencial do Taxa Certa</h2>
+   <p class="mute">Audiência, engajamento e leads do site e do app, atualizados a cada visita.</p>
+   <form id="lgForm">
+    <label for="key">Chave de acesso<input id="key" type="password" autocomplete="current-password" spellcheck="false" required></label>
+    <p class="err" id="lgErr" role="alert"></p>
+    <button class="btn" type="submit" id="lgBtn">Entrar</button>
+   </form>
+   <button class="lnk" type="button" id="demo">Ver demonstração com dados de exemplo</button>
+  </div>
+ </section>
+
+ <section class="dash" id="dash" hidden aria-live="polite">
+  <p class="when" id="when"></p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid g2">
+   <article class="card wide"><header><h3>Visitas por dia</h3><div class="lg2"><span><i class="c1"></i>Visitas</span><span><i class="c2"></i>Visitantes únicos</span></div></header><div class="chart" id="chVis"></div></article>
+   <article class="card"><header><h3>Funil de conversão</h3><span class="mute" id="funT"></span></header><div id="funil"></div></article>
+  </div>
+
+  <div class="grid g2">
+   <article class="card wide"><header><h3>Raio-X e leads por dia</h3><div class="lg2"><span><i class="c3"></i>Raio-X feitos</span><span><i class="c4"></i>Leads</span></div></header><div class="chart" id="chLead"></div></article>
+   <article class="card"><header><h3>Leads por origem do cadastro</h3></header><div id="lTipo"></div></article>
+  </div>
+
+  <div class="grid g3">
+   <article class="card"><header><h3>Cliques mais frequentes</h3></header><div id="cliques"></div></article>
+   <article class="card"><header><h3>Seções mais vistas</h3></header><div id="secoes"></div></article>
+   <article class="card"><header><h3>Dispositivos</h3></header><div id="dev"></div><h3 class="sub">De onde vêm as visitas</h3><div id="orig"></div></article>
+  </div>
+
+  <p class="foot">Métricas anônimas coletadas pelo próprio site, sem cookies de terceiros: cada aparelho recebe um código aleatório e nenhum dado pessoal entra nas métricas. Leads de teste ficam fora da contagem. Quem ativa "Não rastrear" no navegador não é contado.</p>
+ </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+</body>
+</html>
