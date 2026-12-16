@@ -176,6 +176,7 @@ a{color:inherit}
 .selic summary::-webkit-details-marker{display:none}
 .selic summary:hover{background:color-mix(in srgb,var(--ink) 8%,var(--soft))}
 .selic summary b{color:var(--ink);font-weight:600}
+.selic summary .sv{display:flex;flex-direction:column;line-height:1.2}.selic summary .sv small{font-size:11.5px}
 .bc{width:32px;height:32px;flex:none}
 .selpop{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:min(340px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 24px 60px -24px rgba(12,12,16,.45);display:grid;gap:12px}
 .selhd{display:flex;gap:10px;align-items:center}
@@ -556,7 +557,7 @@ footer p{max-width:120ch}
    </div></div></div></div>
   </section>
   <div class="acts">
-  <details class="selic" id="selic"><summary aria-label="Selic e calendário do Copom"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0c0c10"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Selic <b id="selV">13,75%</b></span><span class="sx">Copom <b id="copN">9 dez</b></span></summary>
+  <details class="selic" id="selic"><summary aria-label="Selic e calendário do Copom"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0c0c10"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="sv">Selic <b id="selV">13,75%</b><small>CDI <b id="cdiV">13,65%</b></small></span><span class="sx">Copom <b id="copN">9 dez</b></span></summary>
    <div class="selpop">
     <div class="selhd"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#6b4eff"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><div><b>Banco Central do Brasil</b><span class="note">Dados oficiais da Selic e do Copom</span></div></div>
     <div class="selbig"><span class="note">Selic meta ao ano</span><b class="selVal">13,75%</b><span class="note" id="selD">Última decisão do Copom: 4 nov 2026</span></div>
@@ -702,7 +703,7 @@ footer p{max-width:120ch}
  <div class="band wall"><div class="wrap">
   <div><h1>Quanto custa comprar dólar em cada banco</h1>
   <p class="lede">O mesmo dólar pode custar até 9% a mais dependendo de onde e para que você compra.</p></div>
-  <div class="figs"><div><b>R$ 5,58</b><span>dólar comercial em 02/12</span></div><div><b>3,5%</b><span>IOF para gastar</span></div><div><b>1,1%</b><span>IOF para investir</span></div></div>
+  <div class="figs"><div><b id="usdV">R$ 5,79</b><span id="usdL">dólar (PTAX venda) em 15/12</span></div><div><b>3,5%</b><span>IOF para gastar</span></div><div><b>1,1%</b><span>IOF para investir</span></div></div>
  </div></div>
  <div class="band"><div class="wrap">
   <div class="desk">
@@ -715,15 +716,15 @@ footer p{max-width:120ch}
     <div class="box">
       <div class="g2s">
         <label for="usd">Quantos dólares (US$)<input id="usd" type="number" min="10" step="10" value="1000"></label>
-        <label for="fx">Dólar comercial (R$)<input id="fx" type="number" step="0.001" value="5.580"></label>
+        <label for="fx">Dólar comercial (R$)<input id="fx" type="number" step="0.001" value="5.787"></label>
       </div>
-      <div class="kv"><span>Comercial, fechamento 02/12/2026</span><b>R$ 5,58</b><span>PTAX venda (Banco Central)</span><b>R$ 5,5912</b><span>Variação na semana</span><b>+1,23%</b></div>
-      <p class="note" style="margin:0">No site em produção, a cotação é atualizada pela API do Banco Central.</p>
+      <div class="kv"><span id="usdK">PTAX venda (Banco Central), 15/12/2026</span><b id="usdK2">R$ 5,7868</b><span>Variação na semana</span><b id="usdVar">+0,25%</b></div>
+      <p class="note" style="margin:0">Cotação do Banco Central, atualizada automaticamente todo dia útil.</p>
       <p style="margin:0;font-size:15px">O IOF é de 3,5% para cartão, conta global e espécie, e cai para 1,1% quando o dólar vai para investimento no exterior. Contas de dólar digital (stablecoin, como a ARQ) cobram taxa de conversão e não recolhem IOF de câmbio, mas não são conta bancária nem têm FGC.</p>
     </div>
   </div>
   <div class="scroll" style="margin-top:28px"><table class="stack" id="tblFx"><thead><tr><th>Plataforma</th><th>Produto</th><th class="n">Spread / taxa</th><th class="n">IOF</th><th>Tarifa</th><th class="n">Total p/ US$ 1</th></tr></thead><tbody></tbody></table></div>
-  <p class="note" style="margin-top:10px">Valores com "~" são estimativas. Levantado em fontes públicas.</p>
+  <p class="note" style="margin-top:10px">Valores com "~" são estimativas. Levantado em fontes públicas, dez/2026. *Comprar stablecoin sem contratar câmbio não gera IOF-câmbio, segundo a Receita Federal (Solução de Consulta Cosit 218/2026); a regra pode mudar.</p>
  </div></div>
 </section>
 
@@ -1284,18 +1285,18 @@ $('#tblCry tbody').innerHTML=CR.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</
 
 /* ---------- dólar ---------- */
 const FX=[['ARQ','Dólar digital (USDC)',[0.5,0],[0.5,0],0,false],['Nubank Ultravioleta','Conta global',[0,3.5],null,0,false],['Wise','Conta internacional',[0.8,3.5],null,0,true],
- ['Inter','Global Account',[1.5,3.5],[1.5,1.1],0,false],['BTG','Conta internacional',[1,3.5],[1,1.1],0,true],['XP','Conta global / investimentos',[1,3.5],[1,1.1],0,true],
+ ['Inter','Global Account',[0.99,3.5],[0.99,1.1],0,true],['BTG','Conta internacional',[1,3.5],[1,1.1],0,true],['XP','Conta global / investimentos',[1,3.5],[1,1.1],0,true],
  ['Nubank','Conta global (demais clientes)',[1,3.5],null,0,true],['Mercado Pago','Cartão de crédito',[4,3.5],null,0,true],['Santander','Cartão de crédito',[4,3.5],null,0,true],
  ['Bradesco','Cartão de crédito',[4,3.5],null,0,true],['BB','Cartão de crédito',[4,3.5],null,0,true],['Safra','Espécie (agência)',[5.5,3.5],null,15,true]];
 let use='gasto';
 const unit=(c,fx)=>fx*(1+c[0]/100)*(1+c[1]/100);
 function drawFX(){
- const usd=Math.max(0,num('#usd',1000)),fx=num('#fx',5.58),k=use==='gasto'?2:3;
+ const usd=Math.max(0,num('#usd',1000)),fx=num('#fx',5.787),k=use==='gasto'?2:3;
  const L=FX.filter(r=>r[k]).map(r=>({p:r[0],tot:unit(r[k],fx)*usd+r[4]})).sort((a,b)=>a.tot-b.tot);
  const mx=L[L.length-1].tot,lo=L[0].tot*.97;
  $('#fxBars').innerHTML=L.map((x,i)=>`<div class="row${i===0?' best':''}"><span title="${x.p}">${x.p}</span><div class="trk"><div class="fill" style="width:${Math.max(34,(x.tot-lo)/(mx-lo||1)*100)}%">${(x.tot/usd).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:3})} por US$</div></div></div>`).join('');
  $('#tblFx tbody').innerHTML=FX.map(r=>{const c=r[k];return !c?`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">Não se aplica</td><td class="n">—</td><td>—</td><td class="n">—</td></tr>`:
-  `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[5]?'~':''}${pct(c[0])}</td><td class="n">${c[1]?pct(c[1]):'Sem IOF'}</td><td>${r[4]?'R$ '+r[4]+' por compra':'Sem tarifa'}</td><td class="n">${unit(c,fx).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:3})}</td></tr>`}).join('');
+  `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="n">${r[5]?'~':''}${pct(c[0])}</td><td class="n">${c[1]?pct(c[1]):'Sem IOF*'}</td><td>${r[4]?'R$ '+r[4]+' por compra':'Sem tarifa'}</td><td class="n">${unit(c,fx).toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:3})}</td></tr>`}).join('');
 }
 $('#fxUse').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;use=b.dataset.u;for(const x of $('#fxUse').children)x.setAttribute('aria-pressed',x===b);drawFX()});
 ['#usd','#fx'].forEach(s=>$(s).addEventListener('input',drawFX));
@@ -1306,24 +1307,24 @@ const CD=[
  {b:'Caixa',c:'Ícone Visa Infinite',br:5,ext:6,prog:'Uau CAIXA',exp:'Não expiram',an:'R$ 1.650/ano (12 × R$ 137,50)',is:'Devolve 50% da parcela com fatura a partir de R$ 12,5 mil e 100% a partir de R$ 25 mil',vip:'Ilimitada para titular e adicionais (LoungeKey e Visa Airport Companion)',src:'Fonte pública online, nov/2026',note:'Caixa manteve os 5 pontos no Brasil no aniversário do cartão',free:1,noexp:1,lounge:1},
  {b:'Bradesco',c:'Aeternum Visa Infinite',br:4,ext:4,extTxt:'4 a 7',prog:'Livelo',exp:'Não expiram',an:'Não divulgada',is:'Por volume investido no banco',vip:'Bradesco Lounge e Visa Airport Companion, com 12 visitas de convidados por ano',src:'Fonte pública online, set/2026',note:'7 pontos no exterior só na versão Private',free:1,noexp:1,lounge:1},
  {b:'Santander',c:'Unlimited',br:3,ext:3.6,prog:'Esfera',exp:'Não expiram',an:'~R$ 2.200/ano (12 × R$ 183,33)',is:'R$ 30 mil em compras nas 3 últimas faturas, ou R$ 5 milhões investidos',vip:'Ilimitada para o titular, com a mesma regra de gastos; 8 visitas de convidados por ano',src:'Fonte pública online, set/2026',note:'Até 4,5 / 5,4 no nível máximo do Santander Rewards',free:1,noexp:1,lounge:1},
- {b:'BB',c:'Altus Liv Visa Infinite',br:3,ext:null,brTxt:'3 a 4',prog:'Livelo',exp:'Não informado',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Fonte pública online, set/2026',note:'A pontuação sobe com o valor da fatura'},
- {b:'Itaú',c:'Personnalité The One',br:3,ext:3.5,prog:'Pontos Itaú',exp:'Não expiram',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Fonte pública online, set/2026',noexp:1},
- {b:'XP',c:'Visa Infinite',br:3,ext:null,brTxt:'até 3',prog:'Programa XP',exp:'Não informado',an:'Zero',is:'Sem anuidade',vip:'Não informado',src:'Fonte pública online, dez/2026',note:'A pontuação depende do valor pago na conta XP',free:1},
- {b:'C6 Bank',c:'Carbon Mastercard Black',br:2.5,ext:null,brTxt:'2,5 a 3,5',prog:'Átomos',exp:'Não expiram',an:'Não divulgada',is:'R$ 8 mil de gastos por mês',vip:'Não informado',src:'Fonte pública online, dez/2026',note:'Varia com o plano e o relacionamento; transfere para Azul, LATAM Pass, Smiles e Livelo',free:1,noexp:1},
- {b:'Caixa',c:'Visa Infinite',br:2.3,ext:3.2,prog:'Pontos CAIXA',exp:'Valem 36 meses',an:'R$ 828/ano (12 × R$ 69)',is:'Devolve 50% da parcela com gastos a partir de R$ 4 mil por mês',vip:'Não informado',src:'Site do banco',url:'https://www.caixa.gov.br/voce/cartoes/credito/infinite/Paginas/default.aspx'},
+ {b:'BB',c:'Altus Liv Visa Infinite',br:3,ext:null,brTxt:'3 a 4',prog:'Livelo',exp:'Não informado',an:'Não divulgada',is:'Não divulgada',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, set/2026',note:'A pontuação sobe com o valor da fatura'},
+ {b:'Itaú',c:'Personnalité The One',br:3,ext:3.5,prog:'Pontos Itaú',exp:'Não expiram',an:'Não divulgada',is:'Não divulgada',vip:'Tem, pelo programa da bandeira; acessos grátis variam, confira no app',src:'Fonte pública online, set/2026',noexp:1},
+ {b:'XP',c:'Visa Infinite',br:3,ext:null,brTxt:'até 3',prog:'Programa XP',exp:'Não informado',an:'Zero',is:'Sem anuidade',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, dez/2026',note:'A pontuação depende do valor pago na conta XP',free:1},
+ {b:'C6 Bank',c:'Carbon Mastercard Black',br:2.5,ext:null,brTxt:'2,5 a 3,5',prog:'Átomos',exp:'Não expiram',an:'Não divulgada',is:'R$ 8 mil de gastos por mês',vip:'Tem, pelo programa da bandeira (Mastercard e LoungeKey); acessos grátis variam, confira no app',src:'Fonte pública online, dez/2026',note:'Varia com o plano e o relacionamento; transfere para Azul, LATAM Pass, Smiles e Livelo',free:1,noexp:1},
+ {b:'Caixa',c:'Visa Infinite',br:2.3,ext:3.2,prog:'Pontos CAIXA',exp:'Valem 36 meses',an:'R$ 828/ano (12 × R$ 69)',is:'Devolve 50% da parcela com gastos a partir de R$ 4 mil por mês',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Site do banco',url:'https://www.caixa.gov.br/voce/cartoes/credito/infinite/Paginas/default.aspx'},
  {b:'Santander',c:'Unique',br:2.2,ext:3,prog:'Esfera',exp:'Não informado',an:'~R$ 1.155/ano (fontes divergem)',is:'Não divulgada',vip:'Grátis com R$ 15 mil em compras nas 3 últimas faturas',src:'Fonte pública online, set/2026',note:'Até 3,3 / 4,5 no nível máximo do Santander Rewards',lounge:1},
- {b:'Nubank',c:'Ultravioleta',br:2.2,ext:2.2,prog:'Nubank Rewards',exp:'Não informado',an:'R$ 1.068/ano',is:'R$ 5 mil de gastos por mês',vip:'Não tem',src:'Fonte pública online, 2026',note:'Pode trocar os pontos por cerca de 1,25% de cashback',free:1},
- {b:'BTG',c:'Black',br:2.2,ext:null,brTxt:'até 2,2',prog:'BTG Pontos',exp:'Não informado',an:'Não divulgada',is:'Por volume investido',vip:'Não informado',src:'Fonte pública online, 2026',free:1,approx:1},
- {b:'Itaú',c:'Personnalité Visa Infinite',br:2,ext:3,prog:'Pontos Itaú',exp:'Não expiram',an:'Não divulgada',is:'Por investimentos, gastos ou nível do Minhas Vantagens',vip:'Não informado',src:'Fonte pública online, set/2026',free:1,noexp:1},
- {b:'BB',c:'Ourocard Visa Infinite',br:2,ext:3,prog:'Livelo',exp:'Não informado',an:'Não divulgada',is:'Clientes Estilo podem ter isenção',vip:'Não informado',src:'Fonte pública online, set/2026',note:'Pode somar 1% de cashback aos pontos'},
- {b:'Safra',c:'Visa Infinite',br:2,ext:null,brTxt:'2 a 3',prog:'Safra Rewards',exp:'Não expiram',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Fonte pública online, 2026',noexp:1,approx:1},
- {b:'Bradesco',c:'Visa Infinite',br:2,ext:null,prog:'Livelo',exp:'Expiram em 2 anos',an:'Não divulgada',is:'Não divulgada',vip:'Não informado',src:'Fonte pública online, 2026',approx:1},
- {b:'Inter',c:'Black',br:0.4,ext:null,prog:'Inter Loop',exp:'Não informado',an:'Zero',is:'Sem anuidade',vip:'Não informado',src:'Fonte pública online, 2026',note:'1 ponto a cada R$ 2,50; o forte do cartão é o cashback',free:1,approx:1}];
+ {b:'Nubank',c:'Ultravioleta',br:2.2,ext:2.2,prog:'Nubank Rewards',exp:'Não informado',an:'R$ 1.068/ano',is:'R$ 5 mil de gastos por mês',vip:'4 visitas grátis por ano (Priority Pass) e sala própria em Guarulhos para voos internacionais',src:'Fonte pública online, 2026',note:'Pode trocar os pontos por cerca de 1,25% de cashback',free:1},
+ {b:'BTG',c:'Black',br:2.2,ext:null,brTxt:'até 2,2',prog:'BTG Pontos',exp:'Não informado',an:'Não divulgada',is:'Por volume investido',vip:'Tem, pelo programa da bandeira (Mastercard e LoungeKey); acessos grátis variam, confira no app',src:'Fonte pública online, 2026',free:1,approx:1},
+ {b:'Itaú',c:'Personnalité Visa Infinite',br:2,ext:3,prog:'Pontos Itaú',exp:'Não expiram',an:'Não divulgada',is:'Por investimentos, gastos ou nível do Minhas Vantagens',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, set/2026',free:1,noexp:1},
+ {b:'BB',c:'Ourocard Visa Infinite',br:2,ext:3,prog:'Livelo',exp:'Não informado',an:'Não divulgada',is:'Clientes Estilo podem ter isenção',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, set/2026',note:'Pode somar 1% de cashback aos pontos'},
+ {b:'Safra',c:'Visa Infinite',br:2,ext:null,brTxt:'2 a 3',prog:'Safra Rewards',exp:'Não expiram',an:'Não divulgada',is:'Não divulgada',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, 2026',noexp:1,approx:1},
+ {b:'Bradesco',c:'Visa Infinite',br:2,ext:null,prog:'Livelo',exp:'Expiram em 2 anos',an:'Não divulgada',is:'Não divulgada',vip:'Tem, pelo programa da bandeira (Visa Airport Companion); acessos grátis variam, confira no app',src:'Fonte pública online, 2026',approx:1},
+ {b:'Inter',c:'Black',br:0.4,ext:null,prog:'Inter Loop',exp:'Não informado',an:'Zero',is:'Sem anuidade',vip:'Tem, pelo programa da bandeira (Mastercard e LoungeKey); acessos grátis variam, confira no app',src:'Fonte pública online, 2026',note:'1 ponto a cada R$ 2,50; o forte do cartão é o cashback',free:1,approx:1}];
 let cdF='all',cdK='br',cdSel=CD[0];
 const n1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
 const ptsTxt=(c,k)=>k==='br'?(c.approx?'~':'')+(c.brTxt||n1(c.br)):(c.extTxt||(c.ext!=null?n1(c.ext):null));
 function drawCards(){
- const fx=num('#fx',5.58),sp=Math.max(0,num('#cdSpend',5000));
+ const fx=num('#fx',5.787),sp=Math.max(0,num('#cdSpend',5000));
  const L=CD.filter(c=>cdF==='all'||c[cdF]),ok=L.filter(c=>c[cdK]!=null).sort((a,b)=>b[cdK]-a[cdK]||b.br-a.br),miss=L.filter(c=>c[cdK]==null);
  if(!L.includes(cdSel))cdSel=ok[0]||L[0];
  const mx=ok[0]?.[cdK]||1;
@@ -1485,16 +1486,24 @@ function paintCopom(){
 }
 function paintRates(){
  $('#selV').textContent=nf(RATE.selic);for(const el of document.querySelectorAll('.selVal'))el.textContent=nf(RATE.selic);
- $('#eCdi').textContent=nf(RATE.cdi);$('#eIpca').textContent=nf(RATE.ipca);$('#eIpcaL').textContent=`IPCA em 12 meses (${RATE.ipcaRef})`;
+ $('#eCdi').textContent=nf(RATE.cdi);$('#cdiV').textContent=nf(RATE.cdi);$('#eIpca').textContent=nf(RATE.ipca);$('#eIpcaL').textContent=`IPCA em 12 meses (${RATE.ipcaRef})`;
  $('#rateSrc').textContent=`Fonte: Banco Central do Brasil. ${RATE.live?'Atualizado automaticamente em '+RATE.when+'.':'Valores de '+RATE.when+'.'}`;
 }
-let cdiDirty=false,ipcaDirty=false;
+let cdiDirty=false,ipcaDirty=false,fxDirty=false;$('#fx').addEventListener('input',()=>fxDirty=true);
 $('#cdi').addEventListener('input',()=>cdiDirty=true);$('#ipca').addEventListener('input',()=>ipcaDirty=true);
 async function liveRates(){
  /* a API do BC às vezes responde 304 vazio: tenta janelas diferentes e usa o registro mais recente */
  const key=d=>d.split('/').reverse().join('');
  const get=async s=>{for(const n of [3,5,8]){try{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s}/dados/ultimos/${n}?formato=json`,{cache:'no-store'});if(r.status!==200)continue;const j=await r.json();const ok=j.filter(x=>isFinite(parseFloat(x.valor))).sort((a,b)=>key(a.data)<key(b.data)?-1:1);if(ok.length)return ok[ok.length-1]}catch(e){}}return null};
  const [s,c,i]=await Promise.all([get(432),get(4389),get(13522)]);
+ /* dólar: série 1 do BC (PTAX venda, diária); variação contra 5 dias úteis antes */
+ try{const r=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/8?formato=json',{cache:'no-store'});
+  if(r.status===200){const j=(await r.json()).filter(x=>isFinite(parseFloat(x.valor))).sort((a,b)=>key(a.data)<key(b.data)?-1:1);
+   if(j.length){const u=j[j.length-1],v=parseFloat(u.valor),ant=j.length>5?parseFloat(j[j.length-6].valor):null,br=(x,d)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+    $('#usdV').textContent='R$ '+br(v,2);$('#usdL').textContent='dólar (PTAX venda) em '+u.data.slice(0,5);
+    $('#usdK').textContent='PTAX venda (Banco Central), '+u.data;$('#usdK2').textContent='R$ '+br(v,4);
+    if(ant){const d=(v/ant-1)*100;$('#usdVar').textContent=(d>0?'+':'')+br(d,2)+'%'}
+    if(!fxDirty){$('#fx').value=v.toFixed(3);drawFX()}}}}catch(e){}
  if(s)RATE.selic=parseFloat(s.valor);
  if(c){RATE.cdi=parseFloat(c.valor);RATE.when=c.data;RATE.live=true;if(!cdiDirty)$('#cdi').value=RATE.cdi}
  if(i){RATE.ipca=parseFloat(i.valor);const [,mm,yy]=i.data.split('/');RATE.ipcaRef=`${MES[+mm-1]}/${yy}`;if(!ipcaDirty)$('#ipca').value=RATE.ipca}
