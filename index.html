@@ -1520,7 +1520,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  $('#rxBtn').addEventListener('click',()=>{$('#rxStep').hidden=false;$('#rxRes').hidden=true;$('#rxErr').textContent='';
   if(!rows.children.length){let s=[];try{s=JSON.parse(store.get('tc-rx')||'[]')}catch(e){}(Array.isArray(s)&&s.length?s:[{}]).slice(0,5).forEach(row)}
   if(typeof rx.showModal==='function')rx.showModal();else rx.setAttribute('open','')});
- rx.addEventListener('click',e=>{if(e.target===rx)rx.close()});
+ /* Fecha só com clique no fundo escuro, fora da janela (não na borda interna), e nunca enquanto o microfone ouve. */
+ rx.addEventListener('click',e=>{if(e.target!==rx||rx.dataset.ouvindo)return;const r=rx.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)rx.close()});
  $('#rxAdd').addEventListener('click',()=>{if(rows.children.length<5)row();else $('#rxErr').textContent='Dá para comparar até 5 investimentos por vez.'});
  /* ganho líquido no prazo da pessoa, reinvestindo à mesma taxa; só CDB paga IR (tabela regressiva) */
  const liq=(tipo,a,amt,d)=>{const g=amt*((1+a)**(d/365)-1);return tipo==='CDB'?g*(1-ir(d)):g};
@@ -1566,7 +1567,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
     Todas as contas abaixo usam as taxas publicadas no comparador; nenhum número vem da IA. ---------- */
  const fa=$('#faForm'),fq=$('#faQ'),fgo=$('#faGo'),ferr=$('#faErr'),man=$('#rxManual'),res=$('#rxRes');
  const modo=ia=>{fa.hidden=!ia;man.hidden=!!ia};
- $('#rxBtn').addEventListener('click',()=>{modo(!!LEAD_ENDPOINT);ferr.textContent='';if(LEAD_ENDPOINT)setTimeout(()=>fq.focus(),60)});
+ $('#rxBtn').addEventListener('click',()=>{modo(!!LEAD_ENDPOINT);ferr.textContent='';fq.value='';if(LEAD_ENDPOINT)setTimeout(()=>fq.focus(),60)});
  $('#faManual').addEventListener('click',()=>{man.hidden=false;fa.hidden=true});
  /* Exemplos prontos: respondidos aqui mesmo, sem gastar pergunta da IA. */
  const C0={produto:'todos',indexador:'todos',prazo_dias:0,valor:0,emissor:''};
@@ -1578,14 +1579,26 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  fa.querySelectorAll('.fach').forEach((b,k)=>b.addEventListener('click',()=>{fq.value=b.textContent;ferr.textContent='';if(EX[k]){responde(EX[k]);track('pergunta','exemplo '+(k+1))}else fa.requestSubmit()}));
  fq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fa.requestSubmit()}});
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
- if(SR&&LEAD_ENDPOINT){mic.hidden=false;let rec=null;
-  mic.addEventListener('click',()=>{if(rec){rec.stop();return}
-   let fin='';rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.maxAlternatives=1;ferr.textContent='';
-   rec.onresult=e=>{let t='';fin='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin+=r[0].transcript}fq.value=t};
-   rec.onerror=e=>{ferr.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Permita o uso do microfone para falar a pergunta, ou escreva.':e.error==='no-speech'?'Não ouvi nada. Toque no microfone e fale.':'Não consegui ouvir. Tente de novo ou escreva.'};
-   rec.onend=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Falar a pergunta');rec=null;if(fin.trim().length>2)fa.requestSubmit()};
-   mic.classList.add('on');mic.setAttribute('aria-label','Parar de ouvir');
-   try{rec.start()}catch(x){rec=null;mic.classList.remove('on')}})}
+ /* Microfone: toca uma vez para falar e outra para enviar. O navegador encerra a escuta sozinho
+    depois de uma pausa; enquanto a pessoa não tocar de novo, a escuta recomeça e o texto continua. */
+ if(SR&&LEAD_ENDPOINT){mic.hidden=false;
+  let rec=null,ouvindo=false,enviar=false,base='',inicio=0;const PH=fq.placeholder;
+  const visual=on=>{mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar a pergunta':'Falar a pergunta');fq.placeholder=on?'Ouvindo… fale com calma e toque no microfone para enviar.':PH;if(on)rx.dataset.ouvindo='1';else delete rx.dataset.ouvindo};
+  const ouve=()=>{rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+   rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fq.value=(base+' '+t).replace(/\s+/g,' ').trim()};
+   rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;ouvindo=false;enviar=false;
+    ferr.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Permita o uso do microfone para falar a pergunta, ou escreva.':'Não consegui ouvir. Tente de novo ou escreva.'};
+   rec.onend=()=>{rec=null;
+    if(ouvindo&&Date.now()-inicio<120000){base=fq.value;try{ouve()}catch(x){ouvindo=false}if(ouvindo)return}
+    ouvindo=false;visual(false);
+    if(enviar&&fq.value.trim().length>2){enviar=false;fa.requestSubmit()}enviar=false};
+   rec.start()};
+  const para=envia=>{if(!ouvindo&&!rec)return;ouvindo=false;enviar=envia;if(rec){envia?rec.stop():rec.abort()}else{visual(false);enviar=false;if(envia&&fq.value.trim().length>2)fa.requestSubmit()}};
+  mic.addEventListener('click',()=>{if(ouvindo){para(true);return}
+   ferr.textContent='';base=fq.value.trim();inicio=Date.now();ouvindo=true;enviar=false;visual(true);
+   try{ouve()}catch(x){ouvindo=false;visual(false)}});
+  rx.addEventListener('close',()=>{para(false);visual(false)});
+  fa.addEventListener('submit',()=>{if(ouvindo)para(false)},true)}
  const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
