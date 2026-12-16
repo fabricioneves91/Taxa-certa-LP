@@ -569,7 +569,8 @@ footer p{max-width:120ch}
   </div>
 </div>
 <dialog id="iosDlg" aria-labelledby="iosT"><h3 id="iosT" style="margin:0">Instale o Taxa Certa no iPhone</h3>
- <ol><li>Toque em <b>Compartilhar</b> (o quadrado com a seta) na barra do Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>
+ <ol id="instIos"><li>Toque em <b>Compartilhar</b> (o quadrado com a seta) na barra do Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol>
+ <ol id="instOutro" hidden><li>No celular Android: toque nos <b>três pontinhos</b> (⋮) do Chrome e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>No computador: clique no ícone de <b>instalar</b> no fim da barra de endereço do Chrome, ou nos <b>três pontinhos</b> (⋮) › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>.</li><li>Se já instalou, o Taxa Certa está na tela inicial ou na lista de apps.</li></ol>
  <form method="dialog"><button class="btn" type="submit">Entendi</button></form></dialog>
 <header class="top">
   <nav class="tabs" id="tabs" aria-label="Seções">
@@ -1631,7 +1632,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   $('#rxForm').requestSubmit();
   if(!res.hidden){res.querySelector('.eyebrow').insertAdjacentHTML('afterend',nota(txt?txt+' Ajuste no formulário em "Refazer", se quiser.':''));fa.hidden=false}man.hidden=false}
  function mostra(html){res.innerHTML=html;$('#rxStep').hidden=true;res.hidden=false;rx.scrollTop=0;
-  const nb=$('#faNova');if(nb)nb.onclick=()=>{$('#rxStep').hidden=false;res.hidden=true;modo(true);fq.select()}}
+  const nb=$('#faNova');if(nb)nb.onclick=()=>{$('#rxStep').hidden=false;res.hidden=true;modo(true);fq.value='';ferr.textContent='';fq.focus()}}
  const AVISO_IA='Resposta educativa gerada por inteligência artificial a partir da sua pergunta. Pode conter imprecisões: confirme com a instituição antes de decidir. O Taxa Certa não indica investimentos.';
  const txtIA=t=>esc(t).split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
  function explicar(t){
@@ -1696,14 +1697,18 @@ paintRates();paintCopom();chips();drawRF();bestTable();drawPF();drawCry();drawDT
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const topLevel=(()=>{try{return window.top===window}catch(e){return false}})();
  if('serviceWorker' in navigator&&location.protocol==='https:'&&topLevel)navigator.serviceWorker.register('/sw.js').catch(()=>{});
- if(standalone||!topLevel)return;
- let ev=null;
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
- window.addEventListener('appinstalled',()=>{btn.hidden=true;ev=null;track('instalou','app')});
+ if(standalone)return;
+ /* O botão aparece sempre. Quando o navegador oferece a instalação, usa o pedido dele; fora do site oficial
+    (arquivo local, artifact) abre o site; nos outros casos mostra o passo a passo. */
+ const SITE='https://taxa-certa-lp.vercel.app/',oficial=topLevel&&location.protocol==='https:'&&location.hostname==='taxa-certa-lp.vercel.app';
+ let ev=null;btn.hidden=false;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+ window.addEventListener('appinstalled',()=>{ev=null;track('instalou','app')});
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios)btn.hidden=false;
  btn.addEventListener('click',async()=>{
-  if(ev){ev.prompt();await ev.userChoice.catch(()=>{});ev=null;btn.hidden=true;return}
+  if(ev){ev.prompt();await ev.userChoice.catch(()=>{});ev=null;return}
+  if(!oficial){window.open(SITE+'?instalar=1','_blank','noopener');return}
+  $('#iosT').textContent=ios?'Instale o Taxa Certa no iPhone':'Instale o Taxa Certa';$('#instIos').hidden=!ios;$('#instOutro').hidden=ios;
   const d=$('#iosDlg');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')});
 })();
 }
