@@ -176,7 +176,7 @@ a{color:inherit}
 .selic summary::-webkit-details-marker{display:none}
 .selic summary:hover{background:color-mix(in srgb,var(--ink) 8%,var(--soft))}
 .selic summary b{color:var(--ink);font-weight:600}
-.selic summary .sv{display:flex;flex-direction:column;line-height:1.2}.selic summary .sv small{font-size:11.5px}
+.selic summary .sv{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}.selic summary .sv small{font-size:11.5px;white-space:nowrap}
 .bc{width:32px;height:32px;flex:none}
 .selpop{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:min(340px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:22px;padding:18px;box-shadow:0 24px 60px -24px rgba(12,12,16,.45);display:grid;gap:12px}
 .selhd{display:flex;gap:10px;align-items:center}
@@ -557,7 +557,7 @@ footer p{max-width:120ch}
    </div></div></div></div>
   </section>
   <div class="acts">
-  <details class="selic" id="selic"><summary aria-label="Selic e calendário do Copom"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0c0c10"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="sv">Selic <b id="selV">13,75%</b><small>CDI <b id="cdiV">13,65%</b></small></span><span class="sx">Copom <b id="copN">9 dez</b></span></summary>
+  <details class="selic" id="selic"><summary aria-label="Selic e calendário do Copom"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#0c0c10"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="sv"><span>Selic <b id="selV">13,75%</b></span><small>CDI <b id="cdiV">13,65%</b></small></span><span class="sx">Copom <b id="copN">9 dez</b></span></summary>
    <div class="selpop">
     <div class="selhd"><svg class="bc" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#6b4eff"/><path d="M8.5 14.5 18 9l9.5 5.5zM10.5 16h15M12 17v7M16 17v7M20 17v7M24 17v7M9.5 26h17" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg><div><b>Banco Central do Brasil</b><span class="note">Dados oficiais da Selic e do Copom</span></div></div>
     <div class="selbig"><span class="note">Selic meta ao ano</span><b class="selVal">13,75%</b><span class="note" id="selD">Última decisão do Copom: 4 nov 2026</span></div>
@@ -703,7 +703,7 @@ footer p{max-width:120ch}
  <div class="band wall"><div class="wrap">
   <div><h1>Quanto custa comprar dólar em cada banco</h1>
   <p class="lede">O mesmo dólar pode custar até 9% a mais dependendo de onde e para que você compra.</p></div>
-  <div class="figs"><div><b id="usdV">R$ 5,79</b><span id="usdL">dólar (PTAX venda) em 15/12</span></div><div><b>3,5%</b><span>IOF para gastar</span></div><div><b>1,1%</b><span>IOF para investir</span></div></div>
+  <div class="figs"><div><b id="usdV">R$ 5,79</b><span id="usdL">dólar PTAX (fechamento) em 15/12</span></div><div><b>3,5%</b><span>IOF para gastar</span></div><div><b>1,1%</b><span>IOF para investir</span></div></div>
  </div></div>
  <div class="band"><div class="wrap">
   <div class="desk">
@@ -1496,14 +1496,24 @@ async function liveRates(){
  const key=d=>d.split('/').reverse().join('');
  const get=async s=>{for(const n of [3,5,8]){try{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s}/dados/ultimos/${n}?formato=json`,{cache:'no-store'});if(r.status!==200)continue;const j=await r.json();const ok=j.filter(x=>isFinite(parseFloat(x.valor))).sort((a,b)=>key(a.data)<key(b.data)?-1:1);if(ok.length)return ok[ok.length-1]}catch(e){}}return null};
  const [s,c,i]=await Promise.all([get(432),get(4389),get(13522)]);
- /* dólar: série 1 do BC (PTAX venda, diária); variação contra 5 dias úteis antes */
- try{const r=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/8?formato=json',{cache:'no-store'});
-  if(r.status===200){const j=(await r.json()).filter(x=>isFinite(parseFloat(x.valor))).sort((a,b)=>key(a.data)<key(b.data)?-1:1);
-   if(j.length){const u=j[j.length-1],v=parseFloat(u.valor),ant=j.length>5?parseFloat(j[j.length-6].valor):null,br=(x,d)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-    $('#usdV').textContent='R$ '+br(v,2);$('#usdL').textContent='dólar (PTAX venda) em '+u.data.slice(0,5);
-    $('#usdK').textContent='PTAX venda (Banco Central), '+u.data;$('#usdK2').textContent='R$ '+br(v,4);
-    if(ant){const d=(v/ant-1)*100;$('#usdVar').textContent=(d>0?'+':'')+br(d,2)+'%'}
-    if(!fxDirty){$('#fx').value=v.toFixed(3);drawFX()}}}}catch(e){}
+ /* dólar: PTAX venda do Banco Central. Usa o boletim mais recente (abertura, intermediários de hora em hora
+    e fechamento). Se a API de boletins falhar, usa a série 1 (fechamento diário).
+    Variação: contra o fechamento de 5 dias úteis antes. */
+ const br=(x,d)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),z=n=>String(n).padStart(2,'0');
+ let px=[];
+ try{const h=new Date(),a=new Date(h-12*864e5),f=d=>`${z(d.getMonth()+1)}-${z(d.getDate())}-${d.getFullYear()}`;
+  const r=await fetch(`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='USD'&@dataInicial='${f(a)}'&@dataFinalCotacao='${f(h)}'&$format=json&$select=cotacaoVenda,dataHoraCotacao,tipoBoletim`,{cache:'no-store'});
+  if(r.ok)px=((await r.json()).value||[]).filter(x=>isFinite(x.cotacaoVenda)).map(x=>({t:String(x.dataHoraCotacao).slice(0,16),v:+x.cotacaoVenda,b:x.tipoBoletim}))}catch(e){}
+ if(!px.length)try{const r=await fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/10?formato=json',{cache:'no-store'});
+  if(r.status===200)px=(await r.json()).filter(x=>isFinite(parseFloat(x.valor))).map(x=>{const[d,m,y]=x.data.split('/');return{t:`${y}-${m}-${d} 13:00`,v:parseFloat(x.valor),b:'Fechamento'}})}catch(e){}
+ if(px.length){px.sort((a,b)=>a.t<b.t?-1:1);
+  const u=px[px.length-1],v=u.v,[y,m,d]=u.t.slice(0,10).split('-'),hm=u.t.slice(11,16),dm=`${d}/${m}`,fech=u.b==='Fechamento';
+  const ant=px.filter(x=>x.b==='Fechamento'&&x.t.slice(0,10)<u.t.slice(0,10)).slice(-5)[0];
+  $('#usdV').textContent='R$ '+br(v,2);
+  $('#usdL').textContent=fech?`dólar PTAX (fechamento) em ${dm}`:`dólar PTAX de ${dm} às ${hm}`;
+  $('#usdK').textContent=`PTAX venda (Banco Central), ${dm}/${y} ${fech?'fechamento':'às '+hm}`;$('#usdK2').textContent='R$ '+br(v,4);
+  if(ant){const p=(v/ant.v-1)*100;$('#usdVar').textContent=(p>0?'+':'')+br(p,2)+'%'}
+  if(!fxDirty){$('#fx').value=v.toFixed(3);drawFX()}}
  if(s)RATE.selic=parseFloat(s.valor);
  if(c){RATE.cdi=parseFloat(c.valor);RATE.when=c.data;RATE.live=true;if(!cdiDirty)$('#cdi').value=RATE.cdi}
  if(i){RATE.ipca=parseFloat(i.valor);const [,mm,yy]=i.data.split('/');RATE.ipcaRef=`${MES[+mm-1]}/${yy}`;if(!ipcaDirty)$('#ipca').value=RATE.ipca}
