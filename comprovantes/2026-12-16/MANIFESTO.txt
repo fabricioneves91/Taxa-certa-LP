@@ -1,0 +1,17 @@
+Manifesto do registro 2026-12-16
+Fechado em (UTC): 2026-12-16 11:20:49
+Algoritmo: SHA-256. Qualquer alteracao posterior em um arquivo muda o hash.
+O commit no GitHub que adicionou esta pasta registra data e autor de forma independente.
+
+e00bcb12ae67ece8663adc864de98e5bf9e861309f54fe3765fcbd967ae5ac49  capturas/2026-12-16_0816_rendafixa_yubb-cdb_12m.jpg
+de59c5a11f1751cb0b1eb6adf58ba01cbe117ea7d084bfa228d307b6d09872a6  capturas/2026-12-16_0816_rendafixa_yubb-cdb_24m.jpg
+0412ae448c9ff63bdc773fb25a18ab17bddb7a7380335f9ad6660194214b0457  capturas/2026-12-16_0816_rendafixa_yubb-cdb_36m.jpg
+498676ab9680f82f54442dda748ad7feb7190f6651a4ca9898dbf80d8cf7ecc5  capturas/2026-12-16_0816_rendafixa_yubb-cdb_6m.jpg
+e9066b8e10595ca259e3b594d58bc0c86a5617401c15a825a8c36ffb903d58c4  capturas/2026-12-16_0816_rendafixa_yubb-lca_12m.jpg
+b704b2f573002a94094a2547244eb40eadf71dc4288e476e023a2f16e43cb110  capturas/2026-12-16_0816_rendafixa_yubb-lca_24m.jpg
+930526e6f4d7ee7a8c4a919a60315dea6827fa3b7aa120c2d4ba7cb0db152186  capturas/2026-12-16_0816_rendafixa_yubb-lci_12m.jpg
+7087de3ff968e44874bcf5076a32811c71fa0a7d47e0369f2fc0f09b0e4a7570  capturas/2026-12-16_0816_rendafixa_yubb-lci_24m.jpg
+f4db3ed5c217fec9ad5a62a709035e64b53cc1b5c3c0ed6b43d2f9d11f725157  capturas/2026-12-16_0816_rendafixa_yubb-lci_36m.jpg
+316beb484b85ec3de715f0854924984d44d00616dbd13859ecb8f44313a13988  fontes.json
+173de4f1f8841c6b6f7818dfa4e38dca28bfe19b79f6a852be109d6a97db3904  fontes.md
+9b7a121bc5546b8c28f57236c5f9e92687175076fb654dfad695f6af7da0a74d  site-publicado.html
