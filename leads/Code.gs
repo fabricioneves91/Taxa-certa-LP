@@ -16,7 +16,9 @@
  *   PAINEL_KEY        chave longa e aleatória que abre o painel gerencial (/painel). Sem ela, o painel fica fechado.
  *   OPENROUTER_API_KEY  chave da OpenRouter para o "Pergunte ao Taxa Certa". Sem ela, o site mostra só o formulário.
  *   OPENROUTER_MODEL    modelos usados, separados por vírgula (opcional; padrão: modelos gratuitos, ver IA_MODELOS_PADRAO)
- *   PERGUNTA_LIMITE_DIA máximo de perguntas por dia no site todo (opcional; padrão 30: cada tentativa conta nos 50 por dia do plano gratuito)
+ *   PERGUNTA_LIMITE_DIA máximo de chamadas à OpenRouter por dia (opcional; padrão 45, abaixo dos 50 do plano gratuito;
+ *                       perguntas repetidas e os exemplos do site não gastam)
+ *   PERGUNTA_LIMITE_VISITANTE perguntas por visitante a cada 6 horas (opcional; padrão 10)
  *
  * Também recebe { tipo: "eventos" }: lotes de métricas anônimas do site (visitas, abas, cliques, Raio-X),
  * gravados na aba "Eventos". Nenhum dado pessoal entra nessa aba.
@@ -351,21 +353,23 @@ function pergunta(d) {
   const chave = prop('OPENROUTER_API_KEY');
   if (!chave) return { ok: false, erro: 'ia_indisponivel' };
   const vid = /^[a-z0-9]{8,24}$/.test(String(d.vid || '')) ? String(d.vid) : 'anon';
-  const cache = CacheService.getScriptCache(), cv = 'pq:' + vid, usados = Number(cache.get(cv) || 0);
-  if (usados >= 5) return { ok: false, erro: 'limite_visitante' };
-  const hoje = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyyMMdd'), pp = PropertiesService.getScriptProperties();
-  const trava = LockService.getScriptLock(); trava.waitLock(10000);
-  try {
-    const n = Number(pp.getProperty('pq:' + hoje) || 0);
-    if (n >= Number(prop('PERGUNTA_LIMITE_DIA') || 30)) return { ok: false, erro: 'limite_dia' };
-    pp.setProperty('pq:' + hoje, String(n + 1));
-  } finally { trava.releaseLock(); }
+  const cache = CacheService.getScriptCache();
+  // Pergunta igual a uma recente: devolve a mesma interpretação sem chamar a IA.
+  // Guarda só uma impressão digital (SHA-256) do texto normalizado, nunca o texto.
+  const norm = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%,.]+/g, ' ').trim();
+  const cr = 'pr:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, norm, Utilities.Charset.UTF_8));
+  const guardada = cache.get(cr);
+  if (guardada) return { ok: true, i: JSON.parse(guardada) };
+  const cv = 'pq:' + vid, usados = Number(cache.get(cv) || 0);
+  if (usados >= Number(prop('PERGUNTA_LIMITE_VISITANTE') || 10)) return { ok: false, erro: 'limite_visitante' };
   cache.put(cv, String(usados + 1), 21600);
   const modelos = prop('OPENROUTER_MODEL') ? prop('OPENROUTER_MODEL').split(',').map(s => s.trim()).filter(String) : IA_MODELOS_PADRAO;
   // Modelos gratuitos falham com alguma frequência: tenta um de cada vez, por até ~35 segundos.
+  // Cada tentativa gasta um dos 50 pedidos por dia do plano grátis, então o limite do dia conta tentativas.
   const inicio = Date.now(); let ocupado = false;
   for (const modelo of modelos) {
     if (Date.now() - inicio > 35000) break;
+    if (!gastaCota()) return { ok: false, erro: 'limite_dia' };
     const r = UrlFetchApp.fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: 'Bearer ' + chave, 'HTTP-Referer': prop('SITE_URL'), 'X-Title': 'Taxa Certa' },
@@ -385,10 +389,24 @@ function pergunta(d) {
       const txt = String(corpo.choices[0].message.content || '');
       const i = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
       if (!i || !/^(comparar|carteira|ranking|explicar|fora)$/.test(i.modo)) throw new Error('modo inválido');
-      return { ok: true, i: confereInterpretacao(i) };
+      const certa = confereInterpretacao(i);
+      cache.put(cr, JSON.stringify(certa), 21600);
+      return { ok: true, i: certa };
     } catch (err) { console.error(modelo + ': resposta ilegível: ' + err); }
   }
   return { ok: false, erro: ocupado ? 'ocupado' : 'falha_ia' };
+}
+
+/** Conta uma chamada à OpenRouter no dia; devolve false quando o limite do dia acabou. */
+function gastaCota() {
+  const hoje = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyyMMdd'), pp = PropertiesService.getScriptProperties();
+  const trava = LockService.getScriptLock(); trava.waitLock(10000);
+  try {
+    const n = Number(pp.getProperty('pq:' + hoje) || 0);
+    if (n >= Number(prop('PERGUNTA_LIMITE_DIA') || 45)) return false;
+    pp.setProperty('pq:' + hoje, String(n + 1));
+    return true;
+  } finally { trava.releaseLock(); }
 }
 
 /** Confere e limita o JSON da IA antes de mandar ao site. */
