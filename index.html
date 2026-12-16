@@ -521,18 +521,10 @@ footer p{max-width:120ch}
 #faQ:focus{outline:2px solid var(--pur);outline-offset:1px}
 .famic{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:var(--pur);color:#fff;cursor:pointer}
 .famic svg{width:21px;height:21px}
-.favoz{margin:8px 2px 0;font-size:13.5px;font-weight:600;color:var(--pur)}
+.favoz{margin:8px 2px 0;font-size:13.5px;font-weight:600;color:#c2262b}
 .famic.on{background:#e5484d;animation:fap 1.2s infinite}
 @keyframes fap{from{box-shadow:0 0 0 0 rgba(229,72,77,.5)}to{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
 @media(prefers-reduced-motion:reduce){.famic.on{animation:none}}
-#faGo.busy{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;cursor:progress;opacity:1;font-size:14px}
-#faGo .spin{flex:none;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:faspin .8s linear infinite}
-#faGo.busy>span:nth-child(2){min-width:0;text-align:left;line-height:1.2}#faGo .dots{flex:none;display:inline-flex;align-items:center;margin-left:-4px}
-#faGo .dots i{display:inline-block;width:4px;height:4px;margin-left:3px;border-radius:50%;background:currentColor;animation:fadot 1.2s infinite ease-in-out}
-#faGo .dots i:nth-child(2){animation-delay:.2s}#faGo .dots i:nth-child(3){animation-delay:.4s}
-@keyframes faspin{to{transform:rotate(360deg)}}
-@keyframes fadot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){#faGo .spin{animation-duration:2.4s}#faGo .dots i{animation:none;opacity:.7}}
 .faex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .fach{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;text-align:left;cursor:pointer}
 .fach:hover{border-color:var(--pur);color:var(--pur)}
@@ -1027,6 +1019,7 @@ footer p{max-width:120ch}
   <p class="eyebrow">Pergunte ao Taxa Certa</p>
   <h2 id="rxT">O que você quer saber sobre o seu dinheiro?</h2>
   <p class="note">Fale ou escreva do seu jeito: compare taxas, tire dúvidas sobre investimentos ou veja quem paga mais hoje. As contas são feitas pelo site, já sem imposto. Não indicamos investimentos. Não escreva nome, CPF nem dados de conta.</p>
+  <p class="fanote" id="faSoon" hidden>As perguntas por voz e texto estão disponíveis no computador e chegam em breve ao celular. Por enquanto, preencha abaixo para comparar sua carteira.</p>
   <form id="faForm" novalidate hidden>
    <div class="fabox"><textarea id="faQ" rows="3" maxlength="400" aria-label="Sua pergunta" placeholder="Ex.: tenho uns 8 mil na poupança e 3 mil num CDB que rende 100% do CDI"></textarea>
     <button class="famic" id="faMic" type="button" aria-label="Falar a pergunta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
@@ -1597,12 +1590,10 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
     Todas as contas abaixo usam as taxas publicadas no comparador; nenhum número vem da IA. ---------- */
  const fa=$('#faForm'),fq=$('#faQ'),fgo=$('#faGo'),ferr=$('#faErr'),man=$('#rxManual'),res=$('#rxRes');
  const modo=ia=>{fa.hidden=!ia;man.hidden=!!ia};
- /* Ao abrir a janela: no computador o cursor já vai para o campo; no celular não, para o teclado não cobrir
-    o microfone. E "acorda" o servidor da pergunta (1 vez a cada 4 min), para a primeira resposta sair mais rápida. */
- let acordou=0;
- $('#rxBtn').addEventListener('click',()=>{modo(!!LEAD_ENDPOINT);ferr.textContent='';fq.value='';
-  if(LEAD_ENDPOINT&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>fq.focus(),60);
-  if(LEAD_ENDPOINT&&Date.now()-acordou>240000){acordou=Date.now();fetch(LEAD_ENDPOINT,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})}});
+ /* Perguntas (texto e voz) só no computador por enquanto. No celular a janela abre direto no formulário
+    do Raio-X, com um aviso curto. Para liberar no celular, troque PERGUNTA_CELULAR para true. */
+ const PERGUNTA_CELULAR=false,celular=()=>matchMedia('(pointer:coarse)').matches||innerWidth<760;
+ $('#rxBtn').addEventListener('click',()=>{const iaAqui=!!LEAD_ENDPOINT&&(PERGUNTA_CELULAR||!celular());modo(iaAqui);ferr.textContent='';fq.value='';$('#faSoon').hidden=iaAqui||!LEAD_ENDPOINT;if(iaAqui)setTimeout(()=>fq.focus(),60)});
  $('#faManual').addEventListener('click',()=>{man.hidden=false;fa.hidden=true});
  /* Exemplos prontos: respondidos aqui mesmo, sem gastar pergunta da IA. */
  const C0={produto:'todos',indexador:'todos',prazo_dias:0,valor:0,emissor:''};
@@ -1616,77 +1607,54 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
  /* Microfone (celular e computador). Cada escuta é curta (continuous=false): no Android e no iPhone a escuta
     contínua falha calada ou repete texto. Enquanto ligado, recomeça sozinho depois de cada frase.
-    Envia sozinho 1,8 s depois que a pessoa para de falar; tocar no microfone envia na hora.
+    Envia sozinho 2,5 s depois que a pessoa para de falar; tocar no microfone envia na hora.
     Sem fala em 12 s (contados depois que o aparelho liberou o microfone), desliga e explica.
     O texto falado fica no campo e nunca se perde. */
  const voz=$('#faVoz'),aviso=t=>{voz.textContent=t;voz.hidden=!t};
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const TECLADO='Toque no campo e use o microfone do próprio teclado do celular, ou escreva a pergunta.';
- /* Navegadores que dizem ter reconhecimento de voz mas não entregam o áudio ao site: Samsung Internet,
-    navegadores dentro de apps (Instagram, Facebook, WhatsApp, LinkedIn…), WebView do Android e o app instalado
-    no iPhone. Neles o botão leva direto ao microfone do teclado, que funciona em qualquer celular. */
- const UA=navigator.userAgent,instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- const vozOff=()=>{try{return sessionStorage.getItem('tc-mic')==='voz-off'}catch(x){return false}};
- const semVoz=/SamsungBrowser|; wv\)|FBAN|FBAV|Instagram|WhatsApp|LinkedInApp|Line\/|MicroMessenger|GSA\//i.test(UA)||(ios&&instalado)||vozOff();
- /* Diagnóstico só no console (nada na tela): abrir o site com ?micdebug=1 e ver o console do navegador. */
- const dbg=/micdebug/.test(location.search)?t=>console.debug('[mic]',t):()=>{};
- dbg('SR='+!!SR+' semVoz='+semVoz+' instalado='+instalado+' UA='+UA);
- const MTEC='Neste navegador o site não consegue ouvir. Toque no microfone do teclado (🎤) e dite a pergunta. Ou abra o site no Chrome (Android) ou no Safari (iPhone).';
- const tecladoModo=()=>{mic.hidden=false;mic.addEventListener('click',()=>{ferr.textContent='';fq.focus();aviso(MTEC);dbg('modo teclado')})};
- if(SR&&LEAD_ENDPOINT&&semVoz)tecladoModo();
- else if(SR&&LEAD_ENDPOINT){mic.hidden=false;
+ if(SR&&LEAD_ENDPOINT){mic.hidden=false;
   const PH=fq.placeholder,junta=(...p)=>p.join(' ').replace(/\s+/g,' ').trim();
   const PERM=ios?'O microfone está bloqueado. No iPhone, abra Ajustes › Safari › Microfone e escolha Permitir, e confira em Ajustes › Geral › Teclado se "Ativar Ditado" está ligado. Ou escreva a pergunta.'
    :'O microfone está bloqueado. Toque no cadeado ao lado do endereço do site › Permissões › Microfone › Permitir. Ou escreva a pergunta.';
-  let rec=null,ouvindo=false,base='',fim='',inicio=0,ultimo=0,timer=0,falhas=0,ouviu=false,ligou=false,audio=false;
+  let rec=null,ouvindo=false,base='',fim='',inicio=0,ultimo=0,timer=0,falhas=0,ouviu=false,ligou=false;
   const visual=on=>{mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Enviar a pergunta agora':'Falar a pergunta');fq.placeholder=on?'Ouvindo… pode falar.':PH;if(on)rx.dataset.ouvindo='1';else delete rx.dataset.ouvindo};
   const termina=(envia,erro)=>{ouvindo=false;clearInterval(timer);timer=0;visual(false);aviso('');
    if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=r.onstart=null;try{r.abort()}catch(x){}}
    fq.value=junta(base,fim);base=fq.value;fim='';if(erro)ferr.textContent=erro;
    if(envia&&fq.value.length>2)fa.requestSubmit()};
   const ouve=()=>{const r=new SR();rec=r;fim='';r.lang='pt-BR';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
-   r.onstart=()=>{dbg('start');if(!ligou){ligou=true;inicio=ultimo=Date.now();aviso('Ouvindo… fale sua pergunta. Quando você parar de falar, ela é enviada.')}};
-   const som=n=>()=>{dbg(n);audio=true};r.onaudiostart=som('audiostart');r.onsoundstart=som('soundstart');r.onspeechstart=som('speechstart');
-   r.onresult=e=>{audio=true;let fin='',par='';for(const x of e.results){if(x.isFinal)fin+=' '+x[0].transcript;else par+=' '+x[0].transcript}
+   r.onstart=()=>{if(!ligou){ligou=true;inicio=ultimo=Date.now();aviso('Ouvindo… fale sua pergunta. Quando você parar de falar, ela é enviada.')}};
+   r.onresult=e=>{let fin='',par='';for(const x of e.results){if(x.isFinal)fin+=' '+x[0].transcript;else par+=' '+x[0].transcript}
     fim=junta(fin,par);fq.value=junta(base,fim);ultimo=Date.now();ouviu=true;falhas=0;aviso('Ouvindo… quando você parar de falar, a pergunta é enviada.')};
-   r.onerror=e=>{dbg('erro '+e.error);if(rec!==r)return;
-    if(e.error==='network'){termina(false,'O reconhecimento de voz do celular está sem conexão. '+TECLADO);return}
+   r.onerror=e=>{if(rec!==r)return;
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){termina(false,PERM);return}
     if(e.error==='audio-capture'){termina(false,'Não encontrei o microfone deste aparelho. '+TECLADO);return}
     if(e.error!=='no-speech'&&e.error!=='aborted')falhas++};
-   r.onend=()=>{dbg('end');if(rec!==r)return;rec=null;base=junta(base,fim);fim='';
+   r.onend=()=>{if(rec!==r)return;rec=null;base=junta(base,fim);fim='';
     if(!ouvindo)return;
     if(falhas>=3){termina(false,'Não consegui ouvir por aqui. '+TECLADO);return}
-    setTimeout(()=>{if(ouvindo&&!rec)try{ouve()}catch(x){termina(false,'Não consegui ligar o microfone. '+TECLADO)}},80)};
+    setTimeout(()=>{if(ouvindo&&!rec)try{ouve()}catch(x){termina(false,'Não consegui ligar o microfone. '+TECLADO)}},250)};
    r.start()};
   mic.addEventListener('click',()=>{if(ouvindo){termina(true);return}
-   if(vozOff()){ferr.textContent='';fq.focus();aviso(MTEC);dbg('modo teclado (sem audio antes)');return}
-   ferr.textContent='';base=fq.value.trim();fim='';inicio=ultimo=Date.now();ouviu=false;ligou=false;audio=false;falhas=0;ouvindo=true;visual(true);dbg('toque');
+   ferr.textContent='';base=fq.value.trim();fim='';inicio=ultimo=Date.now();ouviu=false;ligou=false;falhas=0;ouvindo=true;visual(true);
    aviso(ios?'Se o celular pedir, toque em Permitir para usar o microfone.':'Se o navegador pedir, toque em Permitir para usar o microfone.');
    try{ouve()}catch(x){termina(false,'Não consegui ligar o microfone. '+TECLADO);return}
    timer=setInterval(()=>{if(!ouvindo)return;const agora=Date.now();
-    if(ouviu&&agora-ultimo>1800&&junta(base,fim).length>2){termina(true);return}
-    /* Cão de guarda: o navegador disse que ligou, mas o áudio nunca chegou. Para de fingir que ouve e
-       manda para o microfone do teclado; até fechar a aba, o botão já abre o teclado. */
-    if(ligou&&!audio&&!ios&&agora-inicio>8000){dbg('sem audio: modo teclado');try{sessionStorage.setItem('tc-mic','voz-off')}catch(x){}termina(false,'O microfone do site não respondeu neste navegador. '+TECLADO);return}
+    if(ouviu&&agora-ultimo>2500&&junta(base,fim).length>2){termina(true);return}
     if(!ligou&&agora-inicio>30000){termina(false,'O microfone não foi liberado. Toque nele de novo e escolha Permitir, ou escreva a pergunta.');return}
     if(ligou&&!ouviu&&agora-inicio>12000){termina(false,'Não ouvi nada. Toque no microfone de novo e fale perto do celular, ou use o microfone do teclado.');return}
     if(agora-inicio>120000)termina(true)},300)});
   rx.addEventListener('close',()=>{if(ouvindo)termina(false)});
   fa.addEventListener('submit',()=>{if(ouvindo)termina(false)},true)}
- else if(LEAD_ENDPOINT&&matchMedia('(pointer:coarse)').matches)tecladoModo();
+ else if(LEAD_ENDPOINT&&matchMedia('(pointer:coarse)').matches)fq.placeholder+=' Para falar, use o microfone do teclado.';
  const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
-  if(fgo.disabled)return;fgo.disabled=true;
-  /* Botão "pensando": roda o ícone e troca a frase enquanto espera, para mostrar que está trabalhando. */
-  const fases=['Entendendo sua pergunta','Buscando as taxas','Montando a resposta','Quase lá'];let fase=0;
-  const pinta=()=>{fgo.innerHTML='<span class="spin" aria-hidden="true"></span><span>'+fases[fase]+'</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'};
-  fgo.classList.add('busy');fgo.setAttribute('aria-busy','true');pinta();
-  const giro=setInterval(()=>{if(fase<fases.length-1){fase++;pinta()}},2800);let j;
+  if(fgo.disabled)return;fgo.disabled=true;fgo.textContent='Entendendo a sua pergunta…';let j;
   try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||'',ctx:{selic:parseFloat(($('.selVal')?.textContent||'').replace(',','.'))||0,cdi:num('#cdi',13.65),ipca:num('#ipca',4.63)}}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
   catch(x){j={ok:false,erro:'rede'}}
-  finally{clearInterval(giro);fgo.disabled=false;fgo.classList.remove('busy');fgo.removeAttribute('aria-busy');fgo.textContent='Perguntar'}
+  finally{fgo.disabled=false;fgo.textContent='Perguntar'}
   if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
   responde(j.i);
  });
