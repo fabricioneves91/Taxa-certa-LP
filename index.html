@@ -1568,7 +1568,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  const modo=ia=>{fa.hidden=!ia;man.hidden=!!ia};
  $('#rxBtn').addEventListener('click',()=>{modo(!!LEAD_ENDPOINT);ferr.textContent='';if(LEAD_ENDPOINT)setTimeout(()=>fq.focus(),60)});
  $('#faManual').addEventListener('click',()=>{man.hidden=false;fa.hidden=true});
- for(const b of fa.querySelectorAll('.fach'))b.addEventListener('click',()=>{fq.value=b.textContent;fa.requestSubmit()});
+ /* Exemplos prontos: respondidos aqui mesmo, sem gastar pergunta da IA. */
+ const C0={produto:'todos',indexador:'todos',prazo_dias:0,valor:0,emissor:''};
+ const EX=[
+  {modo:'comparar',itens:[{produto:'CDB',indexador:'CDI',taxa:120,valor:0,prazo_dias:0},{produto:'LCA',indexador:'CDI',taxa:95,valor:0,prazo_dias:0}],consulta:C0,nota:'',resposta:'A diferença vem do imposto: o CDB paga IR sobre o rendimento, pela tabela regressiva, e a LCA é isenta para pessoa física. Quanto maior o prazo, menor o IR do CDB e menor a vantagem da LCA.'},
+  {modo:'explicar',itens:[],consulta:C0,nota:'',resposta:'O FGC (Fundo Garantidor de Créditos) devolve o seu dinheiro se o banco ou a financeira quebrar. Ele garante até R$ 250 mil por CPF em cada instituição, somando o valor aplicado e o rendimento, com teto de R$ 1 milhão a cada 4 anos.\nA garantia cobre CDB, LCI, LCA, RDB, LC e poupança. Não cobre CRI, CRA, debêntures, fundos nem o Tesouro Direto, que tem a garantia do Tesouro Nacional.\nQuer comparar? Pergunte: quanto rendem 10 mil em 1 ano numa LCI?'},
+  {modo:'ranking',itens:[],consulta:{produto:'LCI',indexador:'todos',prazo_dias:365,valor:0,emissor:''},nota:'',resposta:''},
+  {modo:'carteira',itens:[{produto:'Poupança',indexador:'nao_informado',taxa:0,valor:8000,prazo_dias:365}],consulta:C0,nota:'',resposta:''}];
+ fa.querySelectorAll('.fach').forEach((b,k)=>b.addEventListener('click',()=>{fq.value=b.textContent;ferr.textContent='';if(EX[k]){responde(EX[k]);track('pergunta','exemplo '+(k+1))}else fa.requestSubmit()}));
  fq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fa.requestSubmit()}});
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
  if(SR&&LEAD_ENDPOINT){mic.hidden=false;let rec=null;
@@ -1587,13 +1594,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   catch(x){j={ok:false,erro:'rede'}}
   finally{fgo.disabled=false;fgo.textContent='Perguntar'}
   if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
-  const i=j.i;
+  responde(j.i);
+ });
+ function responde(i){
   if(i.modo==='comparar'&&Array.isArray(i.itens)&&i.itens.length)comparar(i);
   else if(i.modo==='carteira'&&Array.isArray(i.itens)&&i.itens.length)carteira(i);
   else if(i.modo==='explicar')explicar(i.resposta);
   else if(i.modo==='ranking'&&i.consulta)ranking(i.consulta,i.nota);
-  else fora(i.resposta||i.resposta_fora);
- });
+  else fora(i.resposta||i.resposta_fora)}
  const pzTxt=d=>d<365?Math.round(d/30.4)+' meses':d%365===0?(d/365===1?'1 ano':d/365+' anos'):String(+(d/365).toFixed(1)).replace('.',',')+' anos';
  const snap=d=>PZ.reduce((b,p)=>Math.abs(p[0]-d)<Math.abs(b-d)?p[0]:b,PZ[0][0]);
  const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ou '+a[a.length-1];
