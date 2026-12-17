@@ -538,6 +538,8 @@ footer p{max-width:120ch}
 .rxtop.fa1{grid-template-columns:1fr}
 .fafora{margin:12px 0 14px;padding:16px;border-radius:18px;background:var(--soft);font-size:15px;line-height:1.55}
 .fafora p{margin:0 0 8px}.fafora p:last-child{margin:0}
+.fafora b{font-weight:700;color:var(--ink)}
+.fafora .fahi{padding:1px 3px;border-radius:6px;background:var(--pur2);color:var(--ink);font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media(max-width:600px){#rxDlg{padding:20px}.rxr{grid-template-columns:1fr 1fr}.rxr .rxrate{grid-column:1/-1}.rxb span{display:none}.rxb{padding:0 12px}.rxtop{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1558,7 +1560,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   const cabe=L.filter(o=>o.dias<=d+45);if(cabe.length)L=cabe;
   let b=null;for(const o of L)o.r.forEach((v,i)=>{if(v==null)return;const n=liq(o.tipo,annual(o,v),amt,d);if(!b||n>b.n)b={o,v,p:P[i],n}});
   return b}
- $('#rxForm').addEventListener('submit',e=>{e.preventDefault();const err=$('#rxErr');err.textContent='';const items=[];
+ /* rxIA: quando a comparação vem do Pergunte, o resultado sai como um texto único (sem cartões), com estes avisos. */
+ let rxIA=null;
+ $('#rxForm').addEventListener('submit',e=>{e.preventDefault();const ia=rxIA;rxIA=null;const err=$('#rxErr');err.textContent='';const items=[];
   for(const r of rows.children){const g=n=>r.querySelector(`[name=${n}]`),t=g('t').value,i=g('i').value,v=parseFloat(g('v').value),a=parseFloat(g('a').value),d=+g('d').value;
    if(!(a>=100)){err.textContent='Informe um valor a partir de R$ 100.';g('a').focus();return}
    if(t!=='Poupança'){const lim=i==='CDI'?[30,200]:i==='PRE'?[1,40]:[0,20];if(!(v>=lim[0]&&v<=lim[1])){err.textContent=i==='CDI'?'A taxa em % do CDI costuma ficar entre 30 e 200.':'Confira a taxa ao ano.';g('v').focus();return}}
@@ -1571,7 +1575,23 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   const C=2*Math.PI*40,cor=nota>=95?'#3fd08b':nota>=80?'#b9acff':'#ff9f43';
   const titulo=D<1?'Sua carteira já está entre as maiores taxas do site':`Sua carteira pode render ${brl(D)} a mais`;
   const sub=D<1?'Nenhuma oferta do comparador paga mais que os seus investimentos nos mesmos prazos. Boa!':`No mesmo prazo e já sem imposto, você ganharia <b>${brl(B)}</b> em vez de <b>${brl(S)}</b>. Cerca de <b>${brl(D/Math.max(anos,.5))}</b> por ano.`;
-  $('#rxRes').innerHTML=`<p class="eyebrow">Comparação da sua carteira</p>
+  const NOTA_RX=`<p class="note">Simulação educativa: ganho líquido no prazo informado, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. Poupança a 0,5% ao mês, sem a TR. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Não é recomendação de investimento.</p>`;
+  const BOT_RX=`<div class="rxact"><button class="btn" type="button" id="rxSee" data-track="Raio-X: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="rxAlert" data-track="Raio-X: quero alerta">Avise-me de taxas maiores</button><button class="btn ghost" type="button" id="rxBack" data-track="Raio-X: refazer">Refazer</button></div>`;
+  if(ia!==null){
+   const taxaTx=x=>x.i==='CDI'?pct(x.v)+' do CDI':x.i==='PRE'?pct(x.v)+' ao ano':'IPCA + '+pct(x.v);
+   const frase=r=>{const fem=/^LC[IA]$/.test(r.t),ok=!r.b||r.dif<1;
+    let s=r.t==='Poupança'?`Na <b>poupança</b>, ${brl(r.a)} por ${pz(r.d)} rendem <b>${brl(r.seu)}</b>, já sem imposto.`:`${fem?'Na sua':'No seu'} <b>${r.t} de ${taxaTx(r)}</b>, ${brl(r.a)} por ${pz(r.d)} rendem <b>${brl(r.seu)}</b>, já sem imposto.`;
+    if(!r.b)return s;
+    const quem=`<b>${r.b.o.tipo} ${esc(r.b.o.em)}, ${lbl(r.b.o)(r.b.v)} na ${esc(r.b.p)}</b>${isento(r.b.o.tipo)?', isento de IR':''}${r.b.o.src?'':' (exemplo ilustrativo)'}`;
+    return s+(ok?` ${fem?'Ela':'Ele'} já está entre os maiores ganhos publicados no site para esse prazo.`:` No mesmo prazo, o maior ganho publicado no site é ${quem}, que renderia <b>${brl(r.b.n)}</b>: <mark class="fahi">${brl(r.dif)} a mais</mark>.`)};
+   let t=res.map(frase).join(' ');
+   if(res.length>1)t+=D<1?' Somando tudo, sua carteira já está entre as maiores taxas do site.':` Somando tudo, sua carteira pode render <mark class="fahi">${brl(D)} a mais</mark>, cerca de ${brl(D/Math.max(anos,.5))} por ano.`;
+   else if(D>=1)t+=` Isso dá cerca de <b>${brl(D/Math.max(anos,.5))} por ano</b>.`;
+   t+=` Nota da carteira: <b>${nota} de 100</b>.`;
+   if(ia)t+=' '+esc(ia);
+   t+=' Para mudar algum dado, toque em "Refazer".';
+   $('#rxRes').innerHTML=`<p class="eyebrow">Resposta</p><div class="fafora"><p>${t}</p></div><p class="note">${AVISO_IA}</p>${NOTA_RX}${BOT_RX}`}
+  else $('#rxRes').innerHTML=`<p class="eyebrow">Comparação da sua carteira</p>
    <div class="rxtop"><div class="rxsc"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#ffffff22" stroke-width="9"/><circle cx="48" cy="48" r="40" fill="none" stroke="${cor}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*nota/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${nota}</b><small>nota</small></div>
    <div><h3>${titulo}</h3><p>${sub}</p></div></div>
    ${res.map(r=>{const mx=Math.max(r.seu,r.b?r.b.n:0)||1,ok=!r.b||r.dif<1;
@@ -1579,8 +1599,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
      <div class="rxbar"><span>Você</span><i><em style="width:${(r.seu/mx*100).toFixed(1)}%"></em></i><span>${brl(r.seu)}</span></div>
      ${r.b?`<div class="rxbar best"><span>Maior</span><i><em style="width:${(r.b.n/mx*100).toFixed(1)}%"></em></i><span>${brl(r.b.n)}</span></div>
      <div class="rxwho">${ok?'A opção parecida de maior ganho no site':'Maior ganho no site'}: <b>${r.b.o.tipo} ${esc(r.b.o.em)}</b>, ${lbl(r.b.o)(r.b.v)} na <b>${esc(r.b.p)}</b>${isento(r.b.o.tipo)?', isento de IR':''}${r.b.o.src?'':' (exemplo)'}${r.b.o.dias>r.d+45?', com vencimento mais longo que o seu':''}.</div>`:''}</div>`}).join('')}
-   <p class="note">Simulação educativa: ganho líquido no prazo informado, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. Poupança a 0,5% ao mês, sem a TR. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Não é recomendação de investimento.</p>
-   <div class="rxact"><button class="btn" type="button" id="rxSee" data-track="Raio-X: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="rxAlert" data-track="Raio-X: quero alerta">Avise-me de taxas maiores</button><button class="btn ghost" type="button" id="rxBack" data-track="Raio-X: refazer">Refazer</button></div>`;
+   ${NOTA_RX}${BOT_RX}`;
   $('#rxStep').hidden=true;$('#rxRes').hidden=false;rx.scrollTop=0;
   track('raiox',`${res.length} invest.; nota ${nota}`);
   const top=res.filter(r=>r.b).sort((a,b)=>b.dif-a.dif)[0];
@@ -1589,14 +1608,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   $('#rxSee').onclick=()=>{rx.close();if(top){cur=top.b.o;store.set('tc-offer',cur.id);chips();drawRF()}
    history.pushState(null,'','#renda-fixa');route();setTimeout(()=>$('#bars').scrollIntoView({behavior:'smooth',block:'center'}),60)};
  });
- /* ---------- Pergunte ao Taxa Certa: a IA (no servidor, via OpenRouter) só transforma a fala ou o texto em um pedido estruturado.
+ /* ---------- Pergunte ao Taxa Certa: a IA (no servidor, Google Gemini) só transforma a fala ou o texto em um pedido estruturado.
     Todas as contas abaixo usam as taxas publicadas no comparador; nenhum número vem da IA. ---------- */
  const fa=$('#faForm'),fq=$('#faQ'),fgo=$('#faGo'),ferr=$('#faErr'),man=$('#rxManual'),res=$('#rxRes');
  const modo=ia=>{fa.hidden=!ia;man.hidden=!!ia};
- /* Perguntas (texto e voz) só no computador por enquanto. No celular a janela abre direto no formulário
-    do Raio-X, com um aviso curto. Para liberar no celular, troque PERGUNTA_CELULAR para true. */
- const PERGUNTA_CELULAR=false,celular=()=>matchMedia('(pointer:coarse)').matches||innerWidth<760;
- $('#rxBtn').addEventListener('click',()=>{const iaAqui=!!LEAD_ENDPOINT&&(PERGUNTA_CELULAR||!celular());modo(iaAqui);ferr.textContent='';fq.value='';$('#faSoon').hidden=iaAqui||!LEAD_ENDPOINT;if(iaAqui)setTimeout(()=>fq.focus(),60)});
+ /* Perguntas (texto e voz) no computador, no celular (Android e iPhone) e no app instalado.
+    Para voltar a esconder no celular, troque PERGUNTA_CELULAR para false. */
+ const PERGUNTA_CELULAR=true,celular=()=>matchMedia('(pointer:coarse)').matches||innerWidth<760;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ /* No celular o campo não recebe foco sozinho: o teclado cobriria a janela antes de a pessoa ler. */
+ $('#rxBtn').addEventListener('click',()=>{const iaAqui=!!LEAD_ENDPOINT&&(PERGUNTA_CELULAR||!celular());modo(iaAqui);ferr.textContent='';fq.value='';$('#faSoon').hidden=iaAqui||!LEAD_ENDPOINT;if(iaAqui&&!celular())setTimeout(()=>fq.focus(),60)});
  $('#faManual').addEventListener('click',()=>{man.hidden=false;fa.hidden=true});
  /* Exemplos prontos: respondidos aqui mesmo, sem gastar pergunta da IA. */
  const C0={produto:'todos',indexador:'todos',prazo_dias:0,valor:0,emissor:''};
@@ -1608,37 +1629,58 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  fa.querySelectorAll('.fach').forEach((b,k)=>b.addEventListener('click',()=>{fq.value=b.textContent;ferr.textContent='';if(EX[k]){responde(EX[k]);track('pergunta','exemplo '+(k+1))}else fa.requestSubmit()}));
  fq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fa.requestSubmit()}});
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
- /* Microfone (só computador; no celular a pergunta livre ainda não aparece, veja PERGUNTA_CELULAR).
-    Escuta contínua, como na versão que funcionava: toca uma vez para falar e outra para enviar.
-    Se o Chrome encerrar a escuta depois de uma pausa, ela recomeça sozinha e o texto continua.
-    Envia sozinho 3 s depois que a pessoa para de falar. O texto falado fica no campo e nunca se perde. */
+ /* Microfone. Dois jeitos, conforme o aparelho:
+    - Computador: escuta contínua (a versão que funciona no Chrome). Toca uma vez para falar e outra para enviar;
+      se o Chrome encerrar depois de uma pausa, recomeça sozinho. Envia 3 s depois que a pessoa para de falar.
+    - Celular e app (Android e iPhone): uma frase por toque, sem recomeçar sozinho. No Android a escuta contínua
+      repete o texto e no iPhone recomeçar trava o microfone. Quando a frase termina, a pergunta é enviada.
+    Em qualquer falha, o texto falado fica no campo e o aviso sugere o microfone do teclado. */
  const voz=$('#faVoz'),aviso=t=>{voz.textContent=t;voz.hidden=!t};
+ const TECLADO=ios?'Toque no campo e use o microfone do teclado do iPhone, ou escreva a pergunta.':'Toque no campo e use o microfone do teclado, ou escreva a pergunta.';
  if(SR&&LEAD_ENDPOINT){mic.hidden=false;
-  let rec=null,ouvindo=false,enviar=false,base='',inicio=0,ultimo=0,ouviu=false,timer=0;const PH=fq.placeholder;
+  let rec=null,ouvindo=false,enviar=false,base='',inicio=0,ultimo=0,ouviu=false,timer=0,movel=false;const PH=fq.placeholder;
   const visual=on=>{mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar a pergunta':'Falar a pergunta');fq.placeholder=on?'Ouvindo… pode falar.':PH;if(on)rx.dataset.ouvindo='1';else delete rx.dataset.ouvindo;if(!on){aviso('');clearInterval(timer);timer=0}};
-  const ERR={'not-allowed':'O microfone está bloqueado para este site. Clique no ícone à esquerda do endereço (cadeado ou controles) › Microfone › Permitir, recarregue a página e tente de novo. Ou escreva a pergunta.',
-   'service-not-allowed':'O navegador não liberou o reconhecimento de voz. Use o Google Chrome ou escreva a pergunta.',
-   'audio-capture':'O navegador não conseguiu usar o microfone. Confira se ele está conectado e se outro programa (Meet, Zoom, Teams) não está usando, e tente de novo. Ou escreva a pergunta.',
-   'network':'O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo, ou escreva a pergunta.'};
-  const ouve=()=>{rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-   rec.onstart=()=>aviso('Ouvindo… fale sua pergunta. Toque no microfone para enviar, ou pare de falar que ela é enviada.');
+  const ERR=()=>movel?{
+    'not-allowed':ios?'O microfone está bloqueado. No iPhone: Ajustes › Safari › Microfone › Permitir (e Ajustes › Geral › Teclado › Ativar Ditado). Ou '+TECLADO.charAt(0).toLowerCase()+TECLADO.slice(1):'O microfone está bloqueado. Toque no cadeado ao lado do endereço › Permissões › Microfone › Permitir. Ou '+TECLADO.charAt(0).toLowerCase()+TECLADO.slice(1),
+    'service-not-allowed':'O reconhecimento de voz não está disponível aqui. '+TECLADO,
+    'audio-capture':'Não consegui usar o microfone do aparelho. '+TECLADO,
+    'network':'O reconhecimento de voz precisa de internet. Confira a conexão, ou '+TECLADO.charAt(0).toLowerCase()+TECLADO.slice(1)}:{
+    'not-allowed':'O microfone está bloqueado para este site. Clique no ícone à esquerda do endereço (cadeado ou controles) › Microfone › Permitir, recarregue a página e tente de novo. Ou escreva a pergunta.',
+    'service-not-allowed':'O navegador não liberou o reconhecimento de voz. Use o Google Chrome ou escreva a pergunta.',
+    'audio-capture':'O navegador não conseguiu usar o microfone. Confira se ele está conectado e se outro programa (Meet, Zoom, Teams) não está usando, e tente de novo. Ou escreva a pergunta.',
+    'network':'O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo, ou escreva a pergunta.'};
+  const ouve=()=>{rec=new SR();rec.lang='pt-BR';rec.continuous=!movel;rec.interimResults=true;rec.maxAlternatives=1;
+   rec.onstart=()=>aviso(movel?'Ouvindo… fale sua pergunta. Quando você parar, ela é enviada.':'Ouvindo… fale sua pergunta. Toque no microfone para enviar, ou pare de falar que ela é enviada.');
    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fq.value=(base+' '+t).replace(/\s+/g,' ').trim();ouviu=true;ultimo=Date.now()};
-   rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;ouvindo=false;enviar=false;
-    ferr.textContent=ERR[e.error]||'Não consegui ouvir. Tente de novo ou escreva a pergunta.'};
+   rec.onerror=e=>{if(e.error==='aborted')return;
+    if(e.error==='no-speech'){if(movel){ouvindo=false;enviar=false;ferr.textContent='Não ouvi nada. Toque no microfone e fale perto do celular, ou '+TECLADO.charAt(0).toLowerCase()+TECLADO.slice(1)}return}
+    ouvindo=false;enviar=false;ferr.textContent=ERR()[e.error]||(movel?'Não consegui ouvir. '+TECLADO:'Não consegui ouvir. Tente de novo ou escreva a pergunta.')};
    rec.onend=()=>{rec=null;
-    if(ouvindo&&Date.now()-inicio<120000){base=fq.value;setTimeout(()=>{if(!ouvindo||rec)return;try{ouve()}catch(x){ouvindo=false;visual(false)}},300);return}
+    if(!movel&&ouvindo&&Date.now()-inicio<120000){base=fq.value;setTimeout(()=>{if(!ouvindo||rec)return;try{ouve()}catch(x){ouvindo=false;visual(false)}},300);return}
+    /* No celular a escuta acaba com a frase: envia o que ouviu. */
+    if(movel&&ouvindo&&ouviu)enviar=true;
     ouvindo=false;visual(false);
     if(enviar&&fq.value.trim().length>2){enviar=false;fa.requestSubmit()}enviar=false};
    rec.start()};
-  const para=envia=>{if(!ouvindo&&!rec){visual(false);return}ouvindo=false;enviar=envia;if(rec){envia?rec.stop():rec.abort()}else{visual(false);enviar=false;if(envia&&fq.value.trim().length>2)fa.requestSubmit()}};
+  const para=envia=>{if(!ouvindo&&!rec){visual(false);return}ouvindo=false;enviar=envia;
+   if(rec){const r=rec;try{envia?r.stop():r.abort()}catch(x){}
+    /* Se o aparelho não avisar que parou (acontece no iPhone), libera o botão mesmo assim em 1,5 s. */
+    setTimeout(()=>{if(rec!==r)return;rec=null;r.onend=r.onresult=r.onerror=r.onstart=null;visual(false);if(enviar&&fq.value.trim().length>2){enviar=false;fa.requestSubmit()}enviar=false},1500)}
+   else{visual(false);enviar=false;if(envia&&fq.value.trim().length>2)fa.requestSubmit()}};
   mic.addEventListener('click',()=>{if(ouvindo){para(true);return}
-   ferr.textContent='';base=fq.value.trim();inicio=ultimo=Date.now();ouviu=false;ouvindo=true;enviar=false;visual(true);
-   aviso('Se o navegador pedir, clique em Permitir para usar o microfone.');
-   try{ouve()}catch(x){ouvindo=false;visual(false);ferr.textContent='Não consegui ligar o microfone. Tente de novo ou escreva a pergunta.';return}
-   timer=setInterval(()=>{if(ouvindo&&ouviu&&Date.now()-ultimo>3000&&fq.value.trim().length>2)para(true)},300)});
+   movel=celular();ferr.textContent='';base=fq.value.trim();inicio=ultimo=Date.now();ouviu=false;ouvindo=true;enviar=false;visual(true);
+   if(movel)fq.blur();
+   aviso(movel?'Se o celular pedir, toque em Permitir para usar o microfone.':'Se o navegador pedir, clique em Permitir para usar o microfone.');
+   try{ouve()}catch(x){ouvindo=false;visual(false);ferr.textContent='Não consegui ligar o microfone. '+(movel?TECLADO:'Tente de novo ou escreva a pergunta.');return}
+   timer=setInterval(()=>{if(!ouvindo)return;const agora=Date.now();
+    if(ouviu&&agora-ultimo>3000&&fq.value.trim().length>2){para(true);return}
+    /* Proteção contra travar: celular sem resposta do microfone em 12 s, ou qualquer escuta acima de 2 min. */
+    if(movel&&!ouviu&&agora-inicio>12000){para(false);ferr.textContent='Não ouvi nada. '+TECLADO;return}
+    if(agora-inicio>120000)para(true)},300)});
   rx.addEventListener('close',()=>{para(false);visual(false)});
   fa.addEventListener('submit',()=>{if(ouvindo)para(false)},true)}
- const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
+ else if(LEAD_ENDPOINT&&celular())fq.placeholder='Escreva sua pergunta. Para falar, use o microfone do teclado.';
+ const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.',rede:'Sem conexão com a internet agora. Confira o sinal e toque em Perguntar de novo.',demorou:'A resposta demorou mais que o normal. Toque em Perguntar de novo; se repetir, use o formulário abaixo.'};
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
   if(fgo.disabled)return;fgo.disabled=true;fgo.classList.add('carregando');fgo.setAttribute('aria-busy','true');
@@ -1646,9 +1688,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   const ETAPAS=['Entendendo a sua pergunta…','Buscando as taxas publicadas…','Fazendo as contas…','Montando a sua resposta…'];let et=0;
   const etapa=()=>{fgo.innerHTML='<span class="fatx">'+ETAPAS[et]+'</span>'};etapa();
   const relogio=setInterval(()=>{if(et<ETAPAS.length-1){et++;etapa()}},2200);let j;
-  try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||'',ctx:{selic:parseFloat(($('.selVal')?.textContent||'').replace(',','.'))||0,cdi:num('#cdi',13.65),ipca:num('#ipca',4.63)}}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
-  catch(x){j={ok:false,erro:'rede'}}
-  finally{clearInterval(relogio);fgo.disabled=false;fgo.classList.remove('carregando');fgo.removeAttribute('aria-busy');fgo.textContent='Perguntar'}
+  /* Nunca deixa o botão girando para sempre: a resposta costuma levar de 5 a 11 s; aqui corta em 45 s. */
+  const corta=new AbortController(),limite=setTimeout(()=>corta.abort(),45000);
+  try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||'',ctx:{selic:parseFloat(($('.selVal')?.textContent||'').replace(',','.'))||0,cdi:num('#cdi',13.65),ipca:num('#ipca',4.63)}}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow',signal:corta.signal});j=await r.json()}
+  catch(x){j={ok:false,erro:corta.signal.aborted?'demorou':'rede'}}
+  finally{clearTimeout(limite);clearInterval(relogio);fgo.disabled=false;fgo.classList.remove('carregando');fgo.removeAttribute('aria-busy');fgo.textContent='Perguntar'}
   if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
   responde(j.i);
  });
@@ -1660,8 +1704,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   else fora(i.resposta||i.resposta_fora)}
  const pzTxt=d=>d<365?Math.round(d/30.4)+' meses':d%365===0?(d/365===1?'1 ano':d/365+' anos'):String(+(d/365).toFixed(1)).replace('.',',')+' anos';
  const snap=d=>PZ.reduce((b,p)=>Math.abs(p[0]-d)<Math.abs(b-d)?p[0]:b,PZ[0][0]);
- const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ou '+a[a.length-1];
- const de=t=>t==='Poupança'?'da poupança':'do '+t;
+ const lista=(a,c=' ou ')=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+c+a[a.length-1];
+ const de=t=>t==='Poupança'?'da poupança':(/^LC[IA]$/.test(t)?'da ':'do ')+t;
  const nota=t=>t?`<p class="fanote">${esc(t)}</p>`:'';
  function carteira(i){const avisos=[];rows.innerHTML='';
   for(const x of i.itens.slice(0,5)){const t=x.produto,poup=t==='Poupança';let ix=x.indexador,v=+x.taxa;
@@ -1670,16 +1714,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
    let a=+x.valor;if(!(a>=100)){a=10000;avisos.push(`Sem o valor ${de(t)}, considerei ${brl(a)}.`)}
    let d=+x.prazo_dias;if(!d){d=365;avisos.push(`Sem o prazo ${de(t)}, considerei 1 ano.`)}else d=snap(d);
    row({t,i:poup?'CDI':ix,v:poup?100:v,a,d})}
-  const txt=[i.nota,...avisos].filter(Boolean).join(' ');
-  $('#rxForm').requestSubmit();
-  if(!res.hidden){res.querySelector('.eyebrow').insertAdjacentHTML('afterend',nota(txt?txt+' Ajuste no formulário em "Refazer", se quiser.':''));fa.hidden=false}man.hidden=false}
+  rxIA=[i.nota,...avisos].filter(Boolean).join(' ');
+  $('#rxForm').requestSubmit();rxIA=null;
+  if(!res.hidden)fa.hidden=false;man.hidden=false}
  function mostra(html){res.innerHTML=html;$('#rxStep').hidden=true;res.hidden=false;rx.scrollTop=0;
   const nb=$('#faNova');if(nb)nb.onclick=()=>{$('#rxStep').hidden=false;res.hidden=true;modo(true);fq.value='';ferr.textContent='';fq.focus()}}
  const AVISO_IA='Resposta educativa gerada por inteligência artificial a partir da sua pergunta. Pode conter imprecisões: confirme com a instituição antes de decidir. O Taxa Certa não indica investimentos.';
- const txtIA=t=>esc(t).split(/\n+/).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+ /* Texto da IA num bloco só: junta as linhas e transforma **palavra** em destaque. */
+ const txtIA=t=>esc(t).replace(/\s*\n+\s*/g,' ').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*\*/g,'').trim();
  function explicar(t){
   if(!t){fora('');return}
-  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${txtIA(t)}</div><p class="note">${AVISO_IA}</p>
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora"><p>${txtIA(t)}</p></div><p class="note">${AVISO_IA}</p>
    <div class="rxact"><button class="btn" type="button" id="faNova" data-track="Pergunte: nova pergunta">Fazer outra pergunta</button></div>`);
   track('pergunta','explicar')}
  const nomeTaxa=x=>x.produto==='Poupança'?'Poupança':`${x.produto} ${x.indexador==='CDI'?pct(x.taxa)+' do CDI':x.indexador==='PRE'?pct(x.taxa)+' ao ano':'IPCA + '+pct(x.taxa)}`;
@@ -1693,18 +1738,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   const mx=Math.max(...R.map(r=>r.n))||1,ord=[...R].sort((p,q)=>q.n-p.n),top=ord[0];
   let titulo=R.length===1?`${top.nome} rende ${brl(top.n)} em ${pzTxt(d)}`:Math.abs(ord[0].n-ord[1].n)<1?`${ord[0].nome} e ${ord[1].nome} rendem praticamente o mesmo`:`${top.nome} rende ${brl(top.n-ord[1].n)} a mais que ${ord[1].nome}`;
   const eq=R.filter(r=>r.x.produto!=='CDB'&&r.x.produto!=='Poupança').slice(0,2).map(r=>{let lo=0,hi=400;for(let k=0;k<50;k++){const m=(lo+hi)/2;liq('CDB',annual({idx:'CDI'},m),a,d)<r.n?lo=m:hi=m}return`Para empatar com ${esc(r.nome)} nesse prazo, um CDB precisaria pagar cerca de <b>${pct(lo)} do CDI</b>, por causa do imposto.`});
-  mostra(`<p class="eyebrow">Resposta</p>${nota(avisos.filter(Boolean).join(' '))}
-   <div class="rxtop fa1"><div><h3>${esc(titulo)}</h3><p>Com ${brl(a)} por ${pzTxt(d)}, já sem imposto.</p></div></div>
-   ${R.map(r=>`<div class="rxit"><div class="rxh"><b>${esc(r.nome)}</b><span class="rxd">${brl(r.n)}</span></div>
-    <div class="rxbar best"><span>${r.x.produto==='CDB'?'paga IR':'isento'}</span><i><em style="width:${(r.n/mx*100).toFixed(1)}%"></em></i><span>${brl(a+r.n)}</span></div></div>`).join('')}
-   ${eq.length?`<p class="fanote">${eq.join(' ')}</p>`:''}
-   ${i.resposta?`<div class="fafora">${txtIA(i.resposta)}</div>`:''}
+  /* Tudo num texto só: conclusão em destaque, valores, empate e a explicação da IA. */
+  const quanto=R.map(r=>`${esc(r.nome)} rende <b>${brl(r.n)}</b>${r.x.produto==='Poupança'?'':r.x.produto==='CDB'?' (paga IR)':' (isento de IR)'}`);
+  const texto=[`<mark class="fahi">${esc(titulo)}</mark>.`,R.length>1?`Com <b>${brl(a)}</b> por <b>${pzTxt(d)}</b>, já sem imposto, ${lista(quanto," e ")}.`:`Conta feita com ${brl(a)}, já sem imposto.`,...eq,i.resposta?txtIA(i.resposta):'',esc(avisos.filter(Boolean).join(' '))].filter(Boolean).join(' ');
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora"><p>${texto}</p></div>
    <p class="note">Conta feita pelo site com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano, mantidos no período. CDB paga IR pela tabela regressiva (${pct(ir(d)*100)} neste prazo); LCI, LCA, CRI, CRA e poupança são isentos para pessoa física. Simulação educativa, não é recomendação de investimento.</p>
    <div class="rxact"><button class="btn" type="button" id="faVer2" data-track="Pergunte: ver ofertas">Ver as maiores taxas publicadas</button><button class="btn ghost" type="button" id="faNova" data-track="Pergunte: nova pergunta">Outra pergunta</button></div>`);
   $('#faVer2').onclick=()=>ranking({produto:L.length===1&&L[0].produto!=='Poupança'?L[0].produto:'todos',indexador:'todos',prazo_dias:d,valor:a,emissor:''},'');
   track('pergunta','comparar')}
  function fora(t){
-  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${esc(t||'Eu respondo dúvidas sobre dinheiro e investimentos. Experimente: "qual a diferença entre CDB e LCI?"')}</div>
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora">${txtIA(t||'Eu respondo dúvidas sobre dinheiro e investimentos. Experimente: "qual a diferença entre CDB e LCI?"')}</div>
    <div class="rxact"><button class="btn" type="button" id="faNova" data-track="Pergunte: nova pergunta">Fazer outra pergunta</button></div>`);
   track('pergunta','fora')}
  function ranking(c,nt){const avisos=[nt],tipos=c.produto&&c.produto!=='todos'?[c.produto]:['CDB','LCI','LCA'];
@@ -1719,11 +1762,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
   if(perto.length)L=perto;else{const m=Math.min(...L.map(o=>Math.abs(o.dias-d)));L=L.filter(o=>Math.abs(o.dias-d)===m);avisos.push(`Não há ofertas de ${pzTxt(d)} hoje; mostrei o prazo mais próximo (${L[0].venc}).`)}
   const R=[];for(const o of L)o.r.forEach((v,k)=>{if(v!=null)R.push({o,v,p:P[k],n:liq(o.tipo,annual(o,v),a,d)})});
   R.sort((x,y)=>y.n-x.n);const top=R.slice(0,6),mx=top[0].n||1,pou=liq('Poupança',POUP,a,d),ex=top.some(r=>!r.o.src);
-  mostra(`<p class="eyebrow">Resposta</p>${nota(avisos.filter(Boolean).join(' '))}
-   <div class="rxtop fa1"><div><h3>Maiores ganhos com ${brl(a)} em ${lista(tipos)} por ${pzTxt(d)}</h3><p>Já sem imposto, entre ${R.length} ofertas publicadas hoje no comparador. Na poupança, o mesmo valor renderia <b>${brl(pou)}</b>; ao lado de cada plataforma, quanto rende a mais que ela.</p></div></div>
-   ${top.map(r=>`<div class="rxit"><div class="rxh"><b>${r.o.tipo} ${esc(r.o.em)} · ${lbl(r.o)(r.v)}</b><span class="rxd">${brl(r.n)}</span></div>
-    <div class="rxbar best"><span>${esc(r.p)}</span><i><em style="width:${(r.n/mx*100).toFixed(1)}%"></em></i><span>+${brl(r.n-pou)}</span></div>
-    <div class="rxwho">Vencimento de ${esc(r.o.venc)}${isento(r.o.tipo)?', isento de IR':''}${r.o.src?'':' (exemplo ilustrativo)'}.</div></div>`).join('')}
+  /* Tudo num texto só: as maiores ofertas vêm em sequência, dentro do mesmo parágrafo. */
+  const of=top.slice(0,5).map(r=>`<b>${r.o.tipo} ${esc(r.o.em)}, ${lbl(r.o)(r.v)} na ${esc(r.p)}</b>, com ${brl(r.n)}${isento(r.o.tipo)?' (isento de IR)':''}${r.o.src?'':' (exemplo ilustrativo)'}`);
+  const texto=[`Com <b>${brl(a)}</b> em ${lista(tipos)} por <b>${pzTxt(d)}</b>, já sem imposto, o maior ganho entre as ${R.length} ofertas publicadas hoje no comparador é ${of[0]}: <mark class="fahi">${brl(top[0].n-pou)} a mais</mark> que na poupança, onde o mesmo valor renderia ${brl(pou)}.`,
+   of.length>1?`Em seguida aparecem ${lista(of.slice(1)," e ")}.`:'',esc(avisos.filter(Boolean).join(' '))].filter(Boolean).join(' ');
+  mostra(`<p class="eyebrow">Resposta</p><div class="fafora"><p>${texto}</p></div>
    <p class="note">Simulação educativa com as taxas brutas publicadas hoje, reinvestindo à mesma taxa, com CDI de ${pct(num('#cdi',13.65))} e IPCA de ${pct(num('#ipca',4.63))} ao ano. CDB paga IR pela tabela regressiva; LCI, LCA, CRI, CRA e poupança são isentos para pessoa física.${ex?' CRI e CRA são exemplos ilustrativos.':''} Não é recomendação de investimento.</p>
    <div class="rxact"><button class="btn" type="button" id="faVer" data-track="Pergunte: ver no comparador">Ver no comparador</button><button class="btn ghost" type="button" id="faAlerta" data-track="Pergunte: alerta">Avise-me de taxas maiores</button><button class="btn ghost" type="button" id="faNova" data-track="Pergunte: nova pergunta">Outra pergunta</button></div>`);
   $('#faAlerta').onclick=()=>{rx.close();openOffer(top[0].o.tipo)};
