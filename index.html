@@ -1605,49 +1605,36 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  fa.querySelectorAll('.fach').forEach((b,k)=>b.addEventListener('click',()=>{fq.value=b.textContent;ferr.textContent='';if(EX[k]){responde(EX[k]);track('pergunta','exemplo '+(k+1))}else fa.requestSubmit()}));
  fq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fa.requestSubmit()}});
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#faMic');
- /* Microfone (celular e computador). Cada escuta é curta (continuous=false): no Android e no iPhone a escuta
-    contínua falha calada ou repete texto. Enquanto ligado, recomeça sozinho depois de cada frase.
-    Envia sozinho 2,5 s depois que a pessoa para de falar; tocar no microfone envia na hora.
-    Sem fala em 12 s (contados depois que o aparelho liberou o microfone), desliga e explica.
-    O texto falado fica no campo e nunca se perde. */
+ /* Microfone (só computador; no celular a pergunta livre ainda não aparece, veja PERGUNTA_CELULAR).
+    Escuta contínua, como na versão que funcionava: toca uma vez para falar e outra para enviar.
+    Se o Chrome encerrar a escuta depois de uma pausa, ela recomeça sozinha e o texto continua.
+    Envia sozinho 3 s depois que a pessoa para de falar. O texto falado fica no campo e nunca se perde. */
  const voz=$('#faVoz'),aviso=t=>{voz.textContent=t;voz.hidden=!t};
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const TECLADO='Toque no campo e use o microfone do próprio teclado do celular, ou escreva a pergunta.';
  if(SR&&LEAD_ENDPOINT){mic.hidden=false;
-  const PH=fq.placeholder,junta=(...p)=>p.join(' ').replace(/\s+/g,' ').trim();
-  const PERM=ios?'O microfone está bloqueado. No iPhone, abra Ajustes › Safari › Microfone e escolha Permitir, e confira em Ajustes › Geral › Teclado se "Ativar Ditado" está ligado. Ou escreva a pergunta.'
-   :'O microfone está bloqueado. Toque no cadeado ao lado do endereço do site › Permissões › Microfone › Permitir. Ou escreva a pergunta.';
-  let rec=null,ouvindo=false,base='',fim='',inicio=0,ultimo=0,timer=0,falhas=0,ouviu=false,ligou=false;
-  const visual=on=>{mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Enviar a pergunta agora':'Falar a pergunta');fq.placeholder=on?'Ouvindo… pode falar.':PH;if(on)rx.dataset.ouvindo='1';else delete rx.dataset.ouvindo};
-  const termina=(envia,erro)=>{ouvindo=false;clearInterval(timer);timer=0;visual(false);aviso('');
-   if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=r.onstart=null;try{r.abort()}catch(x){}}
-   fq.value=junta(base,fim);base=fq.value;fim='';if(erro)ferr.textContent=erro;
-   if(envia&&fq.value.length>2)fa.requestSubmit()};
-  const ouve=()=>{const r=new SR();rec=r;fim='';r.lang='pt-BR';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
-   r.onstart=()=>{if(!ligou){ligou=true;inicio=ultimo=Date.now();aviso('Ouvindo… fale sua pergunta. Quando você parar de falar, ela é enviada.')}};
-   r.onresult=e=>{let fin='',par='';for(const x of e.results){if(x.isFinal)fin+=' '+x[0].transcript;else par+=' '+x[0].transcript}
-    fim=junta(fin,par);fq.value=junta(base,fim);ultimo=Date.now();ouviu=true;falhas=0;aviso('Ouvindo… quando você parar de falar, a pergunta é enviada.')};
-   r.onerror=e=>{if(rec!==r)return;
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){termina(false,PERM);return}
-    if(e.error==='audio-capture'){termina(false,'Não encontrei o microfone deste aparelho. '+TECLADO);return}
-    if(e.error!=='no-speech'&&e.error!=='aborted')falhas++};
-   r.onend=()=>{if(rec!==r)return;rec=null;base=junta(base,fim);fim='';
-    if(!ouvindo)return;
-    if(falhas>=3){termina(false,'Não consegui ouvir por aqui. '+TECLADO);return}
-    setTimeout(()=>{if(ouvindo&&!rec)try{ouve()}catch(x){termina(false,'Não consegui ligar o microfone. '+TECLADO)}},250)};
-   r.start()};
-  mic.addEventListener('click',()=>{if(ouvindo){termina(true);return}
-   ferr.textContent='';base=fq.value.trim();fim='';inicio=ultimo=Date.now();ouviu=false;ligou=false;falhas=0;ouvindo=true;visual(true);
-   aviso(ios?'Se o celular pedir, toque em Permitir para usar o microfone.':'Se o navegador pedir, toque em Permitir para usar o microfone.');
-   try{ouve()}catch(x){termina(false,'Não consegui ligar o microfone. '+TECLADO);return}
-   timer=setInterval(()=>{if(!ouvindo)return;const agora=Date.now();
-    if(ouviu&&agora-ultimo>2500&&junta(base,fim).length>2){termina(true);return}
-    if(!ligou&&agora-inicio>30000){termina(false,'O microfone não foi liberado. Toque nele de novo e escolha Permitir, ou escreva a pergunta.');return}
-    if(ligou&&!ouviu&&agora-inicio>12000){termina(false,'Não ouvi nada. Toque no microfone de novo e fale perto do celular, ou use o microfone do teclado.');return}
-    if(agora-inicio>120000)termina(true)},300)});
-  rx.addEventListener('close',()=>{if(ouvindo)termina(false)});
-  fa.addEventListener('submit',()=>{if(ouvindo)termina(false)},true)}
- else if(LEAD_ENDPOINT&&matchMedia('(pointer:coarse)').matches)fq.placeholder+=' Para falar, use o microfone do teclado.';
+  let rec=null,ouvindo=false,enviar=false,base='',inicio=0,ultimo=0,ouviu=false,timer=0;const PH=fq.placeholder;
+  const visual=on=>{mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Parar e enviar a pergunta':'Falar a pergunta');fq.placeholder=on?'Ouvindo… pode falar.':PH;if(on)rx.dataset.ouvindo='1';else delete rx.dataset.ouvindo;if(!on){aviso('');clearInterval(timer);timer=0}};
+  const ERR={'not-allowed':'O microfone está bloqueado para este site. Clique no ícone à esquerda do endereço (cadeado ou controles) › Microfone › Permitir, recarregue a página e tente de novo. Ou escreva a pergunta.',
+   'service-not-allowed':'O navegador não liberou o reconhecimento de voz. Use o Google Chrome ou escreva a pergunta.',
+   'audio-capture':'O navegador não conseguiu usar o microfone. Confira se ele está conectado e se outro programa (Meet, Zoom, Teams) não está usando, e tente de novo. Ou escreva a pergunta.',
+   'network':'O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo, ou escreva a pergunta.'};
+  const ouve=()=>{rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+   rec.onstart=()=>aviso('Ouvindo… fale sua pergunta. Toque no microfone para enviar, ou pare de falar que ela é enviada.');
+   rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fq.value=(base+' '+t).replace(/\s+/g,' ').trim();ouviu=true;ultimo=Date.now()};
+   rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;ouvindo=false;enviar=false;
+    ferr.textContent=ERR[e.error]||'Não consegui ouvir. Tente de novo ou escreva a pergunta.'};
+   rec.onend=()=>{rec=null;
+    if(ouvindo&&Date.now()-inicio<120000){base=fq.value;setTimeout(()=>{if(!ouvindo||rec)return;try{ouve()}catch(x){ouvindo=false;visual(false)}},300);return}
+    ouvindo=false;visual(false);
+    if(enviar&&fq.value.trim().length>2){enviar=false;fa.requestSubmit()}enviar=false};
+   rec.start()};
+  const para=envia=>{if(!ouvindo&&!rec){visual(false);return}ouvindo=false;enviar=envia;if(rec){envia?rec.stop():rec.abort()}else{visual(false);enviar=false;if(envia&&fq.value.trim().length>2)fa.requestSubmit()}};
+  mic.addEventListener('click',()=>{if(ouvindo){para(true);return}
+   ferr.textContent='';base=fq.value.trim();inicio=ultimo=Date.now();ouviu=false;ouvindo=true;enviar=false;visual(true);
+   aviso('Se o navegador pedir, clique em Permitir para usar o microfone.');
+   try{ouve()}catch(x){ouvindo=false;visual(false);ferr.textContent='Não consegui ligar o microfone. Tente de novo ou escreva a pergunta.';return}
+   timer=setInterval(()=>{if(ouvindo&&ouviu&&Date.now()-ultimo>3000&&fq.value.trim().length>2)para(true)},300)});
+  rx.addEventListener('close',()=>{para(false);visual(false)});
+  fa.addEventListener('submit',()=>{if(ouvindo)para(false)},true)}
  const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
