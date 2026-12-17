@@ -525,10 +525,14 @@ footer p{max-width:120ch}
 .famic.on{background:#e5484d;animation:fap 1.2s infinite}
 @keyframes fap{from{box-shadow:0 0 0 0 rgba(229,72,77,.5)}to{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
 @media(prefers-reduced-motion:reduce){.famic.on{animation:none}}
-.faex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.fach{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;text-align:left;cursor:pointer}
-.fach:hover{border-color:var(--pur);color:var(--pur)}
+#faForm .fabox{margin-bottom:12px}
 #faForm .btn{width:100%}
+/* botão "Perguntar" enquanto a resposta é montada: círculo girando + texto que troca */
+#faGo.carregando{cursor:progress;opacity:1;background:var(--pur);border-color:var(--pur);color:#fff}
+#faGo.carregando::before{content:"";width:17px;height:17px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:faspin .8s linear infinite}
+#faGo .fatx{display:inline-block;animation:in .3s ease}
+@keyframes faspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#faGo.carregando::before{animation-duration:2.4s}}
 #faForm:not([hidden])~#rxManual{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .fanote{margin:8px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--mute)}
 .rxtop.fa1{grid-template-columns:1fr}
@@ -1024,7 +1028,6 @@ footer p{max-width:120ch}
    <div class="fabox"><textarea id="faQ" rows="3" maxlength="400" aria-label="Sua pergunta" placeholder="Ex.: tenho uns 8 mil na poupança e 3 mil num CDB que rende 100% do CDI"></textarea>
     <button class="famic" id="faMic" type="button" aria-label="Falar a pergunta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
    <p class="favoz" id="faVoz" aria-live="polite" hidden></p>
-   <div class="faex"><button type="button" class="fach">CDB de 120% do CDI ou LCA de 95% do CDI: qual rende mais?</button><button type="button" class="fach">O que é o FGC e quanto ele garante?</button><button type="button" class="fach">Qual LCI de 1 ano está pagando mais?</button><button type="button" class="fach">Tenho 8 mil na poupança. Quanto renderiam em outro lugar?</button></div>
    <p class="err" id="faErr" role="alert"></p>
    <button class="btn" type="submit" id="faGo">Perguntar</button>
    <button class="lnk rxadd" type="button" id="faManual">Prefiro preencher um formulário</button>
@@ -1638,10 +1641,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#selic'))$('#selic')
  const MSG={ocupado:'Muita gente perguntando agora. Tente de novo em 1 minuto ou use o formulário abaixo.',limite_visitante:'Você chegou ao limite de perguntas por agora. Tente mais tarde ou use o formulário abaixo.',limite_dia:'As perguntas de hoje acabaram. Use o formulário abaixo.',ia_indisponivel:'A pergunta livre está fora do ar agora. Use o formulário abaixo.'};
  fa.addEventListener('submit',async e=>{e.preventDefault();ferr.textContent='';const q=fq.value.trim();
   if(q.length<3){ferr.textContent='Escreva ou fale a sua pergunta.';fq.focus();return}
-  if(fgo.disabled)return;fgo.disabled=true;fgo.textContent='Entendendo a sua pergunta…';let j;
+  if(fgo.disabled)return;fgo.disabled=true;fgo.classList.add('carregando');fgo.setAttribute('aria-busy','true');
+  /* Enquanto a IA responde, o texto do botão avança por etapas (a última fica até a resposta chegar). */
+  const ETAPAS=['Entendendo a sua pergunta…','Buscando as taxas publicadas…','Fazendo as contas…','Montando a sua resposta…'];let et=0;
+  const etapa=()=>{fgo.innerHTML='<span class="fatx">'+ETAPAS[et]+'</span>'};etapa();
+  const relogio=setInterval(()=>{if(et<ETAPAS.length-1){et++;etapa()}},2200);let j;
   try{const r=await fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tipo:'pergunta',q,vid:store.get('tc-vid')||'',ctx:{selic:parseFloat(($('.selVal')?.textContent||'').replace(',','.'))||0,cdi:num('#cdi',13.65),ipca:num('#ipca',4.63)}}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});j=await r.json()}
   catch(x){j={ok:false,erro:'rede'}}
-  finally{fgo.disabled=false;fgo.textContent='Perguntar'}
+  finally{clearInterval(relogio);fgo.disabled=false;fgo.classList.remove('carregando');fgo.removeAttribute('aria-busy');fgo.textContent='Perguntar'}
   if(!j||!j.ok||!j.i){ferr.textContent=MSG[j&&j.erro]||'Não consegui entender agora. Tente de novo com outras palavras ou use o formulário abaixo.';man.hidden=false;return}
   responde(j.i);
  });
