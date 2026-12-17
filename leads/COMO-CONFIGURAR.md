@@ -63,6 +63,20 @@ Quando mudar o `Code.gs` depois, use **Implantar › Gerenciar implantações �
 5. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`).
 6. Cole na propriedade `GOOGLE_CLIENT_ID` do Apps Script e mande o mesmo ID para o Claude, que coloca em `GOOGLE_CLIENT_ID` no `index.html`.
 
+## Passo 4: IA do "Pergunte ao Taxa Certa" (Gemini e Groq, grátis)
+
+O script tenta nesta ordem: **Gemini** (principal, ~500 perguntas por dia), **Groq** (reserva, a mais rápida, 100 por dia em cada modelo) e, se a chave antiga existir, **OpenRouter**. Basta uma chave para funcionar; com as duas, uma cobre a falha da outra.
+
+1. **Gemini:** entre em aistudio.google.com com a conta do Taxa Certa › **Get API key** › **Create API key**. Não precisa de cartão: deixe o projeto no plano grátis (Free).
+2. **Groq:** entre em console.groq.com (pode entrar com a mesma conta Google) › **API Keys** › **Create API Key**, com o nome "Taxa Certa site".
+3. No Apps Script: **Configurações do projeto** (engrenagem) › **Propriedades do script** › **Adicionar propriedade**:
+   - `GEMINI_API_KEY` = a chave do Google
+   - `GROQ_API_KEY` = a chave da Groq (começa com `gsk_`)
+4. Cole o `Code.gs` novo no editor, salve e publique em **Implantar › Gerenciar implantações › editar (lápis) › Nova versão**.
+5. Teste no site: **Pergunte ao Taxa Certa** › "o que é CDI?". Se der erro, veja **Execuções** no Apps Script: a linha mostra qual serviço falhou e por quê.
+
+Opcionais: `GEMINI_MODEL`, `GEMINI_LIMITE_DIA` (padrão 450), `GROQ_MODEL`, `GROQ_LIMITE_DIA` (padrão 90 por modelo). Para desligar a OpenRouter, apague a propriedade `OPENROUTER_API_KEY`. No plano grátis do Gemini, o Google pode usar as perguntas (anônimas) para melhorar os produtos dele; a Groq não usa.
+
 ## Onde ficam os leads
 
 - **Planilha "Taxa Certa – Leads"**, aba **Leads**: uma linha por cadastro, com data, tipo, nome, e-mail, celular, produto, faixa de valor, meta, prazo, mensagem, se usou login Google, se veio do app instalado e a coluna **Status** (começa "Novo"; troque para "Contatado", "Convertido"…).

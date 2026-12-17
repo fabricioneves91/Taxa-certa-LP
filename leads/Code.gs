@@ -14,10 +14,15 @@
  *   GOOGLE_CLIENT_ID  o mesmo ID colocado no site, para conferir o login com Google (opcional)
  *   SITE_URL          https://taxa-certa-lp.vercel.app
  *   PAINEL_KEY        chave longa e aleatória que abre o painel gerencial (/painel). Sem ela, o painel fica fechado.
- *   OPENROUTER_API_KEY  chave da OpenRouter para o "Pergunte ao Taxa Certa". Sem ela, o site mostra só o formulário.
- *   OPENROUTER_MODEL    modelos usados, separados por vírgula (opcional; padrão: modelos gratuitos, ver IA_MODELOS_PADRAO)
- *   PERGUNTA_LIMITE_DIA máximo de chamadas à OpenRouter por dia (opcional; padrão 45, abaixo dos 50 do plano gratuito;
- *                       perguntas repetidas e os exemplos do site não gastam)
+ *   IA do "Pergunte ao Taxa Certa" (todas no plano grátis; tenta nesta ordem e pula a que não tiver chave).
+ *   Sem nenhuma chave, o site mostra só o formulário. Perguntas repetidas e os exemplos do site não gastam cota.
+ *   GEMINI_API_KEY      chave do Google AI Studio (principal)
+ *   GEMINI_MODEL        opcional; padrão gemini-3.5-flash-lite
+ *   GEMINI_LIMITE_DIA   opcional; padrão 450 chamadas por dia
+ *   GROQ_API_KEY        chave do console da Groq (reserva, a mais rápida)
+ *   GROQ_MODEL          opcional; padrão "openai/gpt-oss-120b,openai/gpt-oss-20b"
+ *   GROQ_LIMITE_DIA     opcional; padrão 90 por modelo (o plano grátis dá 100 por dia)
+ *   OPENROUTER_API_KEY  opcional, última reserva; OPENROUTER_MODEL e PERGUNTA_LIMITE_DIA (padrão 45) como antes
  *   PERGUNTA_LIMITE_VISITANTE perguntas por visitante a cada 6 horas (opcional; padrão 10)
  *
  * Também recebe { tipo: "eventos" }: lotes de métricas anônimas do site (visitas, abas, cliques, Raio-X),
@@ -285,13 +290,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const resposta = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 
 // ---------- "Pergunte ao Taxa Certa": a IA só interpreta o pedido; os números são calculados no site ----------
-// A pessoa fala ou escreve do jeito dela. A IA (via OpenRouter) devolve um JSON com o que ela quer comparar.
+// A pessoa fala ou escreve do jeito dela. A IA (Gemini; reserva Groq e OpenRouter) devolve um JSON com o que ela quer comparar.
 // O site faz todas as contas com as taxas publicadas no comparador, então a IA nunca cita taxa nem recomenda nada.
 // O texto da pessoa não é gravado em lugar nenhum.
 
-// Modelos gratuitos da OpenRouter (terminam em :free) que devolvem JSON estruturado; se o primeiro falhar, tenta o seguinte.
-// Limite da conta gratuita: 20 por minuto e 50 por dia (1.000 por dia depois de comprar 10 dólares de crédito uma vez).
+// Serviços de IA, todos no plano grátis, na ordem em que são tentados (conferido em 17/12/2026):
+// - Gemini 3.5 Flash-Lite: o de maior volume (~15 por minuto e ~500 por dia) e o melhor em português.
+//   No plano grátis o Google pode usar as perguntas para melhorar os produtos dele (elas são anônimas).
+// - Groq (gpt-oss): o mais rápido; 10 por minuto e 100 por dia em cada modelo; não usa os dados.
+// - OpenRouter (modelos :free): 50 por dia, instável; só entra se OPENROUTER_API_KEY existir.
+// Cada serviço tem sua própria conta de chamadas por dia, guardada nas propriedades do script.
 const IA_MODELOS_PADRAO = ['meta/muse-ember-1.1:free', 'openrouter/free', 'z-ai/glm-5.3:free'];
+const IA_GEMINI_PADRAO = 'gemini-3.5-flash-lite';
+const IA_GROQ_PADRAO = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 const IA_PRODUTOS = ['CDB', 'LCI', 'LCA', 'CRI', 'CRA', 'Poupança'];
 const IA_ESQUEMA = {
   type: 'object', additionalProperties: false,
@@ -350,8 +361,8 @@ const IA_INSTRUCOES = [
 function pergunta(d) {
   const q = limpa(d.q, 400);
   if (q.length < 3) return { ok: false, erro: 'pergunta vazia' };
-  const chave = prop('OPENROUTER_API_KEY');
-  if (!chave) return { ok: false, erro: 'ia_indisponivel' };
+  const tentativas = iaTentativas();
+  if (!tentativas.length) return { ok: false, erro: 'ia_indisponivel' };
   const vid = /^[a-z0-9]{8,24}$/.test(String(d.vid || '')) ? String(d.vid) : 'anon';
   const cache = CacheService.getScriptCache();
   // Pergunta igual a uma recente: devolve a mesma interpretação sem chamar a IA.
@@ -363,48 +374,99 @@ function pergunta(d) {
   const cv = 'pq:' + vid, usados = Number(cache.get(cv) || 0);
   if (usados >= Number(prop('PERGUNTA_LIMITE_VISITANTE') || 10)) return { ok: false, erro: 'limite_visitante' };
   cache.put(cv, String(usados + 1), 21600);
-  const modelos = prop('OPENROUTER_MODEL') ? prop('OPENROUTER_MODEL').split(',').map(s => s.trim()).filter(String) : IA_MODELOS_PADRAO;
-  // Modelos gratuitos falham com alguma frequência: tenta um de cada vez, por até ~35 segundos.
-  // Cada tentativa gasta um dos 50 pedidos por dia do plano grátis, então o limite do dia conta tentativas.
-  const inicio = Date.now(); let ocupado = false;
-  for (const modelo of modelos) {
+  // Tenta um serviço/modelo de cada vez, por até ~35 segundos. Cada tentativa gasta a cota do dia daquele serviço.
+  const sistema = IA_INSTRUCOES + contexto(d);
+  const inicio = Date.now(); let ocupado = false, semCota = 0;
+  for (const t of tentativas) {
     if (Date.now() - inicio > 35000) break;
-    if (!gastaCota()) return { ok: false, erro: 'limite_dia' };
-    const r = UrlFetchApp.fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + chave, 'HTTP-Referer': prop('SITE_URL'), 'X-Title': 'Taxa Certa' },
-      payload: JSON.stringify({
-        model: modelo,
-        messages: [{ role: 'system', content: IA_INSTRUCOES + contexto(d) }, { role: 'user', content: q }],
-        response_format: { type: 'json_schema', json_schema: { name: 'interpretacao', strict: true, schema: IA_ESQUEMA } },
-        reasoning: { effort: 'low', exclude: true }, max_tokens: 4000
-      })
-    });
+    if (!gastaCota(t.cota, t.limite)) { semCota++; continue; }
+    let r;
+    try { r = UrlFetchApp.fetch(t.url, t.pedido(sistema, q)); }
+    catch (err) { console.error(t.nome + ': ' + err); continue; }
     const cod = r.getResponseCode();
-    if (cod === 429) { console.warn(modelo + ': 429 ' + r.getContentText().slice(0, 200)); ocupado = true; continue; }
-    if (cod !== 200) { console.error(modelo + ': HTTP ' + cod + ' ' + r.getContentText().slice(0, 300)); continue; }
+    if (cod === 429) { console.warn(t.nome + ': 429 ' + r.getContentText().slice(0, 200)); ocupado = true; continue; }
+    if (cod !== 200) { console.error(t.nome + ': HTTP ' + cod + ' ' + r.getContentText().slice(0, 300)); continue; }
     try {
-      const corpo = JSON.parse(r.getContentText());
-      if (corpo.error) throw new Error(JSON.stringify(corpo.error).slice(0, 200));
-      const txt = String(corpo.choices[0].message.content || '');
+      const txt = t.texto(JSON.parse(r.getContentText()));
       const i = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
       if (!i || !/^(comparar|carteira|ranking|explicar|fora)$/.test(i.modo)) throw new Error('modo inválido');
       const certa = confereInterpretacao(i);
       cache.put(cr, JSON.stringify(certa), 21600);
       return { ok: true, i: certa };
-    } catch (err) { console.error(modelo + ': resposta ilegível: ' + err); }
+    } catch (err) { console.error(t.nome + ': resposta ilegível: ' + err); }
   }
+  if (semCota === tentativas.length) return { ok: false, erro: 'limite_dia' };
   return { ok: false, erro: ocupado ? 'ocupado' : 'falha_ia' };
 }
 
-/** Conta uma chamada à OpenRouter no dia; devolve false quando o limite do dia acabou. */
-function gastaCota() {
+/** Lista as tentativas (serviço + modelo) na ordem: Gemini, Groq, OpenRouter. Só entram os que têm chave. */
+function iaTentativas() {
+  const lista = (p, padrao) => (prop(p) ? prop(p).split(',').map(s => s.trim()).filter(String) : padrao);
+  const L = [];
+  const gem = prop('GEMINI_API_KEY');
+  if (gem) lista('GEMINI_MODEL', [IA_GEMINI_PADRAO]).forEach(m => L.push({
+    nome: 'Gemini ' + m, cota: 'gemini', limite: Number(prop('GEMINI_LIMITE_DIA') || 450),
+    url: 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent',
+    pedido: (sis, q) => ({
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': gem },
+      payload: JSON.stringify({
+        systemInstruction: { parts: [{ text: sis }] },
+        contents: [{ role: 'user', parts: [{ text: q }] }],
+        generationConfig: { responseMimeType: 'application/json', responseJsonSchema: IA_ESQUEMA, temperature: 0.2, maxOutputTokens: 4000 }
+      })
+    }),
+    texto: c => {
+      const cand = c.candidates && c.candidates[0];
+      if (!cand || !cand.content) throw new Error('sem resposta (' + JSON.stringify(c.promptFeedback || (cand && cand.finishReason) || '').slice(0, 120) + ')');
+      return cand.content.parts.filter(p => !p.thought).map(p => p.text || '').join('');
+    }
+  }));
+  const groq = prop('GROQ_API_KEY');
+  if (groq) lista('GROQ_MODEL', IA_GROQ_PADRAO).forEach(m => L.push({
+    nome: 'Groq ' + m, cota: 'groq:' + m, limite: Number(prop('GROQ_LIMITE_DIA') || 90),
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    pedido: (sis, q) => ({
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + groq },
+      payload: JSON.stringify({
+        model: m,
+        messages: [{ role: 'system', content: sis }, { role: 'user', content: q }],
+        response_format: { type: 'json_schema', json_schema: { name: 'interpretacao', strict: true, schema: IA_ESQUEMA } },
+        reasoning_effort: 'low', include_reasoning: false, temperature: 0.2, max_completion_tokens: 1500 // o plano grátis permite 8 mil tokens por minuto
+      })
+    }),
+    texto: c => { if (c.error) throw new Error(JSON.stringify(c.error).slice(0, 200)); return String(c.choices[0].message.content || ''); }
+  }));
+  const orKey = prop('OPENROUTER_API_KEY');
+  if (orKey) lista('OPENROUTER_MODEL', IA_MODELOS_PADRAO).forEach(m => L.push({
+    nome: 'OpenRouter ' + m, cota: '', limite: Number(prop('PERGUNTA_LIMITE_DIA') || 45),
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    pedido: (sis, q) => ({
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + orKey, 'HTTP-Referer': prop('SITE_URL'), 'X-Title': 'Taxa Certa' },
+      payload: JSON.stringify({
+        model: m,
+        messages: [{ role: 'system', content: sis }, { role: 'user', content: q }],
+        response_format: { type: 'json_schema', json_schema: { name: 'interpretacao', strict: true, schema: IA_ESQUEMA } },
+        reasoning: { effort: 'low', exclude: true }, max_tokens: 4000
+      })
+    }),
+    texto: c => { if (c.error) throw new Error(JSON.stringify(c.error).slice(0, 200)); return String(c.choices[0].message.content || ''); }
+  }));
+  return L;
+}
+
+/** Conta uma chamada de um serviço no dia; devolve false quando o limite do dia dele acabou.
+ *  A OpenRouter usa a chave antiga (pq:AAAAMMDD), para não perder a conta do dia na troca. */
+function gastaCota(servico, limite) {
   const hoje = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyyMMdd'), pp = PropertiesService.getScriptProperties();
+  const k = 'pq:' + (servico ? servico + ':' : '') + hoje;
   const trava = LockService.getScriptLock(); trava.waitLock(10000);
   try {
-    const n = Number(pp.getProperty('pq:' + hoje) || 0);
-    if (n >= Number(prop('PERGUNTA_LIMITE_DIA') || 45)) return false;
-    pp.setProperty('pq:' + hoje, String(n + 1));
+    const n = Number(pp.getProperty(k) || 0);
+    if (n >= limite) return false;
+    pp.setProperty(k, String(n + 1));
     return true;
   } finally { trava.releaseLock(); }
 }
