@@ -20,7 +20,7 @@ param(
   [string]$Html = '',
   [string]$Yubb = '',   # opcional: yubb.json coletado no navegador (taxas publicadas pelas plataformas); somado ao Open Finance   # se informado, grava as ofertas no index.html (entre /*OFD-INICIO*/ e /*OFD-FIM*/)
   [hashtable]$Limite = @{ CDB = 50; LCI = 20; LCA = 20 },
-  [int]$MinPlataformas = 4   # REGRA DO SITE: título só entra com 4 ou mais distribuidores (ver docs/ROBO-TAXAS.md)
+  [int]$MinPlataformas = 3   # REGRA DO SITE (mudada pelo Fabricio em 18/12/2026): título só entra com 3 ou mais distribuidores (ver docs/ROBO-TAXAS.md)
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -89,14 +89,14 @@ $ALIAS = [ordered]@{
   'nu pagamentos|nubank|nu financeira' = 'nubank'; 'mercado (livre|credito|pago)' = 'mercadolivre'; 'modal' = 'modal'; 'haitong' = 'haitong'
   'bdmg|desenvolvimento de minas' = 'bdmg'; 'santander' = 'santander'; 'safra' = 'safra'; 'caixa geral' = 'caixageral'; 'caixa economica|^caixa$' = 'caixa'
   'bradesco' = 'bradesco'; 'topazio' = 'topazio'; 'facta' = 'facta'; 'rendimento' = 'rendimento'; 'triangulo|tribanco' = 'tribanco'; 'parana banco' = 'paranabanco'
-  'senff' = 'senff'; 'sicredi' = 'sicredi'; 'arbi' = 'arbi'; 'bbm' = 'bbm'; 'alfa' = 'alfa'; 'industrial do brasil' = 'industrial'; 'rci' = 'rci'; 'realize' = 'realize'
+  'senff' = 'senff'; 'sicredi' = 'sicredi'; 'arbi' = 'arbi'; 'bbm' = 'bbm'; 'alfa' = 'alfa'; 'banco industrial|industrial do brasil' = 'industrial'; 'rci' = 'rci'; 'realize' = 'realize'
 }
 function Chave-Emissor([string]$s) {
   $k = ("" + $s).ToLower().Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '' -replace '[^a-z0-9 ]', ' ' -replace '\s+', ' '
   foreach ($a in $ALIAS.Keys) { if ($k -match $a) { return $ALIAS[$a] } }
   return ($k -replace '^(banco|bco) ', '' -replace ' (s a|sa|ltda|cfi|scfi)( .*)?$', '').Trim()
 }
-$NOME_YUBB = @{ paulista = 'Banco Paulista'; pine = 'Banco Pine'; original = 'Banco Original'; inter = 'Banco Inter'; brb = 'BRB'; pagbank = 'PagBank'; c6 = 'Banco C6'; bmg = 'Banco BMG'; bs2 = 'Banco BS2'; daycoval = 'Banco Daycoval'; abc = 'Banco ABC Brasil'; sofisa = 'Banco Sofisa'; bv = 'Banco BV'; btg = 'Banco BTG Pactual'; xp = 'Banco XP'; mercadolivre = 'Mercado Crédito (Mercado Livre)'; nubank = 'Nu Pagamentos (Nubank)'; paranabanco = 'Paraná Banco'; luso = 'Banco Luso Brasileiro'; bari = 'Banco Bari'; omni = 'Omni Banco'; digimais = 'Banco Digimais'; realize = 'Realize Financeira'; mercantil = 'Banco Mercantil'; agibank = 'Agibank'; neon = 'Neon'; voiter = 'Banco Voiter'; bdmg = 'BDMG'; caruana = 'Caruana Financeira' }
+$NOME_YUBB = @{ paulista = 'Banco Paulista'; pine = 'Banco Pine'; original = 'Banco Original'; inter = 'Banco Inter'; brb = 'BRB'; pagbank = 'PagBank'; c6 = 'Banco C6'; bmg = 'Banco BMG'; bs2 = 'Banco BS2'; daycoval = 'Banco Daycoval'; abc = 'Banco ABC Brasil'; sofisa = 'Banco Sofisa'; bv = 'Banco BV'; btg = 'Banco BTG Pactual'; xp = 'Banco XP'; mercadolivre = 'Mercado Crédito (Mercado Livre)'; nubank = 'Nu Pagamentos (Nubank)'; paranabanco = 'Paraná Banco'; luso = 'Banco Luso Brasileiro'; bari = 'Banco Bari'; omni = 'Omni Banco'; digimais = 'Banco Digimais'; realize = 'Realize Financeira'; mercantil = 'Banco Mercantil'; agibank = 'Agibank'; neon = 'Neon'; voiter = 'Banco Voiter'; bdmg = 'BDMG'; caruana = 'Caruana Financeira'; industrial = 'Banco Industrial do Brasil'; bbm = 'Banco BOCOM BBM' }
 $PLAT_YUBB = @{ 'xp investimentos' = 'XP'; 'btg pactual' = 'BTG'; 'banco inter' = 'Inter'; 'nu invest' = 'Nu Invest'; 'órama' = 'Órama'; 'orama' = 'Órama'; 'ágora investimentos' = 'Ágora'; 'guide investimentos' = 'Guide'; 'nova futura investimentos' = 'Nova Futura'; 'pine online' = 'Pine Online'; 'rico' = 'Rico'; 'genial investimentos' = 'Genial'; 'warren' = 'Warren'; 'avenue' = 'Avenue'; 'c6 bank' = 'C6 Bank'; 'banco pan' = 'Pan'; 'mercado pago' = 'Mercado Pago'; 'pagbank' = 'PagBank' }
 $PRAZO = @{ '1_360' = @('até 1 ano', '1 ano', 365); '361_1080' = @('1 a 3 anos', '2 anos', 730); '1081+' = @('acima de 3 anos', '3 anos', 1095) }
 
@@ -176,9 +176,12 @@ function Anual($idx, $v) { switch ($idx) { 'CDI' { $cdi * $v / 100 } 'PRE' { $v 
 $sel = foreach ($tipo in $Limite.Keys) {
   $titulos.Values | Where-Object { $_.tipo -eq $tipo -and $_.taxas.Count -ge $MinPlataformas } |
     ForEach-Object { $_.melhor = ($_.taxas.Values | Measure-Object -Maximum).Maximum; $_.anual = Anual $_.idx $_.melhor; $_ } |
-    Sort-Object { $_.anual } -Descending | Select-Object -First $Limite[$tipo]
+    Sort-Object { $_.anual } -Descending |
+    # Variedade: primeiro o maior título de cada emissor, depois o 2º de cada um, e assim por diante (a vitrine não fica só com um banco)
+    ForEach-Object -Begin { $n = @{} } -Process { $n[$_.em] = 1 + [int]$n[$_.em]; $_.rodada = $n[$_.em]; $_ } |
+    Sort-Object { $_.rodada }, { - $_.anual } | Select-Object -First $Limite[$tipo]
 }
-$sel = @($sel | Sort-Object { @{ CDB = 0; LCI = 1; LCA = 2 }[$_.tipo] }, { - $_.anual })
+$sel = @($sel | Sort-Object { @{ CDB = 0; LCI = 1; LCA = 2 }[$_.tipo] }, { $_.rodada }, { - $_.anual })
 
 # plataformas: as que aparecem na seleção, das que têm mais títulos para as que têm menos
 $cont = @{}; foreach ($t in $sel) { foreach ($p in $t.taxas.Keys) { $cont[$p] = 1 + [int]$cont[$p] } }
