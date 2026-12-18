@@ -6,7 +6,8 @@
     Sem faixa preenchida, usa a taxa máxima informada.
   - Um "título" = mesmo tipo + mesmo emissor (CNPJ) + mesmo indexador + mesma faixa de prazo.
     Só títulos com resgate no vencimento. Se a plataforma publica vários produtos do mesmo título, fica a mediana das taxas.
-  - Ficam os títulos de maior taxa bruta anual equivalente: 50 CDB, 20 LCI e 20 LCA (ajustável abaixo).
+  - REGRA: só entra título com 4 ou mais plataformas distribuindo (para o investidor ver a diferença entre elas).
+    Meta: 10 ou mais emissores por produto. Dos que passam, ficam os de maior taxa: até 50 CDB, 20 LCI e 20 LCA.
   - Filtro de plausibilidade: promoções para poucos clientes (ex.: "200% do CDI até R$ 5 mil") e erros de digitação ficam de fora.
     Tetos: CDB até 125% do CDI, 17,5% a.a. ou IPCA + 9%; LCI e LCA até 110% do CDI, 14,5% a.a. ou IPCA + 7,5%.
   - Plataformas de private banking ficam de fora (aplicação mínima alta).
@@ -17,7 +18,8 @@ param(
   [string]$Bruto = (Join-Path $PSScriptRoot '..\dados\openfinance-bruto.json'),
   [string]$Saida = (Join-Path $PSScriptRoot '..\dados'),
   [string]$Html = '',   # se informado, grava as ofertas no index.html (entre /*OFD-INICIO*/ e /*OFD-FIM*/)
-  [hashtable]$Limite = @{ CDB = 50; LCI = 20; LCA = 20 }
+  [hashtable]$Limite = @{ CDB = 50; LCI = 20; LCA = 20 },
+  [int]$MinPlataformas = 4   # REGRA DO SITE: título só entra com 4 ou mais distribuidores (ver docs/ROBO-TAXAS.md)
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -108,10 +110,17 @@ foreach ($x in $b.linhas) {
 }
 # Uma plataforma pode publicar vários produtos do mesmo título (campanhas, valores mínimos diferentes): fica a mediana deles.
 foreach ($t in $titulos.Values) { foreach ($p in @($t.taxas.Keys)) { $l = @($t.taxas[$p] | Sort-Object); $t.taxas[$p] = $l[[int][Math]::Floor($l.Count / 2)] } }
+# Valor muito longe dos outros distribuidores do mesmo título (provável erro de cadastro, ex.: IPCA + 1% contra IPCA + 8%) sai.
+foreach ($t in $titulos.Values) {
+  if ($t.taxas.Count -lt 3) { continue }
+  $vs = @($t.taxas.Values | Sort-Object); $med = $vs[[int][Math]::Floor($vs.Count / 2)]
+  $tol = @{ CDI = 20; PRE = 3; IPCA = 2.5 }[$t.idx]
+  foreach ($p in @($t.taxas.Keys)) { if ([Math]::Abs($t.taxas[$p] - $med) -gt $tol) { $t.taxas.Remove($p) } }
+}
 
 function Anual($idx, $v) { switch ($idx) { 'CDI' { $cdi * $v / 100 } 'PRE' { $v } 'IPCA' { ((1 + $ipca / 100) * (1 + $v / 100) - 1) * 100 } } }
 $sel = foreach ($tipo in $Limite.Keys) {
-  $titulos.Values | Where-Object { $_.tipo -eq $tipo } |
+  $titulos.Values | Where-Object { $_.tipo -eq $tipo -and $_.taxas.Count -ge $MinPlataformas } |
     ForEach-Object { $_.melhor = ($_.taxas.Values | Measure-Object -Maximum).Maximum; $_.anual = Anual $_.idx $_.melhor; $_ } |
     Sort-Object { $_.anual } -Descending | Select-Object -First $Limite[$tipo]
 }
@@ -143,9 +152,11 @@ if ($Html) {
   $h = [IO.File]::ReadAllText($Html, [Text.Encoding]::UTF8)
   $ini = $h.IndexOf('/*OFD-INICIO*/'); $fim = $h.IndexOf('/*OFD-FIM*/')
   if ($ini -lt 0 -or $fim -lt $ini) { throw "Marcadores /*OFD-INICIO*/ e /*OFD-FIM*/ não encontrados em $Html" }
-  if (@($OF).Count -lt 30) { throw "Poucas ofertas (" + @($OF).Count + "): index.html não foi alterado." }
+  if (@($OF).Count -lt 15) { throw "Poucas ofertas (" + @($OF).Count + "): index.html não foi alterado." }
   $h = $h.Substring(0, $ini) + '/*OFD-INICIO*/const OFD=' + ($json -replace '</', '<\/') + ';' + $h.Substring($fim)
   [IO.File]::WriteAllText($Html, $h, $utf8)
   Write-Host "index.html atualizado."
 }
+$em = @($sel | Group-Object { $_.tipo } | ForEach-Object { "$($_.Name): $(@($_.Group | ForEach-Object { $_.em } | Sort-Object -Unique).Count) emissores" }) -join ", "
+Write-Host "Emissores com $MinPlataformas+ plataformas -> $em (meta: 10 por produto)"
 Write-Host ("{0} títulos ({1}), {2} plataformas, coletado em {3}" -f @($OF).Count, (($sel | Group-Object tipo | ForEach-Object { "$($_.Name) $($_.Count)" }) -join ', '), $P.Count, $quando)
