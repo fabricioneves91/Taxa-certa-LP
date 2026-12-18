@@ -24,6 +24,13 @@ Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no Git
 - No script: parâmetro `-MinPlataformas 3` (padrão) de `openfinance-ofertas.ps1`.
 - Fontes: CDB, LCI e LCA pelos dados abertos do Open Finance **somados ao Yubb** (desde 18/12/2026, a pedido do Fabricio); CRI e CRA pelo Yubb e outras fontes públicas, da forma mais fidedigna possível. Em 18/12/2026 o Yubb não lista CRI nem CRA, então eles seguem como exemplo.
 
+## REGRA: SEM NOME DE COMPARADORES NO SITE (do Fabricio, 18/12/2026, vale sempre)
+
+- O site, o README e qualquer texto público **nunca citam o nome de comparadores ou agregadores** usados como fonte (ex.: Yubb). Texto padrão: "taxas publicadas pelas próprias plataformas em comparadores públicos de investimentos".
+- Podem ser citadas as fontes oficiais (Banco Central, Open Finance Brasil, B3) e os sites das próprias plataformas.
+- Conferência antes de publicar: `grep -i yubb index.html README.md` tem de dar zero.
+- Atenção: os termos de uso do Yubb proíbem coleta automática (scraping) sem autorização por escrito.
+
 ## Yubb somado ao Open Finance (desde 18/12/2026)
 
 O Open Finance sozinho dava poucos emissores com 4+ plataformas. O Yubb mostra as taxas que BTG, Ágora, Guide, Nova Futura, Nu Invest, Órama, Inter, XP, Pine Online e Bari publicam hoje.
