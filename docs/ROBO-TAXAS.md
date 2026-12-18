@@ -15,12 +15,13 @@ Em cada execução o robô também guarda os **comprovantes** das fontes em `com
 
 Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no GitHub (a Vercel atualiza em segundos) e no artifact, confere o site no ar e escreve um relatório curto.
 
-## REGRA DA ABA RENDA FIXA (definida pelo Fabricio em 18/12/2026, vale sempre)
+## REGRA DA ABA RENDA FIXA (definida pelo Fabricio; mudada para 3 plataformas em 18/12/2026; vale sempre)
 
-- Todo título (mesmo emissor, tipo, indexador e prazo) só entra no ranking se tiver **4 ou mais plataformas distribuindo**. Título com 1, 2 ou 3 distribuidores fica de fora. O motivo é que o investidor precisa ver a diferença de taxa entre elas.
-- Meta: **pelo menos 10 emissores diferentes por produto** (CDB, LCI, LCA, CRI, CRA), cada um com 4 ou mais distribuidores.
+- Todo título (mesmo emissor, tipo, indexador e prazo) só entra no ranking se tiver **3 ou mais plataformas distribuindo**. Título com 1 ou 2 distribuidores fica de fora. (Era 4 até 18/12/2026; baixou para 3 porque a vitrine de CDB ficou pobre.) O motivo é que o investidor precisa ver a diferença de taxa entre elas.
+- CDB é a principal vitrine: **mais de 10 emissores diferentes**, com os populares que o investidor reconhece (BMG, Pine, C6, PagBank, BRB, Banco Paulista, Crefisa…). Pode passar de 15 ofertas. A lista mostra primeiro o maior título de cada emissor, depois os seguintes, para variar os bancos.
+- Meta geral: **pelo menos 10 emissores diferentes por produto** (CDB, LCI, LCA, CRI, CRA), cada um com 4 ou mais distribuidores.
 - Se a fonte não der 10 emissores, não se baixa a régua: o site mostra o que houver e o relatório diz quantos faltaram.
-- No script: parâmetro `-MinPlataformas 4` de `openfinance-ofertas.ps1`.
+- No script: parâmetro `-MinPlataformas 3` (padrão) de `openfinance-ofertas.ps1`.
 - Fontes: CDB, LCI e LCA pelos dados abertos do Open Finance **somados ao Yubb** (desde 18/12/2026, a pedido do Fabricio); CRI e CRA pelo Yubb e outras fontes públicas, da forma mais fidedigna possível. Em 18/12/2026 o Yubb não lista CRI nem CRA, então eles seguem como exemplo.
 
 ## Yubb somado ao Open Finance (desde 18/12/2026)
