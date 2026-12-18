@@ -15,6 +15,14 @@ Em cada execução o robô também guarda os **comprovantes** das fontes em `com
 
 Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no GitHub (a Vercel atualiza em segundos) e no artifact, confere o site no ar e escreve um relatório curto.
 
+## REGRA DA ABA RENDA FIXA (definida pelo Fabricio em 18/12/2026, vale sempre)
+
+- Todo título (mesmo emissor, tipo, indexador e prazo) só entra no ranking se tiver **4 ou mais plataformas distribuindo**. Título com 1, 2 ou 3 distribuidores fica de fora. O motivo é que o investidor precisa ver a diferença de taxa entre elas.
+- Meta: **pelo menos 10 emissores diferentes por produto** (CDB, LCI, LCA, CRI, CRA), cada um com 4 ou mais distribuidores.
+- Se a fonte não der 10 emissores, não se baixa a régua: o site mostra o que houver e o relatório diz quantos faltaram.
+- No script: parâmetro `-MinPlataformas 4` de `openfinance-ofertas.ps1`.
+- Fontes: CDB, LCI e LCA pelos dados abertos do Open Finance; CRI e CRA pelo Yubb e outras fontes públicas, da forma mais fidedigna possível. Em 18/12/2026 o Yubb não lista CRI nem CRA, então eles seguem como exemplo.
+
 ## Renda fixa pelo Open Finance (desde 17/12/2026)
 
 As instituições do Open Finance Brasil são obrigadas a publicar, em APIs abertas e sem login, os investimentos de renda fixa bancária que distribuem (CDB, RDB, LCI e LCA). Cada produto traz plataforma, emissor, indexador, faixa de prazo, aplicação mínima e a distribuição das taxas das operações feitas (4 faixas, com a fatia de cada uma).
@@ -29,7 +37,9 @@ Como o site usa esses dados:
    - tetos de plausibilidade (CDB até 125% do CDI, 17,5% a.a. ou IPCA + 9%; LCI e LCA até 110% do CDI, 14,5% a.a. ou IPCA + 7,5%) para tirar promoções de poucos clientes e erros de digitação;
    - fora: private banking e emissores em liquidação no Banco Central (`$BLOQUEADOS`);
    - "título" = tipo + emissor (CNPJ) + indexador + faixa de prazo (até 1 ano, 1 a 3 anos, acima de 3 anos; a simulação usa 1, 2 e 3 anos);
-   - ficam os de maior taxa anual equivalente: **50 CDB, 20 LCI e 20 LCA**.
+   - valor muito longe dos outros distribuidores do mesmo título sai (provável erro de cadastro);
+   - só títulos com 4 ou mais plataformas (regra acima); dos que passam, ficam os de maior taxa, até 50 CDB, 20 LCI e 20 LCA.
+   - Coleta de 17/12/2026: com a regra, sobram 3 emissores em CDB, 2 em LCI e 4 em LCA. Boa parte dos distribuidores do Open Finance é do grupo XP (XP, Rico, Monte Bravo, Azimut, WHG), e muitas plataformas (Inter, Nu Invest, Órama, Banco do Brasil) não publicam ou falharam.
 3. **Site**: o script grava o bloco `OFD` no `index.html` (entre `/*OFD-INICIO*/` e `/*OFD-FIM*/`) e `dados/ofertas.json`. O site mostra "taxa mais praticada ... coletada em DD/MM/AAAA às HH:MM".
 
 Limites honestos: a taxa é a mais praticada nas operações informadas, não a da prateleira no minuto; o prazo é por faixa, não o vencimento exato; algumas instituições falham na coleta (ex.: Banco do Brasil, PAN, Rico) e aparecem no relatório. CRI e CRA não têm taxa no Open Finance (só custódia), por isso seguem ilustrativos até haver fonte pública legítima (a API oficial de desenvolvedores da ANBIMA é o caminho).
