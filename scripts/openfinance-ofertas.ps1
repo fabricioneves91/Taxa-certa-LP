@@ -17,7 +17,8 @@
 param(
   [string]$Bruto = (Join-Path $PSScriptRoot '..\dados\openfinance-bruto.json'),
   [string]$Saida = (Join-Path $PSScriptRoot '..\dados'),
-  [string]$Html = '',   # se informado, grava as ofertas no index.html (entre /*OFD-INICIO*/ e /*OFD-FIM*/)
+  [string]$Html = '',
+  [string]$Yubb = '',   # opcional: yubb.json coletado no navegador (taxas publicadas pelas plataformas); somado ao Open Finance   # se informado, grava as ofertas no index.html (entre /*OFD-INICIO*/ e /*OFD-FIM*/)
   [hashtable]$Limite = @{ CDB = 50; LCI = 20; LCA = 20 },
   [int]$MinPlataformas = 4   # REGRA DO SITE: título só entra com 4 ou mais distribuidores (ver docs/ROBO-TAXAS.md)
 )
@@ -79,6 +80,24 @@ function Nome-Emissor([string]$s) {
   return $t.Trim()
 }
 # faixa de prazo do Open Finance -> [faixa mostrada, prazo usado na simulação, dias]
+# Chave do emissor, igual nas duas fontes (o Yubb não informa CNPJ)
+$ALIAS = [ordered]@{
+  'c6' = 'c6'; 'pine' = 'pine'; 'paulista' = 'paulista'; 'brb|brasilia' = 'brb'; 'pagbank|pagseguro' = 'pagbank'; 'banco ?seguro' = 'bancoseguro'
+  'btg' = 'btg'; '\bxp\b' = 'xp'; '\binter\b' = 'inter'; 'original' = 'original'; 'bmg' = 'bmg'; 'bs2' = 'bs2'; 'daycoval' = 'daycoval'; '\babc\b' = 'abc'
+  'sofisa' = 'sofisa'; 'agibank|agiplan' = 'agibank'; 'omni' = 'omni'; 'mercantil' = 'mercantil'; 'digimais' = 'digimais'; 'luso' = 'luso'; '\bbv\b|votorantim' = 'bv'
+  'voiter|indusval' = 'voiter'; 'fibra' = 'fibra'; 'semear' = 'semear'; 'rodobens' = 'rodobens'; '\bpan\b' = 'pan'; 'bari' = 'bari'; 'neon' = 'neon'
+  'nu pagamentos|nubank|nu financeira' = 'nubank'; 'mercado (livre|credito|pago)' = 'mercadolivre'; 'modal' = 'modal'; 'haitong' = 'haitong'
+  'bdmg|desenvolvimento de minas' = 'bdmg'; 'santander' = 'santander'; 'safra' = 'safra'; 'caixa geral' = 'caixageral'; 'caixa economica|^caixa$' = 'caixa'
+  'bradesco' = 'bradesco'; 'topazio' = 'topazio'; 'facta' = 'facta'; 'rendimento' = 'rendimento'; 'triangulo|tribanco' = 'tribanco'; 'parana banco' = 'paranabanco'
+  'senff' = 'senff'; 'sicredi' = 'sicredi'; 'arbi' = 'arbi'; 'bbm' = 'bbm'; 'alfa' = 'alfa'; 'industrial do brasil' = 'industrial'; 'rci' = 'rci'; 'realize' = 'realize'
+}
+function Chave-Emissor([string]$s) {
+  $k = ("" + $s).ToLower().Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '' -replace '[^a-z0-9 ]', ' ' -replace '\s+', ' '
+  foreach ($a in $ALIAS.Keys) { if ($k -match $a) { return $ALIAS[$a] } }
+  return ($k -replace '^(banco|bco) ', '' -replace ' (s a|sa|ltda|cfi|scfi)( .*)?$', '').Trim()
+}
+$NOME_YUBB = @{ paulista = 'Banco Paulista'; pine = 'Banco Pine'; original = 'Banco Original'; inter = 'Banco Inter'; brb = 'BRB'; pagbank = 'PagBank'; c6 = 'Banco C6'; bmg = 'Banco BMG'; bs2 = 'Banco BS2'; daycoval = 'Banco Daycoval'; abc = 'Banco ABC Brasil'; sofisa = 'Banco Sofisa'; bv = 'Banco BV'; btg = 'Banco BTG Pactual'; xp = 'Banco XP'; mercadolivre = 'Mercado Crédito (Mercado Livre)'; nubank = 'Nu Pagamentos (Nubank)'; paranabanco = 'Paraná Banco'; luso = 'Banco Luso Brasileiro'; bari = 'Banco Bari'; omni = 'Omni Banco'; digimais = 'Banco Digimais'; realize = 'Realize Financeira'; mercantil = 'Banco Mercantil'; agibank = 'Agibank'; neon = 'Neon'; voiter = 'Banco Voiter'; bdmg = 'BDMG'; caruana = 'Caruana Financeira' }
+$PLAT_YUBB = @{ 'xp investimentos' = 'XP'; 'btg pactual' = 'BTG'; 'banco inter' = 'Inter'; 'nu invest' = 'Nu Invest'; 'órama' = 'Órama'; 'orama' = 'Órama'; 'ágora investimentos' = 'Ágora'; 'guide investimentos' = 'Guide'; 'nova futura investimentos' = 'Nova Futura'; 'pine online' = 'Pine Online'; 'rico' = 'Rico'; 'genial investimentos' = 'Genial'; 'warren' = 'Warren'; 'avenue' = 'Avenue'; 'c6 bank' = 'C6 Bank'; 'banco pan' = 'Pan'; 'mercado pago' = 'Mercado Pago'; 'pagbank' = 'PagBank' }
 $PRAZO = @{ '1_360' = @('até 1 ano', '1 ano', 365); '361_1080' = @('1 a 3 anos', '2 anos', 730); '1081+' = @('acima de 3 anos', '3 anos', 1095) }
 
 $titulos = @{}
@@ -101,15 +120,50 @@ foreach ($x in $b.linhas) {
   if ($v -lt $lim[0] -or $v -gt $lim[1]) { continue }
   $v = [Math]::Round($v, 2)
   $pl = Nome-Plataforma $x.plataforma
-  $em = Nome-Emissor $x.emissor
-  $chave = "{0}|{1}|{2}|{3}" -f $x.tipo, $x.emissorCnpj, $idx, $x.prazo
-  if (-not $titulos.ContainsKey($chave)) { $titulos[$chave] = @{ tipo = $x.tipo; em = $em; cnpj = $x.emissorCnpj; idx = $idx; prazo = "" + $x.prazo; taxas = @{} } }
+  $ckO = Chave-Emissor $x.emissor
+  $em = if ($NOME_YUBB.ContainsKey($ckO)) { $NOME_YUBB[$ckO] } else { Nome-Emissor $x.emissor }
+  $chave = "{0}|{1}|{2}|{3}" -f $x.tipo, (Chave-Emissor $x.emissor), $idx, $x.prazo
+  if (-not $titulos.ContainsKey($chave)) { $titulos[$chave] = @{ tipo = $x.tipo; em = $em; idx = $idx; prazo = "" + $x.prazo; taxas = @{}; fontes = @{} } }
+  $titulos[$chave].fontes['o'] = 1
   $t = $titulos[$chave]
   if (-not $t.taxas.ContainsKey($pl)) { $t.taxas[$pl] = New-Object System.Collections.ArrayList }
   [void]$t.taxas[$pl].Add($v)
 }
+# Yubb: taxa publicada hoje por cada plataforma (substitui o Open Finance quando a mesma plataforma aparece nas duas fontes)
+$quandoY = ''
+if ($Yubb) {
+  $y = [IO.File]::ReadAllText($Yubb, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $dia = [DateTime]::Parse($y.coletado, $inv, [Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime().AddHours(-3)
+  $quandoY = $dia.ToString('dd/MM/yyyy \à\s HH:mm', $inv)
+  $yt = @{}
+  foreach ($r in $y.rows) {
+    $tipo = ("" + $r[0]).ToUpper(); $emY = "" + $r[3]; $dist = ("" + $r[4]).Trim(); $vb = "" + $r[5]; $venc = "" + $r[6]; $min = "" + $r[7]
+    if (-not $emY -or -not $dist -or -not $venc) { continue }
+    if ($emY -match $BLOQUEADOS) { continue }
+    if ($min) { $mv = [double]::Parse(($min -replace '\.', '' -replace ',', '.'), $inv); if ($mv -gt 50000) { continue } }
+    $txt = $vb.Substring([Math]::Min($vb.Length, $emY.Length)).Trim()
+    if ($txt -match '^([\d.,]+)%\s*CDI') { $idx = 'CDI'; $v = $matches[1] }
+    elseif ($txt -match '^Prefixado\s*([\d.,]+)%') { $idx = 'PRE'; $v = $matches[1] }
+    elseif ($txt -match '^IPCA\s*\+\s*([\d.,]+)%') { $idx = 'IPCA'; $v = $matches[1] }
+    else { continue }
+    $v = [double]::Parse(($v -replace ',', '.'), $inv)
+    $lim = ($TETO[$tipo])[$idx]; if ($v -lt $lim[0] -or $v -gt $lim[1]) { continue }
+    $dias = ([DateTime]::ParseExact($venc, 'dd/MM/yyyy', $inv) - $dia.Date).Days
+    $pz = if ($dias -le 360) { '1_360' } elseif ($dias -le 1080) { '361_1080' } else { '1081+' }
+    $ck = Chave-Emissor $emY
+    $chave = "{0}|{1}|{2}|{3}" -f $tipo, $ck, $idx, $pz
+    $nm = if ($NOME_YUBB.ContainsKey($ck)) { $NOME_YUBB[$ck] } else { $emY }
+    if (-not $titulos.ContainsKey($chave)) { $titulos[$chave] = @{ tipo = $tipo; em = $nm; idx = $idx; prazo = $pz; taxas = @{}; fontes = @{} } }
+    $pk = $dist.ToLower(); $pl = if ($PLAT_YUBB.ContainsKey($pk)) { $PLAT_YUBB[$pk] } else { Nome-Plataforma $dist }
+    if (-not $yt.ContainsKey($chave)) { $yt[$chave] = @{} }
+    if (-not $yt[$chave].ContainsKey($pl)) { $yt[$chave][$pl] = New-Object System.Collections.ArrayList }
+    [void]$yt[$chave][$pl].Add([Math]::Round($v, 2))
+  }
+}
 # Uma plataforma pode publicar vários produtos do mesmo título (campanhas, valores mínimos diferentes): fica a mediana deles.
 foreach ($t in $titulos.Values) { foreach ($p in @($t.taxas.Keys)) { $l = @($t.taxas[$p] | Sort-Object); $t.taxas[$p] = $l[[int][Math]::Floor($l.Count / 2)] } }
+if ($Yubb) { foreach ($c in $yt.Keys) { $t = $titulos[$c]; foreach ($p in $yt[$c].Keys) { $l = @($yt[$c][$p] | Sort-Object); $t.taxas[$p] = $l[[int][Math]::Floor($l.Count / 2)]; $t.fontes['y'] = 1 } } }
+if ($env:TC_VER) { foreach ($c in ($titulos.Keys | Sort-Object)) { if ($c -match $env:TC_VER) { Write-Host ("VER " + $c + " -> " + (($titulos[$c].taxas.GetEnumerator() | ForEach-Object { $_.Key + "=" + $_.Value }) -join " ")) } } }
 # Valor muito longe dos outros distribuidores do mesmo título (provável erro de cadastro, ex.: IPCA + 1% contra IPCA + 8%) sai.
 foreach ($t in $titulos.Values) {
   if ($t.taxas.Count -lt 3) { continue }
@@ -137,11 +191,11 @@ $OF = foreach ($t in $sel) {
   $slug = ($t.em.ToLower() -replace '[áàâã]', 'a' -replace '[éê]', 'e' -replace 'í', 'i' -replace '[óôõ]', 'o' -replace 'ú', 'u' -replace 'ç', 'c' -replace '[^a-z0-9]+', '-').Trim('-')
   $id = "of-{0}-{1}-{2}-{3}" -f $t.tipo.ToLower(), $slug, $t.idx.ToLower(), $PRAZO[$t.prazo][2]
   while ($usados.ContainsKey($id)) { $id += 'x' } ; $usados[$id] = 1
-  [ordered]@{ id = $id; tipo = $t.tipo; em = ($t.em + @{ CDI = ''; PRE = ' · prefixado'; IPCA = ' · IPCA' }[$t.idx]); venc = $PRAZO[$t.prazo][1]; tag = $PRAZO[$t.prazo][0]; dias = $PRAZO[$t.prazo][2]; idx = $t.idx; r = @($P | ForEach-Object { if ($t.taxas.ContainsKey($_)) { $t.taxas[$_] } else { $null } }) }
+  [ordered]@{ id = $id; tipo = $t.tipo; em = ($t.em + @{ CDI = ''; PRE = ' · prefixado'; IPCA = ' · IPCA' }[$t.idx]); venc = $PRAZO[$t.prazo][1]; tag = $PRAZO[$t.prazo][0]; dias = $PRAZO[$t.prazo][2]; idx = $t.idx; f = (@($t.fontes.Keys | Sort-Object -Descending) -join ''); r = @($P | ForEach-Object { if ($t.taxas.ContainsKey($_)) { $t.taxas[$_] } else { $null } }) }
 }
 $res = [ordered]@{
   fonte = 'Open Finance Brasil (dados abertos de investimentos: bank-fixed-incomes)'
-  coletado = $b.coletado; quando = $quando; enderecos = $b.enderecos; falhas = @($b.falhas).Count
+  coletado = $b.coletado; quando = $quando; quandoY = $quandoY; enderecos = $b.enderecos; falhas = @($b.falhas).Count
   cdi = $cdi; ipca = $ipca; P = $P; OF = @($OF)
 }
 $json = $res | ConvertTo-Json -Depth 6 -Compress
