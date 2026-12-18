@@ -450,6 +450,7 @@ footer p{max-width:120ch}
 .offer p{margin:0;font-size:13px;line-height:1.45;color:#bdb8cf}
 .offer .btn{flex:none;background:#fff;color:#0c0c10;border-color:#fff}
 #offerDlg{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:26px;border:0;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 40px 90px -20px rgba(0,0,0,.55)}
+#polDlg{width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:28px;border:0;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 40px 90px -20px rgba(0,0,0,.55)}#polDlg::backdrop{background:rgba(8,8,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#polDlg h2{margin:6px 44px 4px 0;font-size:clamp(21px,3vw,27px)}#polDlg h3{font-size:16px;margin:18px 0 6px}#polDlg p,#polDlg li{font-size:14px;line-height:1.55;color:var(--ink)}#polDlg ul{padding-left:20px;margin:6px 0}#polDlg .note{opacity:.7;font-size:12.5px;margin:0 0 6px}
 #offerDlg::backdrop{background:rgba(8,8,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #offerDlg h2{margin:6px 44px 8px 0;font-size:clamp(21px,3vw,27px)}
 #offerDlg .note{margin:0}
@@ -805,7 +806,7 @@ footer p{max-width:120ch}
      <label for="gMail">E-mail<input id="gMail" type="email" autocomplete="email" required></label>
      <label for="gGoalT">Qual é a meta?<select id="gGoalT"><option>Reserva de emergência</option><option>Comprar um imóvel</option><option>Comprar um carro</option><option>Aposentadoria</option><option>Viagem</option><option>Estudos</option><option>Outra</option></select></label>
      <label for="gWhen">Em quanto tempo?<select id="gWhen"><option>Até 1 ano</option><option>De 1 a 3 anos</option><option>De 3 a 5 anos</option><option>De 5 a 10 anos</option><option>Mais de 10 anos</option></select></label>
-     <label class="chk" for="gOk"><input id="gOk" type="checkbox" required> Aceito receber e-mails e concordo com a Política de Privacidade (LGPD).</label>
+     <label class="chk" for="gOk"><input id="gOk" type="checkbox" required> Aceito receber e-mails e concordo com a <button class="lnk" type="button" data-pol>Política de Privacidade</button> (LGPD).</label>
      <button class="btn" type="submit">Liberar a calculadora</button>
     </form>
     <p class="note" id="gMsg" role="status" style="margin:0"></p>
@@ -966,7 +967,7 @@ footer p{max-width:120ch}
           <label for="qMail">E-mail<input id="qMail" type="email" autocomplete="email" required></label>
           <label for="qPhone">WhatsApp (opcional)<input id="qPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
           <label for="qProf">Você já investe?<select id="qProf"><option>Ainda não, quero começar</option><option>Sim, só renda fixa</option><option>Sim, renda fixa e variável</option><option>Sim, opero day trade</option><option>Trabalho no mercado</option></select></label>
-          <label class="chk full" for="qOk"><input id="qOk" type="checkbox" required> Concordo com a Política de Privacidade e em receber a resposta e conteúdos por e-mail (LGPD).</label>
+          <label class="chk full" for="qOk"><input id="qOk" type="checkbox" required> Concordo com a <button class="lnk" type="button" data-pol>Política de Privacidade</button> e em receber a resposta e conteúdos por e-mail (LGPD).</label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="submit">Enviar minha pergunta</button><button class="btn ghost" type="button" id="aBack">Voltar e editar</button></div>
         <p class="note" id="qErr" role="alert" style="margin:8px 0 0"></p>
@@ -996,6 +997,44 @@ footer p{max-width:120ch}
   </div>
 </div></section>
 
+<dialog id="polDlg" aria-labelledby="polT">
+ <form method="dialog" class="odx"><button class="ib" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
+ <p class="eyebrow">Taxa Certa</p>
+ <h2 id="polT">Termos de uso e Política de Privacidade</h2>
+ <p class="note">Atualizados em 18/12/2026. Ao usar o site, você concorda com estes termos.</p>
+ <h3>1. O que o Taxa Certa é (e o que não é)</h3>
+ <p>O Taxa Certa é uma ferramenta gratuita de comparação e de conteúdo educativo sobre investimentos. Mostramos, lado a lado, as taxas e os custos que bancos, corretoras e emissores divulgam publicamente, para você ver a diferença entre as plataformas.</p>
+ <p>Não somos banco, instituição financeira, corretora nem distribuidora. Também não fazemos consultoria, análise, gestão de carteira, oferta pública ou captação de clientes para nenhuma instituição. Não recebemos ordens nem dinheiro de investidores. Nada no site é recomendação, sugestão ou oferta de investimento: a decisão de investir é sempre sua.</p>
+ <h3>2. Taxas, simulações e "taxa conferida"</h3>
+ <ul>
+  <li>Cada tabela diz de onde veio a informação e quando ela foi coletada: dados oficiais (Banco Central, dados abertos do Open Finance Brasil) e taxas que as próprias plataformas publicam, inclusive em comparadores públicos de investimentos.</li>
+  <li>"Taxa conferida" quer dizer que o número foi lido numa fonte pública na data indicada. As condições mudam todos os dias e valem para o momento da coleta. A taxa no app da sua plataforma pode ser diferente.</li>
+  <li>Quem responde pelo produto (taxa, prazo, disponibilidade, valor mínimo e riscos) é o emissor e a plataforma que o vende. Confira sempre na plataforma antes de investir.</li>
+  <li>Simulações e projeções servem para facilitar a comparação. Não são promessa nem garantia de ganho. Rentabilidade passada não garante rentabilidade futura.</li>
+  <li>Itens marcados como "exemplo" ou "ilustrativo" não são ofertas reais.</li>
+  <li>Podemos errar ou ficar desatualizados. Se você vir um valor diferente, avise pelo botão "No seu app aparece outro valor?" ou por e-mail.</li>
+ </ul>
+ <h3>3. Riscos</h3>
+ <p>Todo investimento tem risco. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC (hoje até R$ 250 mil por CPF e por instituição). Renda variável, derivativos e criptoativos podem gerar perdas, inclusive maiores que o valor investido. Antes de investir, faça seu perfil de investidor (suitability) com a instituição e leia os documentos do produto.</p>
+ <h3>4. Independência</h3>
+ <p>O ranking é ordenado só por taxa e custo. Nenhuma plataforma paga para aparecer na frente. As marcas citadas pertencem a seus donos e aparecem só para identificar o que está sendo comparado; não há parceria nem endosso.</p>
+ <h3>5. Seus dados (LGPD)</h3>
+ <ul>
+  <li><b>O que coletamos:</b> só o que você preenche (nome, e-mail, celular, mensagem, metas da calculadora e o produto de interesse) e, se usar o login do Google, nome e e-mail da sua conta Google. No "Pergunte ao Taxa Certa", o texto ou a fala que você enviar.</li>
+  <li><b>Para quê:</b> responder suas dúvidas, enviar os alertas e conteúdos que você pediu e melhorar o site. A base legal é o seu consentimento, dado na caixa de confirmação de cada formulário.</li>
+  <li><b>Pergunte ao Taxa Certa:</b> a pergunta é processada por inteligência artificial do Google (Gemini) só para entender o pedido. Não envie dados pessoais nem de contas nessa pergunta.</li>
+  <li><b>Medição de uso:</b> contamos cliques e páginas vistas com um código aleatório guardado no seu navegador, sem nome, e-mail ou IP associado. Se o seu navegador pedir "não rastrear" (Do Not Track), nada é contado.</li>
+  <li><b>Onde ficam:</b> em serviços do Google usados pelo Taxa Certa, com acesso restrito à equipe.</li>
+  <li><b>Não vendemos nem alugamos seus dados.</b> Só os compartilhamos quando uma lei ou ordem judicial obrigar, e somente o necessário.</li>
+  <li><b>Por quanto tempo:</b> enquanto você quiser receber nossos contatos. Todo e-mail tem descadastro em 1 clique.</li>
+  <li><b>Seus direitos:</b> pedir acesso, correção, cópia ou exclusão dos seus dados e retirar o consentimento a qualquer momento, pelo e-mail <a href="mailto:taxacerta.online@gmail.com">taxacerta.online@gmail.com</a>. Respondemos em até 2 dias úteis.</li>
+  <li>Não usamos WhatsApp para propaganda em massa: só falamos por lá se você autorizar.</li>
+ </ul>
+ <h3>6. Uso do site</h3>
+ <p>O conteúdo é para uso pessoal. Links para sites de terceiros abrem fora do Taxa Certa, e cada site tem suas próprias regras. Não garantimos que o site fique no ar sem interrupção ou sem erros.</p>
+ <h3>7. Mudanças e contato</h3>
+ <p>Podemos atualizar estes termos; a data da última versão fica no topo. Dúvidas: <a href="mailto:taxacerta.online@gmail.com">taxacerta.online@gmail.com</a>. Vale a lei brasileira.</p>
+</dialog>
 <dialog id="offerDlg" aria-labelledby="odT">
  <form method="dialog" class="odx"><button class="ib" type="submit" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
  <div id="odStep">
@@ -1012,7 +1051,7 @@ footer p{max-width:120ch}
    <label for="oProd">Produto<select id="oProd" name="produto"><option>CDB</option><option>LCI</option><option>LCA</option><option>CRI</option><option>CRA</option><option>Profit e day trade</option><option>Criptomoedas</option><option>Dólar e câmbio</option><option>Cartões</option><option>Conta remunerada</option></select></label>
    <label for="oVal">Quanto pretende investir<select id="oVal" name="faixa"><option>Até R$ 5 mil</option><option>R$ 5 mil a R$ 50 mil</option><option>R$ 50 mil a R$ 300 mil</option><option>Acima de R$ 300 mil</option><option>Prefiro não dizer</option></select></label>
    <label class="hp" aria-hidden="true">Não preencha<input id="oSite" name="site" tabindex="-1" autocomplete="off"></label>
-   <label class="chk full" for="oOk"><input id="oOk" type="checkbox" required> Autorizo o contato por e-mail e WhatsApp sobre ofertas e concordo com o uso dos meus dados conforme a LGPD. Posso cancelar quando quiser.</label>
+   <label class="chk full" for="oOk"><input id="oOk" type="checkbox" required> Autorizo o contato por e-mail e WhatsApp sobre ofertas e concordo com o uso dos meus dados conforme a LGPD e a <button class="lnk" type="button" data-pol>Política de Privacidade</button>. Posso cancelar quando quiser.</label>
    <p class="err full" id="oErr" role="alert"></p>
    <div class="full"><button class="btn" type="submit" id="oSend">Quero a oferta exclusiva</button></div>
   </form>
@@ -1051,11 +1090,12 @@ footer p{max-width:120ch}
   <div class="cols3">
     <div><a class="logo" href="#renda-fixa" style="font-size:20px;margin-bottom:10px">Taxa Certa</a><p>Ferramenta independente de comparação e conteúdo sobre finanças para quem investe no Brasil.</p></div>
     <div><h4>Comparadores</h4><ul><li><a href="#renda-fixa">Renda fixa</a></li><li><a href="#renda-variavel">Renda variável</a></li><li><a href="#dolar">Dólar</a></li><li><a href="#cartoes">Cartões</a></li><li><a href="#conta">Conta remunerada</a></li></ul></div>
-    <div><h4>Ferramentas e ajuda</h4><ul><li><a href="#calculadora">Calculadora de metas</a></li><li><a href="#entenda">Entenda antes de investir</a></li><li><a href="#duvidas">Fale conosco e dúvidas</a></li><li><button class="lnk" type="button" data-offer="CDB">Ofertas exclusivas</button></li></ul></div>
+    <div><h4>Ferramentas e ajuda</h4><ul><li><a href="#calculadora">Calculadora de metas</a></li><li><a href="#entenda">Entenda antes de investir</a></li><li><a href="#duvidas">Fale conosco e dúvidas</a></li><li><button class="lnk" type="button" data-pol>Termos de uso e Política de Privacidade</button></li><li><button class="lnk" type="button" data-offer="CDB">Ofertas exclusivas</button></li></ul></div>
   </div>
   <div class="bankcta"><div><b>Seu banco ou corretora não aparece aqui?</b><span>Mande as taxas e condições dos seus produtos para entrar no comparador. Vale para bancos, corretoras, cooperativas e emissores de cartão.</span></div><a class="btn" href="mailto:taxacerta.online@gmail.com?subject=Parceria%20Taxa%20Certa">taxacerta.online@gmail.com</a></div>
   <p><b>Aviso importante.</b> A Taxa Certa é uma ferramenta de comparação e conteúdo sobre finanças. Não somos instituição financeira, corretora, distribuidora nem consultoria de valores mobiliários, e nada neste site é recomendação de investimento, oferta ou solicitação de compra de qualquer produto. As sugestões da calculadora são genéricas e educativas. Antes de investir, avalie seu perfil (suitability) com a instituição, leia a lâmina e os documentos do produto e, se precisar, procure um profissional certificado (CVM, ANBIMA ou Planejar).</p>
-  <p>CDB, LCI e LCA: duas fontes públicas somadas, por faixa de prazo. As <b>taxas publicadas</b> pelas plataformas no comparador Yubb e a <b>taxa mais praticada</b> que cada instituição informa nos dados abertos do Open Finance Brasil, coletadas em <span class="ofq">17/12/2026</span>. Quando a mesma plataforma aparece nas duas, vale a do Yubb. Só entram títulos vendidos por 3 ou mais plataformas, para dar para comparar; dos que passam, ficam os de maior taxa. A taxa do dia na plataforma pode ser diferente. CRI, CRA e a corretagem de ações são <b>ilustrativos</b>. Day trade (WIN, WDO e zeragem): informações públicas divulgadas nas plataformas e em sites online, levantadas em 11/12/2026 (parte de 26/08/2026). Os cartões foram levantados em 07/12/2026 e o Profit em 08/12/2026. Câmbio, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
+  <p>CDB, LCI e LCA: duas fontes públicas somadas, por faixa de prazo. As <b>taxas publicadas</b> pelas próprias plataformas, reunidas em comparadores públicos de investimentos, e a <b>taxa mais praticada</b> que cada instituição informa nos dados abertos do Open Finance Brasil, coletadas em <span class="ofq">17/12/2026</span>. Quando a mesma plataforma aparece nas duas, vale a taxa publicada no dia. As condições mudam todos os dias, valem para o momento da coleta e quem responde por elas é o emissor e a plataforma. Só entram títulos vendidos por 3 ou mais plataformas, para dar para comparar; dos que passam, ficam os de maior taxa. A taxa do dia na plataforma pode ser diferente. CRI, CRA e a corretagem de ações são <b>ilustrativos</b>. Day trade (WIN, WDO e zeragem): informações públicas divulgadas nas plataformas e em sites online, levantadas em 11/12/2026 (parte de 26/08/2026). Os cartões foram levantados em 07/12/2026 e o Profit em 08/12/2026. Câmbio, cripto e conta remunerada foram levantados em fontes públicas em 02/12/2026; valores com "~" são estimativas e todos podem ter mudado. Rentabilidade passada não garante rentabilidade futura. Renda fixa pode ter perda em resgate antecipado ou calote do emissor acima da cobertura do FGC. Renda variável, derivativos e criptoativos podem gerar perdas, inclusive superiores ao capital investido. Simulações usam premissas constantes e IR pela tabela regressiva (22,5% a 15%).</p>
+  <p><button class="lnk" type="button" data-pol>Termos de uso e Política de Privacidade</button> · atualizados em 18/12/2026.</p>
   <p>As marcas citadas pertencem a seus donos e são usadas apenas para identificar as plataformas comparadas; não há parceria ou endosso.</p>
 </div></footer>
 </div>
@@ -1145,7 +1185,7 @@ const alinha=(nomes,r)=>P.map(p=>{const i=nomes.indexOf(p);return i<0?null:r[i]?
 /* artigo certo antes do nome da plataforma: "no Itaú", "na XP" */
 const NOM=/^(Itaú|BTG|Nubank|PicPay|PagBank|Santander|Safra|Mercado Pago|Neon|Inter|Sicoob|Banrisul|Mercantil|BMG|Bradesco|Banco do Brasil|InfinitePay|Stone|C6)$/,noNa=p=>NOM.test(p)?'no':'na',oA=p=>NOM.test(p)?'o':'a';
 const OFU='https://openfinancebrasil.org.br/';
-const OF=[...OFD.OF.map(o=>({...o,r:alinha(OFD.P,o.r),src:(o.f||"o").includes("y")?`Taxas publicadas pelas plataformas no comparador Yubb (coletadas em ${OFD.quandoY||OFD.quando})${(o.f||"").includes("o")?` e taxa mais praticada informada nos dados abertos do Open Finance Brasil (${OFD.quando})`:""}. Quando a mesma plataforma aparece nas duas fontes, vale a do Yubb, que é a do dia. Prazo na faixa "${o.tag}"; a simulação usa ${o.venc}. A taxa do dia na plataforma pode ser diferente.`:`Taxa mais praticada informada pela própria instituição nos dados abertos do Open Finance Brasil, coletada em ${OFD.quando}. Prazo na faixa "${o.tag}"; a simulação usa ${o.venc}. A taxa do dia na plataforma pode ser diferente.`,url:(o.f||"o").includes("y")?"https://yubb.com.br/investimentos/renda-fixa":OFU})),
+const OF=[...OFD.OF.map(o=>({...o,r:alinha(OFD.P,o.r),src:(o.f||"o").includes("y")?`Taxas publicadas pelas próprias plataformas em comparadores públicos de investimentos (coletadas em ${OFD.quandoY||OFD.quando})${(o.f||"").includes("o")?` e taxa mais praticada informada nos dados abertos do Open Finance Brasil (${OFD.quando})`:""}. Quando a mesma plataforma aparece nas duas fontes, vale a taxa publicada no dia. As condições mudam todos os dias e valem para o momento da coleta; quem responde pelo produto é o emissor e a plataforma. Prazo na faixa "${o.tag}"; a simulação usa ${o.venc}. A taxa do dia na plataforma pode ser diferente.`:`Taxa mais praticada informada pela própria instituição nos dados abertos do Open Finance Brasil, coletada em ${OFD.quando}. Prazo na faixa "${o.tag}"; a simulação usa ${o.venc}. A taxa do dia na plataforma pode ser diferente.`,url:(o.f||"o").includes("o")?OFU:null})),
  ...EX.map(o=>({...o,r:alinha(P0,o.r)}))];
 const TY=['CDB','LCI','LCA','CRI','CRA'];
 const PD={CDB:['Depósito bancário','Tem IR',1,'M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18'],LCI:['Crédito imobiliário','Isento de IR',1,'M3.5 11.5 12 4.5l8.5 7M6 10v10h12V10M10 20v-5h4v5'],LCA:['Crédito do agronegócio','Isento de IR',1,'M12 21v-9M12 12c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5zM12 15c0-3.5-2.4-5.5-7-5.5 0 4 2.4 5.5 7 5.5z'],CRI:['Recebíveis imobiliários','Isento de IR',0,'M4 20.5V8l6-3v15.5M10 20.5V10l10 3v7.5M2.5 20.5h19M7 10v1.5M7 14v1.5M14 15v1.5M17 15.8v1.5'],CRA:['Recebíveis do agronegócio','Isento de IR',0,'M12 21V8M12 8C10 7 9 5.2 9 3c2 0 3 2 3 5zM12 8c2-1 3-2.8 3-5-2 0-3 2-3 5zM12 13c-2.2-.8-4-2.4-4-5 2.2 0 4 2 4 5zM12 13c2.2-.8 4-2.4 4-5-2.2 0-4 2-4 5z']};
@@ -1392,6 +1432,7 @@ if(LEAD_ENDPOINT)for(const p of document.querySelectorAll('.proto'))p.hidden=tru
 /* ---------- métricas de uso, anônimas e do próprio site (sem cookies de terceiros) ----------
    Um número aleatório identifica o aparelho e outro a visita; nada pessoal é enviado. Os eventos vão em lotes
    para a mesma planilha dos leads (aba Eventos) e alimentam o painel gerencial em /painel. Respeita o "Do Not Track". */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pol]');if(!b)return;e.preventDefault();e.stopPropagation();const d=document.getElementById('polDlg');if(d&&!d.open){d.showModal();d.scrollTop=0}},true);
 function mkTrack(){
  if(!LEAD_ENDPOINT||location.protocol!=='https:'||navigator.doNotTrack==='1'||window.doNotTrack==='1')return()=>{};
  const rid=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,16);
