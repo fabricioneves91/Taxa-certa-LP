@@ -36,7 +36,7 @@ Use a conta nova em tudo abaixo, não o seu Gmail pessoal: assim o projeto pode 
 4. Apague o que estiver no editor e cole todo o conteúdo de `leads/Code.gs`. Salve (ícone de disquete).
 5. Engrenagem **Configurações do projeto** › **Propriedades do script** › adicione:
    - `ADMIN_EMAIL` = o e-mail que deve receber o aviso de cada lead
-   - `SITE_URL` = `https://taxa-certa-lp.vercel.app`
+   - `SITE_URL` = `https://taxacertaonline.ia.br`
    - `GOOGLE_CLIENT_ID` = deixe para o passo 3
 6. Volte ao editor, escolha a função **setup** na barra de cima e clique em **Executar**. O Google pede autorização: **Revisar permissões › escolha a conta › Avançado › Acessar Taxa Certa (não seguro) › Permitir**. É o aviso padrão para script próprio.
 7. A aba **Leads** aparece na planilha com o cabeçalho preto.
@@ -58,7 +58,7 @@ Quando mudar o `Code.gs` depois, use **Implantar › Gerenciar implantações �
 2. **APIs e serviços › Tela de consentimento OAuth** (ou "Google Auth Platform"): tipo **Externo**, nome do app **Taxa Certa**, e-mail de suporte = Gmail do Taxa Certa. Escopos: nenhum extra (o botão só usa nome e e-mail). Publique o app (**Publicar app**).
 3. **Credenciais › Criar credenciais › ID do cliente OAuth › Aplicativo da Web**.
 4. Em **Origens JavaScript autorizadas** adicione:
-   - `https://taxa-certa-lp.vercel.app`
+   - `https://taxacertaonline.ia.br`
    - o domínio próprio, quando houver (ex.: `https://taxacertaonline.com.br`)
 5. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`).
 6. Cole na propriedade `GOOGLE_CLIENT_ID` do Apps Script e mande o mesmo ID para o Claude, que coloca em `GOOGLE_CLIENT_ID` no `index.html`.

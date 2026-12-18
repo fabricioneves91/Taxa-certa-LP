@@ -12,7 +12,7 @@
  * Propriedades do script (Configurações do projeto > Propriedades do script):
  *   ADMIN_EMAIL       e-mail que recebe o aviso de cada lead novo (ex.: o Gmail do Taxa Certa)
  *   GOOGLE_CLIENT_ID  o mesmo ID colocado no site, para conferir o login com Google (opcional)
- *   SITE_URL          https://taxa-certa-lp.vercel.app
+ *   SITE_URL          https://taxacertaonline.ia.br
  *   PAINEL_KEY        chave longa e aleatória que abre o painel gerencial (/painel). Sem ela, o painel fica fechado.
  *   IA do "Pergunte ao Taxa Certa" (todas no plano grátis; tenta nesta ordem e pula a que não tiver chave).
  *   Sem nenhuma chave, o site mostra só o formulário. Perguntas repetidas e os exemplos do site não gastam cota.
@@ -223,7 +223,7 @@ function backupSemanal() {
 
 function emailBoasVindas(tipo, nome, email, d) {
   const first = nome.split(' ')[0];
-  const site = prop('SITE_URL') || 'https://taxa-certa-lp.vercel.app';
+  const site = prop('SITE_URL') || 'https://taxacertaonline.ia.br';
   const textos = {
     oferta: ['Você está na lista de ofertas exclusivas',
       'Quando um banco abrir um lote de <b>' + esc(d.produto || 'renda fixa') + '</b> acima da tabela, você fica sabendo primeiro, por aqui e no WhatsApp.'],
@@ -282,7 +282,7 @@ function acha(mae, nome) {
 
 const planilha = () => SpreadsheetApp.getActive() || SpreadsheetApp.openById(prop('PLANILHA_ID') || PLANILHA_ID);
 // valores padrão; uma Propriedade do script com o mesmo nome tem prioridade
-const PADRAO = { ADMIN_EMAIL: 'taxacerta.online@gmail.com', SITE_URL: 'https://taxa-certa-lp.vercel.app' };
+const PADRAO = { ADMIN_EMAIL: 'taxacerta.online@gmail.com', SITE_URL: 'https://taxacertaonline.ia.br' };
 const prop = k => PropertiesService.getScriptProperties().getProperty(k) || PADRAO[k] || '';
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const seguro = v => (typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v); // evita fórmula injetada na planilha
