@@ -5,7 +5,7 @@
 | O quê | Como | Quando |
 |---|---|---|
 | Selic, CDI, IPCA | O site consulta a API do Banco Central a cada visita; o robô atualiza o valor de reserva | Sempre, e o robô nas segundas e quartas |
-| CDB, LCI, LCA | O robô (agente de IA do Claude) lê o Yubb no Chrome e atualiza `index.html` | Segunda e quarta, 06:30 |
+| CDB, LCI, LCA | Dados abertos do Open Finance Brasil: `scripts/openfinance-coleta.ps1` coleta e `scripts/openfinance-ofertas.ps1` filtra e grava no `index.html` | Segunda e quarta, 06:30 |
 | Conta remunerada, dólar, cripto, corretagem, cartões, Profit, day trade | O robô confere a página oficial de cada plataforma e troca só o que mudou | Segunda e quarta, 06:30 |
 | Copom | O robô confere o calendário do BC e acrescenta reuniões novas | Quando houver |
 
@@ -15,7 +15,35 @@ Em cada execução o robô também guarda os **comprovantes** das fontes em `com
 
 Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no GitHub (a Vercel atualiza em segundos) e no artifact, confere o site no ar e escreve um relatório curto.
 
+## Renda fixa pelo Open Finance (desde 17/12/2026)
+
+As instituições do Open Finance Brasil são obrigadas a publicar, em APIs abertas e sem login, os investimentos de renda fixa bancária que distribuem (CDB, RDB, LCI e LCA). Cada produto traz plataforma, emissor, indexador, faixa de prazo, aplicação mínima e a distribuição das taxas das operações feitas (4 faixas, com a fatia de cada uma).
+
+Como o site usa esses dados:
+
+1. **Coleta** (`openfinance-coleta.ps1`): lê o diretório público de participantes, consulta os 44 endereços "bank-fixed-incomes" e grava `openfinance-bruto.json` (cerca de 27 mil produtos). Custo: R$ 0.
+2. **Filtro** (`openfinance-ofertas.ps1`):
+   - só pessoa física, só resgate no vencimento, só CDB, LCI e LCA com CDI, prefixado ou IPCA;
+   - taxa de cada produto = **taxa mais praticada** (a faixa com a maior fatia das operações);
+   - se a plataforma publica vários produtos do mesmo título, fica a mediana;
+   - tetos de plausibilidade (CDB até 125% do CDI, 17,5% a.a. ou IPCA + 9%; LCI e LCA até 110% do CDI, 14,5% a.a. ou IPCA + 7,5%) para tirar promoções de poucos clientes e erros de digitação;
+   - fora: private banking e emissores em liquidação no Banco Central (`$BLOQUEADOS`);
+   - "título" = tipo + emissor (CNPJ) + indexador + faixa de prazo (até 1 ano, 1 a 3 anos, acima de 3 anos; a simulação usa 1, 2 e 3 anos);
+   - ficam os de maior taxa anual equivalente: **50 CDB, 20 LCI e 20 LCA**.
+3. **Site**: o script grava o bloco `OFD` no `index.html` (entre `/*OFD-INICIO*/` e `/*OFD-FIM*/`) e `dados/ofertas.json`. O site mostra "taxa mais praticada ... coletada em DD/MM/AAAA às HH:MM".
+
+Limites honestos: a taxa é a mais praticada nas operações informadas, não a da prateleira no minuto; o prazo é por faixa, não o vencimento exato; algumas instituições falham na coleta (ex.: Banco do Brasil, PAN, Rico) e aparecem no relatório. CRI e CRA não têm taxa no Open Finance (só custódia), por isso seguem ilustrativos até haver fonte pública legítima (a API oficial de desenvolvedores da ANBIMA é o caminho).
+
+Para rodar à mão (PowerShell, na pasta do projeto):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\openfinance-coleta.ps1 -Saida comprovantes\AAAA-MM-DD
+powershell -ExecutionPolicy Bypass -File scripts\openfinance-ofertas.ps1 -Bruto comprovantes\AAAA-MM-DD\openfinance-bruto.json -Saida dados -Html index.html
+```
+
 ## Por que a tarefa roda no computador e não na nuvem
+
+(Histórico: valia para o Yubb. Com o Open Finance a coleta da renda fixa já poderia rodar no GitHub Actions, porque as APIs são públicas; as demais abas ainda precisam do navegador.)
 
 O Yubb, que reúne as taxas publicadas pelas plataformas, bloqueia requisições automáticas vindas de servidores (teste de 14/12/2026: HTTP 403). Lido pelo navegador, ele funciona. Por isso a coleta roda como **tarefa agendada no app Claude do computador**, usando o Chrome onde o GitHub já está logado.
 
@@ -33,6 +61,7 @@ A tarefa se chama **"Taxa Certa: varredura das taxas (seg e qua)"** e aparece em
 - Se a renda fixa falhar, não publica o site.
 - Não mexe em layout, textos, Raio-X, métricas, leads nem no app.
 - CRI e CRA seguem ilustrativos até haver fonte pública de cotação.
+- Nunca editar à mão o bloco `OFD` do `index.html`.
 
 ## Evolução recomendada (depois do Demo Day)
 

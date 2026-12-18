@@ -12,7 +12,7 @@ O **Taxa Certa** compara o mesmo título em 10 bancos e corretoras e mostra quan
 
 Por que vai dar certo: quem mais precisa de vitrine são justamente os bancos médios, que pagam taxas maiores para captar e não têm a marca dos grandes. O Taxa Certa ganha por conta aberta através das plataformas (afiliação), por lead qualificado de investidor e por destaque patrocinado, sempre separado da comparação. O custo de atender mais um usuário é praticamente zero, e tudo foi construído em 15 dias, sem saber programar, conversando com o Claude.
 
-👉 **Teste agora:** https://taxa-certa-lp.vercel.app (clique em **Pergunte ao Taxa Certa**, no topo, e fale ou escreva a sua dúvida)
+👉 **Teste agora:** https://taxacertaonline.ia.br (clique em **Pergunte ao Taxa Certa**, no topo, e fale ou escreva a sua dúvida)
 🎬 **Vídeo:** [link do vídeo]
 💻 **Código:** https://github.com/fabricioneves91/Taxa-certa-LP
 
