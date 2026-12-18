@@ -21,7 +21,16 @@ Depois de editar, o robô regenera o `vercel.json`, testa o site, publica no Git
 - Meta: **pelo menos 10 emissores diferentes por produto** (CDB, LCI, LCA, CRI, CRA), cada um com 4 ou mais distribuidores.
 - Se a fonte não der 10 emissores, não se baixa a régua: o site mostra o que houver e o relatório diz quantos faltaram.
 - No script: parâmetro `-MinPlataformas 4` de `openfinance-ofertas.ps1`.
-- Fontes: CDB, LCI e LCA pelos dados abertos do Open Finance; CRI e CRA pelo Yubb e outras fontes públicas, da forma mais fidedigna possível. Em 18/12/2026 o Yubb não lista CRI nem CRA, então eles seguem como exemplo.
+- Fontes: CDB, LCI e LCA pelos dados abertos do Open Finance **somados ao Yubb** (desde 18/12/2026, a pedido do Fabricio); CRI e CRA pelo Yubb e outras fontes públicas, da forma mais fidedigna possível. Em 18/12/2026 o Yubb não lista CRI nem CRA, então eles seguem como exemplo.
+
+## Yubb somado ao Open Finance (desde 18/12/2026)
+
+O Open Finance sozinho dava poucos emissores com 4+ plataformas. O Yubb mostra as taxas que BTG, Ágora, Guide, Nova Futura, Nu Invest, Órama, Inter, XP, Pine Online e Bari publicam hoje.
+
+1. **Coleta**: abrir https://yubb.com.br/investimentos/renda-fixa no Chrome e rodar `scripts/yubb-coleta.js` no console da página. São cerca de 550 consultas às páginas públicas (CDB, LCI e LCA × 12, 24 e 36 meses × cada emissor), 4 de cada vez, em 1 a 2 minutos. Quando `window.__y.fim` estiver preenchido, chamar `copiarYubb()`, clicar no botão amarelo e salvar a área de transferência como `yubb.json`. O Chrome não deixa a página mandar dados direto para o computador; por isso o botão.
+2. **Junção**: `openfinance-ofertas.ps1 ... -Yubb yubb.json`. O emissor é reconhecido pelo nome nas duas fontes (`$ALIAS`, porque o Yubb não traz CNPJ). Se a mesma plataforma aparece nas duas, vale a taxa do Yubb, que é a do dia. Ficam fora aplicações mínimas acima de R$ 50 mil.
+3. No site, cada título diz de qual fonte veio (campo `f`: y = Yubb, o = Open Finance).
+4. Resultado de 18/12/2026: **CDB 19 emissores, LCI 4, LCA 6**, todos com 4+ plataformas. Banco Paulista (só Guide e BTG), C6 (BTG, Nova Futura e Itaú), BRB (só Itaú) e Sofisa (só Itaú) **não chegam a 4 plataformas** nas fontes públicas, então ficam fora pela regra.
 
 ## Renda fixa pelo Open Finance (desde 17/12/2026)
 
