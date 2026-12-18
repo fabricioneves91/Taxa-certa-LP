@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| 🌐 **Site no ar** | <https://taxa-certa-lp.vercel.app> |
+| 🌐 **Site no ar** | <https://taxacertaonline.ia.br> |
 | 📱 **App** | Abra o site no celular e toque em **Instalar app** (Android) ou **Compartilhar › Adicionar à Tela de Início** (iPhone) |
 | 💻 **Código** | este repositório (`main` publica sozinho na Vercel) |
 
