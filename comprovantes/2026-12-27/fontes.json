@@ -1,0 +1,434 @@
+[
+ {
+  "aba": "Selic, CDI, IPCA e dólar (valores de reserva)",
+  "item": "Selic meta",
+  "plataforma": "Banco Central do Brasil",
+  "valor": [
+   {
+    "data": "27/01/2027",
+    "valor": "13.75"
+   }
+  ],
+  "unidade": "% a.a.",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/8?formato=json",
+  "lido_em": "27/12/2026 16:27 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Selic, CDI, IPCA e dólar (valores de reserva)",
+  "item": "CDI anualizado",
+  "plataforma": "Banco Central do Brasil",
+  "valor": [
+   {
+    "data": "23/12/2026",
+    "valor": "13.65"
+   }
+  ],
+  "unidade": "% a.a.",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/8?formato=json",
+  "lido_em": "27/12/2026 16:27 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Selic, CDI, IPCA e dólar (valores de reserva)",
+  "item": "IPCA 12 meses",
+  "plataforma": "Banco Central do Brasil",
+  "valor": [
+   {
+    "data": "01/11/2026",
+    "valor": "4.82"
+   }
+  ],
+  "unidade": "%",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/8?formato=json",
+  "lido_em": "27/12/2026 16:27 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Selic, CDI, IPCA e dólar (valores de reserva)",
+  "item": "Dólar PTAX venda",
+  "plataforma": "Banco Central do Brasil",
+  "valor": [
+   {
+    "data": "15/12/2026",
+    "valor": "5.7868"
+   },
+   {
+    "data": "16/12/2026",
+    "valor": "5.7691"
+   },
+   {
+    "data": "17/12/2026",
+    "valor": "5.7256"
+   },
+   {
+    "data": "18/12/2026",
+    "valor": "5.6807"
+   },
+   {
+    "data": "21/12/2026",
+    "valor": "5.6759"
+   },
+   {
+    "data": "22/12/2026",
+    "valor": "5.6635"
+   },
+   {
+    "data": "23/12/2026",
+    "valor": "5.6568"
+   },
+   {
+    "data": "24/12/2026",
+    "valor": "5.6779"
+   }
+  ],
+  "unidade": "R$",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/8?formato=json",
+  "lido_em": "27/12/2026 16:27 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "mudou: R$ 5,7868 (15/12) -> R$ 5,6779 (24/12), -0,83% contra 17/12"
+ },
+ {
+  "aba": "Renda fixa",
+  "item": "CDB, LCI e LCA (Open Finance)",
+  "plataforma": "35 de 44 endereços",
+  "valor": "27.046 produtos; 54 títulos com 3+ plataformas (CDB 14 emissores, LCI 3, LCA 4)",
+  "unidade": null,
+  "url": "https://openfinancebrasil.org.br/",
+  "lido_em": "27/12/2026 16:35 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "coletado e publicado; prova em openfinance-bruto.json e ofertas.json"
+ },
+ {
+  "aba": "Renda fixa",
+  "item": "CDB, LCI e LCA (comparador público)",
+  "plataforma": "Yubb",
+  "valor": null,
+  "unidade": null,
+  "url": "https://yubb.com.br/investimentos/renda-fixa",
+  "lido_em": "27/12/2026 16:29 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1629_rendafixa_comparador-verificacao.jpg",
+  "wayback": null,
+  "status": "falhou: página presa na verificação anti-robô, não contornada"
+ },
+ {
+  "aba": "Renda fixa",
+  "item": "CDB Safra novos clientes",
+  "plataforma": "Safra",
+  "valor": 110,
+  "unidade": "% do CDI",
+  "url": "https://www.safra.com.br/lp/cdb-novas-contas.htm",
+  "lido_em": "27/12/2026 16:33 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado; campanha termina em 31/12/2026"
+ },
+ {
+  "aba": "CRI e CRA",
+  "item": "todos",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje: busca na web não achou papel com a mesma taxa publicada em 3+ plataformas; seguem como exemplo"
+ },
+ {
+  "aba": "Conta remunerada",
+  "item": "Rendimento do saldo",
+  "plataforma": "Mercado Pago",
+  "valor": "100% do CDI; 105% para quem movimenta ao menos R$ 1 mil por mês entre a conta e o Cofrinho",
+  "unidade": "% do CDI",
+  "url": "https://www.mercadopago.com.br/blog/rendimento-saldo-conta-mercado-pago",
+  "lido_em": "27/12/2026 16:32 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1643_conta_mercado-pago.jpg",
+  "wayback": "https://web.archive.org/web/20261227194919/https://www.mercadopago.com.br/blog/rendimento-saldo-conta-mercado-pago",
+  "status": "percentual confirmado; mudou o texto da condição dos 105%"
+ },
+ {
+  "aba": "Conta remunerada",
+  "item": "Rendimento do saldo",
+  "plataforma": "PicPay",
+  "valor": 102,
+  "unidade": "% do CDI",
+  "url": "https://www.picpay.com/pt-br/pf",
+  "lido_em": "27/12/2026 16:39 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Conta remunerada",
+  "item": "Rendimento do saldo",
+  "plataforma": "Nubank",
+  "valor": 100,
+  "unidade": "% do CDI",
+  "url": "https://nubank.com.br/nu/conta",
+  "lido_em": "27/12/2026 16:36 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "percentual confirmado; a regra dos 30 dias não aparecia no trecho lido"
+ },
+ {
+  "aba": "Conta remunerada",
+  "item": "Inter, XP, BTG, Santander, Bradesco, BB, Safra",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Dólar",
+  "item": "Global Account",
+  "plataforma": "Inter",
+  "valor": "spread até 0,99%; IOF 3,5%",
+  "unidade": "%",
+  "url": "https://ajuda.inter.co/global-account/qual-a-cotacao-utilizada-na-cobranca-do-cartao-global-de-credito-em-dolar-tem-iof",
+  "lido_em": "27/12/2026 16:38 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Dólar",
+  "item": "ARQ, Wise, BTG, XP, Nubank, Mercado Pago, Santander, Bradesco, BB, Safra; IOF de 1,1% para investir",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Cripto",
+  "item": "Taxa por ordem (até R$ 10 mil em 30 dias)",
+  "plataforma": "Mercado Bitcoin",
+  "valor": "0,30% maker / 0,70% taker",
+  "unidade": "%",
+  "url": "https://www.mercadobitcoin.com.br/taxas-contas-limites/",
+  "lido_em": "27/12/2026 16:32 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Cripto",
+  "item": "BTG (Mynt), Nubank, Mercado Pago, Inter, demais",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Profit",
+  "item": "Profit Pro / Profit Trader Clear",
+  "plataforma": "Clear",
+  "valor": "R$ 160,00/mês / R$ 89,90/mês fora da isenção",
+  "unidade": "R$",
+  "url": "https://corretora.clear.com.br/custos/",
+  "lido_em": "27/12/2026 16:37 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Profit",
+  "item": "Mínimo para isenção",
+  "plataforma": "Genial",
+  "valor": "10 minicontratos por mês com RLP",
+  "unidade": "minicontratos",
+  "url": "https://www.genialinvestimentos.com.br/trader/plataformas/profit/",
+  "lido_em": "27/12/2026 16:33 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Profit",
+  "item": "Mínimo para isenção",
+  "plataforma": "Inter",
+  "valor": "página do blog, sem data, fala em 1 minicontrato com RLP e R$ 119,00 sem isenção",
+  "unidade": "minicontratos",
+  "url": "https://blog.inter.co/como-contratar-profit-pro/",
+  "lido_em": "27/12/2026 16:32 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "divergente do site (20); página sem data, valor mantido"
+ },
+ {
+  "aba": "Profit",
+  "item": "Rico, XP, BTG, Toro (mínimo de 4), Ágora",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Day trade",
+  "item": "Corretagem em minicontratos e contratos cheios; zeragem",
+  "plataforma": "Clear",
+  "valor": "corretagem R$ 0,00; zeragem de WIN e WDO R$ 20,00 por contrato; ações 0,5% + R$ 25,21, mínimo R$ 50",
+  "unidade": "R$",
+  "url": "https://corretora.clear.com.br/custos/",
+  "lido_em": "27/12/2026 16:37 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1642_daytrade_clear-custos.jpg",
+  "wayback": "https://web.archive.org/web/20261227194638/https://corretora.clear.com.br/custos/",
+  "status": "mudou: antes \"Não informado\""
+ },
+ {
+  "aba": "Day trade",
+  "item": "Corretagem",
+  "plataforma": "Toro",
+  "valor": "zero em todas as operações",
+  "unidade": "R$",
+  "url": "https://www.toroinvestimentos.com.br/corretagem-zero/cm/",
+  "lido_em": "27/12/2026 16:36 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Day trade",
+  "item": "XP, BTG, Genial, CM Capital, Ágora, Rico; emolumentos B3",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Corretagem de ações",
+  "item": "Ações",
+  "plataforma": "Clear",
+  "valor": "R$ 0,00",
+  "unidade": "R$",
+  "url": "https://corretora.clear.com.br/custos/",
+  "lido_em": "27/12/2026 16:37 (Brasília)",
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "confirmado"
+ },
+ {
+  "aba": "Corretagem de ações",
+  "item": "Demais corretoras",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Carbon Mastercard Black",
+  "plataforma": "C6 Bank",
+  "valor": "2,5 a 3,5 pontos/US$; anuidade R$ 98/mês; isenção com R$ 8 mil/mês, R$ 50 mil em renda fixa C6 ou R$ 1 milhão; 4 acessos VIP/ano",
+  "unidade": null,
+  "url": "https://www.c6bank.com.br/cartao-c6-carbon-mastercard-black/",
+  "lido_em": "27/12/2026 16:34 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1642_cartoes_c6-carbon.jpg",
+  "wayback": "https://web.archive.org/web/20261227194435/https://www.c6bank.com.br/cartao-c6-carbon-mastercard-black/",
+  "status": "mudou: anuidade, isenção e sala VIP"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Ultravioleta",
+  "plataforma": "Nubank",
+  "valor": "2,2 pontos/US$; R$ 89/mês; isenção acima de R$ 8 mil em gastos ou R$ 50 mil guardados; saldo de pontos não expira; 4 visitas/ano",
+  "unidade": null,
+  "url": "https://nubank.com.br/ultravioleta",
+  "lido_em": "27/12/2026 16:33 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1644_cartoes_nubank-ultravioleta.jpg",
+  "wayback": "https://web.archive.org/web/20261227194507/https://nubank.com.br/ultravioleta",
+  "status": "mudou: isenção (era R$ 5 mil) e validade dos pontos"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Unlimited",
+  "plataforma": "Santander",
+  "valor": "12 x R$ 183,33; isenção com R$ 30 mil por fatura ou R$ 5 milhões investidos; até 3,6 pontos/US$",
+  "unidade": null,
+  "url": "https://www.santander.com.br/cartao-de-credito/unlimited",
+  "lido_em": "27/12/2026 16:36 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1644_cartoes_santander-unlimited.jpg",
+  "wayback": "indisponível",
+  "status": "mudou: regra de isenção por fatura"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Visa Infinite",
+  "plataforma": "XP",
+  "valor": "até 3 pontos/US$; anuidade zero; 4 acessos VIP por ano",
+  "unidade": null,
+  "url": "https://www.xpi.com.br/produtos/cartao-de-credito/",
+  "lido_em": "27/12/2026 16:40 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1644_cartoes_xp-visa-infinite.jpg",
+  "wayback": "https://web.archive.org/web/20261227194555/https://www.xpi.com.br/produtos/cartao-de-credito/",
+  "status": "mudou: sala VIP"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Visa Infinite",
+  "plataforma": "Caixa",
+  "valor": "2,3 / 3,2 pontos/US$; 12 x R$ 69,00; cashback 50% a partir de R$ 4 mil e 100% a partir de R$ 8 mil; 2 acessos VIP/ano",
+  "unidade": null,
+  "url": "https://www.caixa.gov.br/voce/cartoes/credito/infinite/Paginas/default.aspx",
+  "lido_em": "27/12/2026 16:42 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1642_cartoes_caixa-visa-infinite.jpg",
+  "wayback": "indisponível",
+  "status": "mudou: faixa de 100% e sala VIP"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Visa Infinite",
+  "plataforma": "Safra",
+  "valor": "2 ou 2,5 pontos/US$ no Brasil (2,5 com fatura a partir de R$ 20 mil); 3 no exterior; pontos não expiram",
+  "unidade": null,
+  "url": "https://www.safra.com.br/cartoes/",
+  "lido_em": "27/12/2026 16:40 (Brasília)",
+  "arquivo_captura": "capturas/2026-12-27_1643_cartoes_safra-visa-infinite.jpg",
+  "wayback": "https://web.archive.org/web/20261227194625/https://www.safra.com.br/cartoes/",
+  "status": "mudou: pontuação detalhada"
+ },
+ {
+  "aba": "Cartões",
+  "item": "Outros 10 cartões",
+  "plataforma": null,
+  "valor": null,
+  "unidade": null,
+  "url": null,
+  "lido_em": null,
+  "arquivo_captura": null,
+  "wayback": null,
+  "status": "sem fonte hoje; mantido"
+ }
+]

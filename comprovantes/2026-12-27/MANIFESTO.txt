@@ -1,0 +1,19 @@
+Manifesto do registro 2026-12-27
+Fechado em (UTC): 2026-12-27 19:52:13
+Algoritmo: SHA-256. Qualquer alteracao posterior em um arquivo muda o hash.
+O commit no GitHub que adicionou esta pasta registra data e autor de forma independente.
+
+1f24af60db714ceec33a8d10bddeb63528f1e8b44a245b89a940407b3bc21a28  capturas/2026-12-27_1629_rendafixa_comparador-verificacao.jpg
+39e6ed3625da9095e5dd0724658c93a0255343c7742e412d220dad56a9d2fea0  capturas/2026-12-27_1642_cartoes_c6-carbon.jpg
+3746f925c556c43c03cafe9d750ad0180a06b523805f9870201d05975fcef53b  capturas/2026-12-27_1642_cartoes_caixa-visa-infinite.jpg
+f87a377e52c75b6e2b08a29e7294cb1cf665fc97a981e32524ada381672aed7d  capturas/2026-12-27_1642_daytrade_clear-custos.jpg
+1c87900eebf1bcbf3f3671788a43a790691a99853fb9b187d71c11cbbf6035f3  capturas/2026-12-27_1643_cartoes_safra-visa-infinite.jpg
+20fbf2c8b6dc4a95c80c793645e118657b4095f115fbcd019ce0a3f862c8498a  capturas/2026-12-27_1643_conta_mercado-pago.jpg
+ce9af10353bf35c48c3ec9be89226285de6cfa2b71cc46f0cb4fe8c876bd64de  capturas/2026-12-27_1644_cartoes_nubank-ultravioleta.jpg
+b755abede6158792f81a0a3ce9f90bb8ec1616fdfd859695a1b843d2746361b7  capturas/2026-12-27_1644_cartoes_santander-unlimited.jpg
+4688a3fa90c2b01a0dd443e6d5c018dcb3cdf115db39430baaa019b5aecd4847  capturas/2026-12-27_1644_cartoes_xp-visa-infinite.jpg
+c2bf61c7f74fcdd1bdbfe0eff21cf4dbf74ea349a0c191340b6e1990e4dacc1a  fontes.json
+ba28bb93cb5b80426f1d9caa94413abc067b3f18a305b96820198a537916de3f  fontes.md
+f24a62d3c6e3b5cbd3a7a11f8d8db12c23b7b6e808d287aa1e63c77b6d5ee07d  ofertas.json
+45f83c276082429eb43145884db4c5e7bc5d0a82115c9d898c715a746f212c0d  openfinance-bruto.json
+f15dfd9e416184cd4126c5a3e205e26293ec325c11e534cbe606e45e73b65931  site-publicado.html
